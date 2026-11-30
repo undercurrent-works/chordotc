@@ -202,7 +202,7 @@ footer .legal{margin:14px 0 0;font-size:11.5px;line-height:1.6;max-width:none}
     <ul class="facts"><li>Free</li><li>Open source</li><li>Read-only</li><li>No sign-up or API key</li><li>10 free tools</li><li>2 Pro tools</li></ul>
     <div class="endpoint">
       <span class="label">MCP endpoint</span>
-      <code id="ep">https://arc-mcp.benjiprojects1404.workers.dev/mcp</code>
+      <code id="ep">https://mcp.chordotc.com/mcp</code>
       <button class="copy" data-copy="#ep" type="button">Copy</button>
     </div>
     <div class="jump">
@@ -235,21 +235,21 @@ footer .legal{margin:14px 0 0;font-size:11.5px;line-height:1.6;max-width:none}
       </div>
       <div class="step">
         <h3>Claude Code</h3>
-        <div class="codebox"><pre id="cc">claude mcp add --transport http cadence https://arc-mcp.benjiprojects1404.workers.dev/mcp</pre><button class="copy" data-copy="#cc" type="button">Copy</button></div>
+        <div class="codebox"><pre id="cc">claude mcp add --transport http cadence https://mcp.chordotc.com/mcp</pre><button class="copy" data-copy="#cc" type="button">Copy</button></div>
       </div>
       <div class="step">
         <h3>Cursor, VS Code and other MCP apps</h3>
         <p>Add a remote (streamable HTTP) server to the app's MCP config:</p>
         <div class="codebox"><pre id="json">{
   "mcpServers": {
-    "cadence": { "url": "https://arc-mcp.benjiprojects1404.workers.dev/mcp" }
+    "cadence": { "url": "https://mcp.chordotc.com/mcp" }
   }
 }</pre><button class="copy" data-copy="#json" type="button">Copy</button></div>
       </div>
       <div class="step">
         <h3>Your own agent</h3>
         <p>It's plain JSON-RPC over HTTPS. List the tools:</p>
-        <div class="codebox"><pre id="curl">curl -s -X POST https://arc-mcp.benjiprojects1404.workers.dev/mcp \
+        <div class="codebox"><pre id="curl">curl -s -X POST https://mcp.chordotc.com/mcp \
   -H 'content-type: application/json' \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'</pre><button class="copy" data-copy="#curl" type="button">Copy</button></div>
       </div>
@@ -319,7 +319,7 @@ footer .legal{margin:14px 0 0;font-size:11.5px;line-height:1.6;max-width:none}
 <script>
   // Pay-from-your-wallet demo: x402 over plain HTTP, signing the EIP-3009 authorization in the visitor's wallet.
   (() => {
-    const API = "https://arc-mcp.benjiprojects1404.workers.dev/x402/";
+    const API = "https://mcp.chordotc.com/x402/";
     const ARC = { chainId: "0x13b2", chainName: "Arc", rpcUrls: ["https://rpc.mainnet.arc.io"], nativeCurrency: { name: "USDC", symbol: "USDC", decimals: 18 }, blockExplorerUrls: ["https://explorer.arc.io"] };
     const $ = id => document.getElementById(id);
     const say = (t, cls = "") => { $("tStatus").textContent = t; $("tStatus").className = "status " + cls; };
