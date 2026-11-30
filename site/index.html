@@ -174,6 +174,14 @@ label{display:block;font-size:12px;color:var(--muted);margin:13px 0 6px}
 .field:focus-within{border-color:rgba(217,180,90,.6);box-shadow:0 0 0 3px rgba(217,180,90,.08)}
 .field input,.field select{flex:1;min-width:0;background:transparent;border:0;outline:0;padding:11px 12px}
 .field select option{background:var(--panel-2)}
+.desk-stats span:empty::before,.sk{content:"";display:inline-block;height:18px;border-radius:6px;background:linear-gradient(90deg,rgba(255,255,255,.05),rgba(255,255,255,.11),rgba(255,255,255,.05));background-size:200% 100%;animation:skPulse 1.4s ease-in-out infinite}
+.desk-stats span:empty::before{width:56px;height:26px;margin-top:4px}
+.sk-row td{padding:14px 18px}
+@keyframes skPulse{0%{background-position:100% 0}100%{background-position:-100% 0}}
+@media (prefers-reduced-motion:reduce){.desk-stats span:empty::before,.sk{animation:none}}
+.tk{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;margin-right:7px;font:600 9.5px/1 Inter,system-ui,sans-serif;letter-spacing:0;flex:none}
+.tk-usdc{background:#2a5ea8;color:#fff}
+.tk-tok{background:rgba(217,180,90,.18);color:var(--gold-2);border:1px solid rgba(217,180,90,.45)}
 .field .unit{padding:0 12px;color:var(--faint);font-size:12.5px;border-left:1px solid var(--line);align-self:stretch;display:flex;align-items:center}
 .hint{font-size:12px;color:var(--faint);margin-top:6px;min-height:18px}
 .summary{margin-top:14px;padding:12px 13px;border:1px solid rgba(217,180,90,.18);border-radius:10px;font-size:12.5px;color:var(--muted);background:rgba(217,180,90,.03)}
@@ -298,8 +306,7 @@ footer .legal{flex-basis:100%;font-size:11px;line-height:1.5}
   <button class="btn primary" id="connectBtn">Connect wallet</button>
 </header>
 <div class="banner" id="legacyBanner" hidden><strong>Previous contract (v2).</strong> Fill or cancel offers made before the upgrade here. New offers are made on <a href="./">the main desk</a>. Offers from the original escrow are on the <a href="/v1/">v1 page</a>.</div>
-<div class="banner promo" id="promoBanner" hidden><strong>Zero fees during the beta</strong> until 31 Dec 2026: every offer made now settles fee-free.</div>
-<div class="banner" id="banner"><strong>Mainnet beta.</strong> Contracts are unaudited; per-offer limits apply. Trade only what you can afford to lose. Not for US/UK persons. New here? <a href="try/">Try it free on testnet</a> or read <a href="guides/otc-on-arc/">the guide</a>.</div>
+<div class="banner" id="banner"><strong>Mainnet beta.</strong> <span id="promoInline" hidden><strong>0% fees until 31 Dec 2026.</strong> </span>Contracts are unaudited; per-offer limits apply. Trade only what you can afford to lose. Not for US/UK persons. New here? <a href="try/">Try it free on testnet</a> or read <a href="guides/otc-on-arc/">the guide</a>.</div>
 
 <main>
   <section class="hero">
@@ -312,15 +319,15 @@ footer .legal{flex-basis:100%;font-size:11px;line-height:1.5}
       <div class="trust">
         <div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#d9b45a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>Funds never held</div>
         <div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#d9b45a" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M5.5 9.5h13"/></svg>Both legs in one transaction</div>
-        <div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#d9b45a" stroke-width="1.6" stroke-linecap="round"><path d="M18 6 6 18"/><circle cx="7.5" cy="7.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/></svg><span>Flat <span id="feeInline">0.25%</span> fee</span></div>
+        <div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#d9b45a" stroke-width="1.6" stroke-linecap="round"><path d="M18 6 6 18"/><circle cx="7.5" cy="7.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/></svg><span id="feePill">Flat <span id="feeInline">0.25%</span> fee</span></div>
       </div>
     </div>
     <div class="desk">
       <h3><span class="dot ok"></span>Desk today</h3>
       <div class="desk-stats">
-        <div>Open offers<span id="stOpen">–</span></div>
-        <div>Total offers<span id="stTotal">–</span></div>
-        <div>Fee<span id="stFee">–</span></div>
+        <div>Open offers<span id="stOpen"></span></div>
+        <div>Total offers<span id="stTotal"></span></div>
+        <div>Fee<span id="stFee"></span></div>
       </div>
       <div class="mkt" id="mktStrip" hidden></div>
       <div class="desk-foot"><span>Settles in USDC on Arc</span><a id="contractLink2" target="_blank" rel="noopener">View contract ↗</a></div>
@@ -339,7 +346,7 @@ footer .legal{flex-basis:100%;font-size:11px;line-height:1.5}
       <div class="tbl-wrap">
         <table>
           <thead><tr><th>#</th><th>Side</th><th>Amount</th><th>For</th><th>Price</th><th>Maker</th><th>Expires</th><th></th></tr></thead>
-          <tbody id="offersBody"><tr><td colspan="8" class="empty">Loading offers…</td></tr></tbody>
+          <tbody id="offersBody" aria-busy="true"><tr class="sk-row"><td colspan="8"><span class="sk" style="width:92%"></span></td></tr><tr class="sk-row"><td colspan="8"><span class="sk" style="width:78%"></span></td></tr><tr class="sk-row"><td colspan="8"><span class="sk" style="width:85%"></span></td></tr></tbody>
         </table>
       </div>
     </section>
@@ -368,10 +375,10 @@ footer .legal{flex-basis:100%;font-size:11px;line-height:1.5}
         <div class="safety" id="tokenSafety" hidden></div>
 
         <label for="giveIn" id="giveLabel">You give</label>
-        <div class="field"><input id="giveIn" inputmode="decimal" placeholder="0.0"><span class="unit" id="giveUnit">USDC</span></div>
+        <div class="field"><input id="giveIn" inputmode="decimal" placeholder="0.0"><span class="unit" id="giveUnit"><span class="tk tk-usdc" aria-hidden="true">$</span>USDC</span></div>
 
         <label for="wantIn" id="wantLabel">You want</label>
-        <div class="field"><input id="wantIn" inputmode="decimal" placeholder="0.0"><span class="unit" id="wantUnit">TOKEN</span></div>
+        <div class="field"><input id="wantIn" inputmode="decimal" placeholder="0.0"><span class="unit" id="wantUnit"><span class="tk tk-tok" aria-hidden="true">T</span>TOKEN</span></div>
 
         <details>
           <summary>Options</summary>
@@ -740,8 +747,11 @@ const SNAP_KEY = `chord-offers-${CFG.key}-${CFG.otc.toLowerCase()}`;
 const big = ["amountUsdc", "amountToken", "createdAt", "expiresAt"];
 function showFee() {
   const pct = (Number(feeBps) / 100).toFixed(2) + "%";
-  $("stFee").textContent = $("feeInline").textContent = pct.replace(".00%", "%");
-  $("promoBanner").hidden = !(feeBps === 0n && NET === "mainnet");
+  $("stFee").textContent = pct.replace(".00%", "%");
+  const promo = feeBps === 0n && NET === "mainnet";
+  if (promo) $("feePill").textContent = "0% fee in beta (0.25% after)";
+  else $("feePill").innerHTML = `Flat <span id="feeInline">${pct.replace(".00%", "%")}</span> fee`;
+  if ($("promoInline")) $("promoInline").hidden = !promo;
 }
 function saveSnap() {
   try {
@@ -1100,8 +1110,11 @@ function parsed() {
 }
 function updateSummary() {
   const sym = formTok ? formTok.symbol : "TOKEN";
-  $("giveUnit").textContent = mode === "usdc" ? "USDC" : sym;
-  $("wantUnit").textContent = mode === "usdc" ? sym : "USDC";
+  const badge = (t) => t === "USDC"
+    ? `<span class="tk tk-usdc" aria-hidden="true">$</span>USDC`
+    : `<span class="tk tk-tok" aria-hidden="true">${esc(String(t).slice(0, 1).toUpperCase())}</span>${esc(t)}`;
+  $("giveUnit").innerHTML = badge(mode === "usdc" ? "USDC" : sym);
+  $("wantUnit").innerHTML = badge(mode === "usdc" ? sym : "USDC");
   const p = parsed();
   if (!p || p.err) {
     ["sumPrice", "sumFee", "sumNet"].forEach(id => $(id).textContent = "–");
@@ -1275,6 +1288,7 @@ if (MAINNET_READY) {
 if (NET === "testnet") { $("banner").innerHTML = "<strong>Testnet demo.</strong> Contracts are unaudited and use test tokens with no value. Not for US/UK persons. Get test USDC from <a href=\"https://faucet.circle.com\" target=\"_blank\" rel=\"noopener\">Circle's faucet</a>."; }
 const openFold = () => { const h = location.hash; if (h === "#partners") { location.replace("/partners/"); return; } if (h === "#how" || h === "#faq" || h === "#tested") location.replace("/how-it-works/" + (h === "#how" ? "" : h)); };
 openFold(); window.addEventListener("hashchange", openFold);
+setTimeout(() => { for (const id of ["stOpen", "stTotal", "stFee"]) if (!$(id).textContent) $(id).textContent = "–"; }, 20000);
 
 if (LEGACY_V2) {
   $("legacyBanner").hidden = false;
