@@ -241,6 +241,14 @@ main{max-width:1100px;margin:0 auto;padding:0 28px 48px}
         <p>Yes. Set a private taker address when you make the offer and only that wallet can fill it, which suits pre-agreed block trades between two parties.</p>
       </div>
       <div class="check">
+        <h3 class="faq-q">Who can't use Chord?</h3>
+        <p>Before you make or fill an offer, the desk checks both wallets against OFAC's sanctions list (every EVM address on the SDN list, <a href="/sanctions/evm.json">published here</a> and refreshed regularly). A listed wallet can't make or fill offers through the site. The check runs in your browser, so it doesn't stop someone calling the contract directly; Circle's own controls on USDC and EURC still apply on top. Chord is not for US or UK persons.</p>
+      </div>
+      <div class="check">
+        <h3 class="faq-q">Who carries the price risk?</h3>
+        <p>The two sides do. The seller sets the price when posting the offer and the buyer accepts it by filling. That price is fixed: if a stablecoin moves away from its peg or the market moves before the fill, the trade still settles at the posted price. Chord takes no side of any trade.</p>
+      </div>
+      <div class="check">
         <h3 class="faq-q">Is Chord audited?</h3>
         <p>Not yet. The contract is open source and verified, fuzz- and fork-tested, reviewed in-house and by Proovant, and pre-scanned by Olympix. Until an independent audit, offers are capped at about 1,000 USDC each.</p>
       </div>

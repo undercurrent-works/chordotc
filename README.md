@@ -81,3 +81,7 @@ small stand-ins at those addresses (see the top of `test/foundry/ChordOTC.fork.t
 Invariants: USDC and token solvency (escrow balance = locked + credits owed) and one-way offer status.
 Edge cases: blocklisted maker or fee wallet cannot block a fill, fee-on-transfer tokens rejected,
 expired offers can't be filled but can be cancelled, private offers, fee snapshot at creation.
+
+## Sanctions screening (site)
+
+Before making or filling an offer, the desk checks both wallets against every EVM address on OFAC's SDN list (`site/sanctions/evm.json`). It runs in the browser, so it blocks use of the site, not direct contract calls. Refresh the list with `node scripts/update-sanctions.mjs` and commit the file (the source list is rebuilt daily from OFAC's own data).
