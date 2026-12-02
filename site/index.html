@@ -562,6 +562,17 @@ const readProvider = new ethers.JsonRpcProvider(CFG.rpc, CFG.chainId, { staticNe
 const otcRead = new ethers.Contract(CFG.otc, OTC_ABI, readProvider);
 
 let signer = null, account = null, mode = "usdc", feeBps = 25n, offers = [];
+/* ---------- sanctions screening (OFAC SDN, checked in the browser before create and fill) ---------- */
+let SANCTIONED = null;
+async function loadSanctions() {
+  if (SANCTIONED) return SANCTIONED;
+  try { const j = await (await fetch("/sanctions/evm.json", { cache: "no-cache" })).json(); SANCTIONED = new Set(j.addresses); }
+  catch { SANCTIONED = null; return new Set(); }
+  return SANCTIONED;
+}
+const isSanctioned = async (a) => !!a && (await loadSanctions()).has(String(a).toLowerCase());
+const SANCTION_MSG = "This wallet is on a sanctions list, so it can't use Chord OTC.";
+loadSanctions().then(() => { if (typeof renderOffers === "function" && offers.length) renderOffers(); });
 const tokenCache = new Map();
 
 /* ---------- helpers ---------- */
@@ -896,6 +907,7 @@ function renderOffers() {
     const forMe = priv && sameAddr(o.taker, account);
     let action;
     if (mine) action = `<button class="btn small ghost" data-copy="${o.id}" title="Copy a link to this offer">Copy link</button>`;
+    else if (SANCTIONED && SANCTIONED.has(o.maker.toLowerCase())) action = `<span class="tag" title="The maker's wallet is on a sanctions list.">Blocked</span>`;
     else if (o.ready === false) action = `<span class="tag" title="The maker no longer has the funds or approval for this offer, so a fill would fail. It comes back if they top up.">Not fillable</span>`;
     else if (priv && !forMe) action = `<span class="tag">Private</span>`;
     else action = `<button class="btn small primary" data-fill="${o.id}">Fill</button>`;
@@ -976,6 +988,7 @@ async function connect() {
     signer = await bp.getSigner();
     account = await signer.getAddress();
     $("connectBtn").textContent = short(account);
+    if (await isSanctioned(account)) toast(SANCTION_MSG, "bad");
     document.querySelectorAll(".crescent-link").forEach((a) => { a.href = "crescent/#activity=" + account; });
     $("createHint").textContent = "";
     renderOffers(); renderMine(); await readForm(); updateSummary();
@@ -1180,6 +1193,8 @@ async function doApprove() {
 }
 async function doCreate() {
   const p = parsed(); if (!p || p.err) return;
+  if (await isSanctioned(account)) { toast(SANCTION_MSG, "bad"); return; }
+  if (p.taker !== ZERO && await isSanctioned(p.taker)) { toast("That taker wallet is on a sanctions list, so an offer can't be made for it.", "bad"); return; }
   if (!(await approveForOffer(p))) return;
   const otc = new ethers.Contract(CFG.otc, OTC_ABI, signer);
   const fn = mode === "usdc" ? "createOfferGivingUsdc" : "createOfferGivingToken";
@@ -1197,6 +1212,7 @@ async function doCreate() {
 /* ---------- row actions ---------- */
 async function doFill(id) {
   const o = offers.find(x => x.id === id); if (!o) return;
+  if (await isSanctioned(o.maker)) { toast("This offer's maker is on a sanctions list, so it can't be filled through Chord.", "bad"); return; }
   // Every unlisted token gets a confirm with its full address (Proovant CHORD-05).
   if (!isListed(o.token)) {
     let r = null; try { r = await tokenSafety(o.token); } catch {}
@@ -1208,6 +1224,7 @@ async function doFill(id) {
     if (!window.confirm(`${o.tok.symbol} is not a listed token.\n\n${lines.join("\n\n")}\n\nToken contract: ${o.token}\n\nFill anyway?`)) return;
   }
   if (!signer) { await connect(); if (!signer) return; }
+  if (await isSanctioned(account)) { toast(SANCTION_MSG, "bad"); return; }
   // You may have open offers of your own on the asset you'd pay with. The fill spends from the same approval, so
   // check them and approve this fill ON TOP of them, or the fill would leave one of yours unbacked (CHORD-02).
   const payUsdc = !o.makerGivesUsdc, payToken = payUsdc ? CFG.usdc : o.token, payAmt = payUsdc ? o.amountUsdc : o.amountToken;
