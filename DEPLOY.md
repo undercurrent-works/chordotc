@@ -19,8 +19,8 @@ If a transaction sits pending for a long time, check the gas price is at least 2
 
 1. Open https://remix.ethereum.org
 2. File explorer → "Import from GitHub/URL" (or the GitHub icon), and import:
-   - `https://github.com/benjiprojects1404-maker/chordotc/blob/main/contracts/ChordOTC.sol`
-   - `https://github.com/benjiprojects1404-maker/chordotc/blob/main/test/Mocks.sol`
+   - `https://github.com/undercurrent-works/chordotc/blob/main/contracts/ChordOTC.sol`
+   - `https://github.com/undercurrent-works/chordotc/blob/main/test/Mocks.sol`
 
 ## 2. Compile (both files)
 

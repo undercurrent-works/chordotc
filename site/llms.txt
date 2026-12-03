@@ -15,6 +15,6 @@ Built by Undercurrent Works. Contact: benjamin@chordotc.com · X: @chordotc
 
 ## Security
 
-- [Security review](https://github.com/benjiprojects1404-maker/chordotc/blob/main/SECURITY_REVIEW.md): in-house review, Olympix pre-audit scan and Proovant findings, with fixes.
-- [Source and tests](https://github.com/benjiprojects1404-maker/chordotc): contract source (ChordOTCv2.sol v2.1), Foundry and Python fuzz tests, Arc mainnet fork tests.
+- [Security review](https://github.com/undercurrent-works/chordotc/blob/main/SECURITY_REVIEW.md): in-house review, Olympix pre-audit scan and Proovant findings, with fixes.
+- [Source and tests](https://github.com/undercurrent-works/chordotc): contract source (ChordOTCv2.sol v2.1), Foundry and Python fuzz tests, Arc mainnet fork tests.
 - Live contract: 0xcDAA3E1A661B59f7eA9d8804c971C12D2A0dE5c4 on Arc mainnet, owned by a 2-of-2 hardware-wallet Safe.
