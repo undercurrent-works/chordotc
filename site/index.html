@@ -222,6 +222,8 @@ details summary{cursor:pointer;color:var(--muted);font-size:12.5px;margin-top:13
 .partner-btn{margin-top:auto;font-size:12.5px}
 .partner-rules{margin:0;padding:14px 18px 16px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
 dialog.contact{border:1px solid var(--line-2);border-radius:14px;background:var(--panel);color:var(--text);padding:0;width:min(400px,calc(100vw - 32px));box-shadow:0 24px 70px rgba(0,0,0,.6)}
+#topupQuote[hidden]{display:none}
+#topupQuote{font-size:13px;line-height:1.45;color:var(--text)}
 dialog.contact::backdrop{background:rgba(4,6,5,.65);backdrop-filter:blur(2px)}
 .cbox{padding:22px;position:relative}
 .cbox h3{margin:0 0 4px;font:600 24px/1.1 var(--serif)}
@@ -420,6 +422,16 @@ footer .legal{flex-basis:100%;font-size:11px;line-height:1.5}
 <footer>
   <span class="legal">Built on Arc&trade;. Chord OTC is independent and not made or endorsed by Circle. Arc is a trademark of Circle Internet Group, Inc. and/or its affiliates.</span>
 </footer>
+<dialog class="contact" id="topupDlg" aria-labelledby="topupTitle">
+  <div class="cbox">
+    <button type="button" class="x" id="topupClose" aria-label="Close">&times;</button>
+    <h3 id="topupTitle">Not enough USDC</h3>
+    <p class="subj" id="topupNeed"></p>
+    <div class="addr" id="topupQuote" hidden></div>
+    <a class="copt main" id="topupPeach" href="https://peach.ag/arc" target="_blank" rel="noopener">Get USDC on Peach &#8599;</a>
+    <p class="hint">Swap another token for USDC on Peach, then come back and press Fill again. Keep a little extra: gas on Arc is paid in USDC. Peach is an independent Arc swap aggregator; Chord doesn't route or touch the swap.</p>
+  </div>
+</dialog>
 <dialog class="contact" id="contactDlg" aria-labelledby="contactTitle">
   <div class="cbox">
     <button type="button" class="x" id="contactClose" aria-label="Close">&times;</button>
@@ -1209,6 +1221,28 @@ async function doCreate() {
   }
 }
 
+/* ---------- not enough USDC: point to Peach (issue #64) ---------- */
+// quoteUrl stays null until Peach confirms the endpoint and field names; until then the dialog shows the shortfall and a link.
+const PEACH = { app: "https://peach.ag/arc", quoteUrl: null };
+async function peachEstimate(shortUsdc) {
+  if (!PEACH.quoteUrl || !account) return null;
+  return null; // filled in once Peach shares the response shape: expected + minimum USDC, calldata ignored
+}
+function showTopup(need, bal) {
+  const dlg = $("topupDlg"); if (!dlg || typeof dlg.showModal !== "function") { toast(`You need ${fmt(need, 6)} USDC to fill this; you hold ${fmt(bal, 6)}.`, "bad"); return; }
+  const short = need - bal;
+  $("topupNeed").textContent = `This fill needs ${fmt(need, 6)} USDC. You hold ${fmt(bal, 6)}, so you're ${fmt(short, 6)} USDC short.`;
+  $("topupQuote").hidden = true;
+  dlg.showModal();
+  peachEstimate(short).then((q) => {
+    if (!q) return;
+    $("topupQuote").textContent = `About ${q.expected} USDC from Peach for ${q.input}, at least ${q.minimum}. Estimate only: Peach shows the live quote.`;
+    $("topupQuote").hidden = false;
+  }).catch(() => {});
+}
+$("topupClose")?.addEventListener("click", () => $("topupDlg").close());
+$("topupDlg")?.addEventListener("click", (e) => { if (e.target === $("topupDlg")) $("topupDlg").close(); });
+
 /* ---------- row actions ---------- */
 async function doFill(id) {
   const o = offers.find(x => x.id === id); if (!o) return;
@@ -1230,8 +1264,14 @@ async function doFill(id) {
   const payUsdc = !o.makerGivesUsdc, payToken = payUsdc ? CFG.usdc : o.token, payAmt = payUsdc ? o.amountUsdc : o.amountToken;
   const payLabel = payUsdc ? "USDC" : o.tok.symbol;
   const g = await commitmentGuard(payUsdc, o.token, payAmt, payLabel); if (!g) return;
+  const bal = await new ethers.Contract(payToken, ERC20_ABI, readProvider).balanceOf(account).catch(() => null);
+  // Not enough to pay for the fill itself: say so before the wallet does (and point USDC buyers to Peach).
+  if (bal !== null && bal < payAmt) {
+    if (payUsdc) showTopup(payAmt, bal);
+    else toast(`You need ${fmt(payAmt, o.tok.decimals)} ${payLabel} to fill this; you hold ${fmt(bal, o.tok.decimals)}.`, "bad");
+    return;
+  }
   if (g.count) {
-    const bal = await new ethers.Contract(payToken, ERC20_ABI, readProvider).balanceOf(account).catch(() => null);
     if (bal !== null && bal < g.need && V21) {
       toast(`You need ${fmt(g.need, payUsdc ? 6 : o.tok.decimals)} ${payLabel} for this fill plus your own ${g.count} open offer${g.count > 1 ? "s" : ""} on it. Top up, or cancel ${g.count > 1 ? "them" : "it"} in "My offers" first.`, "bad");
       return;
