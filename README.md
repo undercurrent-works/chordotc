@@ -47,7 +47,7 @@ The internal review is an AI-assisted check, not an audit. v2 also went through 
 pre-audit scan and an outside report from Proovant; the contract fixes are live in v2.1
 (see [SECURITY_REVIEW.md](SECURITY_REVIEW.md#external-reports) and [V2.md](V2.md#v21)).
 
-Please report vulnerabilities privately to **benjamin@chordotc.com** before disclosing them
+Please report vulnerabilities privately to **hello@chordotc.com** before disclosing them
 publicly, particularly anything that could affect funds on the live contract. Reviewers who
 report valid issues will be credited here if they wish.
 
