@@ -787,7 +787,7 @@ function setupBridge(token, to, amount, isPaid) {
     try {
       const res = retry ? await kit.retry(lastResult, { from: adapter }) : await kit.bridge({
         from: { adapter, chain: plan.chain }, to: { recipientAddress: to, chain: "Arc", useForwarder: true }, amount: f6(plan.send),
-        config: { transferSpeed: "FAST", maxFee: f6(plan.carried), ...(feeTo ? { customFee: { value: BRIDGE_FEE, recipientAddress: feeTo } } : {}) } });
+        config: { transferSpeed: "FAST", maxFee: f6(plan.carried), batchTransactions: false, ...(feeTo ? { customFee: { value: BRIDGE_FEE, recipientAddress: feeTo } } : {}) } });
       lastResult = res;
       for (const st of res.steps || []) showStep(st.name, st.state, st.data && st.data.explorerUrl);
       if (res.state === "error") {
