@@ -2,6 +2,16 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>
+/* The desk moved to /desk/ on 5 Dec 2026. Old links (shared offers, ?net=testnet, /#create, the v2 page) still work. */
+(function () {
+  var h = location.hash, q = location.search;
+  if (/offer=|c=2\.1/.test(h) || /[?&](net|legacy)=/.test(q) || h === "#offers" || h === "#create" || h === "#mine") location.replace("/desk/" + q + h);
+  else if (h === "#partners") location.replace("/partners/");
+  else if (h === "#how" || h === "#faq" || h === "#tested") location.replace("/how-it-works/" + (h === "#how" ? "" : h));
+})();
+</script>
+
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chord OTC · Peer-to-peer OTC desk on Arc: USDC, EURC, WETH, cirBTC</title>
 <meta name="description" content="Trade USDC, EURC, WETH, cirBTC and more on Circle's Arc at an exact price, zero slippage. Your side stays in your wallet until both sides settle in one transaction.">
@@ -21,9 +31,6 @@
 <meta name="twitter:title" content="Chord OTC · Peer-to-peer OTC on Arc">
 <meta name="twitter:description" content="Private OTC settlement for ERC-20 ↔ USDC on Arc. Your side stays in your wallet until both sides settle in one transaction.">
 <meta name="twitter:image" content="https://chordotc.com/og-mainnet.png?v=2">
-<link rel="preconnect" href="https://rpc.mainnet.arc.io" crossorigin>
-<link rel="preconnect" href="https://rpc.testnet.arc.io" crossorigin>
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -41,1326 +48,149 @@
 }
 *{box-sizing:border-box}
 html{background:var(--bg)}
-body{margin:0;min-height:100vh;color:var(--text);font:14px/1.55 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;
-  background:
-    radial-gradient(1100px 620px at 8% -8%, rgba(29,107,80,.30), transparent 62%),
-    radial-gradient(900px 520px at 100% 0%, rgba(168,125,44,.10), transparent 60%),
-    radial-gradient(900px 700px at 50% 120%, rgba(10,42,32,.55), transparent 70%);
-  background-attachment:fixed}
-/* Backdrop: see suite.css (shared by every Chord page). */
-/* fine grain texture */
-body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.07;mix-blend-mode:overlay;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-body > *{position:relative;z-index:1}
-button,input,select{font:inherit;color:inherit}
+body{margin:0}
 a{color:var(--gold);text-decoration:none} a:hover{text-decoration:underline}
-.mono{font-family:var(--mono);font-size:12.5px}
-.muted{color:var(--muted)} .faint{color:var(--faint)}
-.spacer{flex:1}
-
-/* top bar */
-header{display:flex;align-items:center;gap:14px;padding:12px 28px;border-bottom:1px solid rgba(217,180,90,.14);position:sticky;top:0;z-index:5;
-  background:rgba(9,10,10,.78);backdrop-filter:blur(10px) saturate(1.2)}
-.brand{display:flex;align-items:center;gap:11px;text-decoration:none!important;color:var(--text)}
-.brand img{width:34px;height:34px;display:block;filter:drop-shadow(0 2px 8px rgba(0,0,0,.5))}
-.brand span{font:600 25px/1 var(--serif);letter-spacing:.3px}
-.brand b{font-weight:600;background:var(--metal);-webkit-background-clip:text;background-clip:text;color:transparent}
-.chip{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border:1px solid var(--line-2);border-radius:999px;font-size:12px;color:var(--muted);white-space:nowrap;background:rgba(255,255,255,.015)}
-.chip.em{border-color:rgba(47,143,108,.45);color:#9fd8bf;background:var(--em-soft)}
-.dot{width:7px;height:7px;border-radius:50%;background:var(--faint)}
-.dot.ok{background:var(--ok);box-shadow:0 0 0 3px var(--ok-soft)} .dot.bad{background:var(--bad)}
-.btn{border:1px solid var(--line-2);background:var(--panel-2);border-radius:9px;padding:8px 14px;cursor:pointer;transition:border-color .15s,background .15s,transform .15s,filter .15s;white-space:nowrap}
-.btn:hover{border-color:#4a4f4c}
-.btn:disabled{opacity:.42;cursor:not-allowed}
-.btn.primary{background:var(--metal);color:var(--gold-ink);border-color:transparent;font-weight:600;box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 6px 18px -8px rgba(217,180,90,.55)}
-.btn.primary:hover:not(:disabled){filter:brightness(1.06);transform:translateY(-1px)}
-.btn.small{padding:5px 11px;font-size:12.5px}
-.btn.ghost{background:transparent}
-.btn.danger{color:var(--bad);border-color:rgba(224,122,106,.35);background:transparent}
-
-.banner{padding:8px 28px;font-size:12.5px;color:var(--muted);border-bottom:1px solid var(--line);background:rgba(10,42,32,.35)}
-.banner.promo{color:var(--gold-2);background:rgba(217,180,90,.09)}
-tr.stale td{opacity:.45}
-tr.stale td:last-child{opacity:1}
-.banner strong{color:var(--gold-2);font-weight:500}
-a.chip{text-decoration:none!important}
-tr.focus td{background:rgba(217,180,90,.09)!important}
-tr.focus td:first-child{box-shadow:inset 3px 0 0 var(--gold)}
-
-main{max-width:1320px;margin:0 auto;padding:0 28px 48px}
-
-/* hero */
-.hero{position:relative;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,.9fr);gap:36px;align-items:center;padding:46px 0 38px;overflow:hidden}
-.hero-art{position:absolute;right:-120px;top:-150px;width:620px;height:620px;opacity:.5;pointer-events:none}
-.eyebrow{font-size:11.5px;letter-spacing:3.2px;text-transform:uppercase;color:var(--gold);display:flex;align-items:center;gap:10px}
-.eyebrow::before{content:"";width:28px;height:1px;background:var(--gold);opacity:.6}
-.hero h1{font:500 50px/1.06 var(--serif);letter-spacing:.2px;margin:14px 0 14px;max-width:640px}
+main{max-width:1120px;margin:0 auto;padding:0 28px 56px}
+/* The strings photo sits behind the opening only and fades out; the rest of the page is plain so it reads easily. */
+html::before{display:none}
+.top{position:relative;margin:0 calc(50% - 50vw);padding:0 calc(50vw - 50%);
+  background:linear-gradient(180deg,rgba(9,10,10,.35) 0%,rgba(9,10,10,.25) 45%,rgba(9,10,10,.75) 82%,var(--bg) 100%),radial-gradient(50% 85% at 24% 50%,rgba(9,10,10,.88),rgba(9,10,10,.5) 55%,transparent 80%),url("/chord-backdrop.webp") 50% 62%/cover no-repeat}
+@media (max-width:700px){.top{background:linear-gradient(180deg,rgba(9,10,10,.55) 0%,rgba(9,10,10,.45) 45%,rgba(9,10,10,.8) 82%,var(--bg) 100%),url("/chord-backdrop-sm.webp") 30% 70%/cover no-repeat}}
+.hero{padding:72px 0 56px;max-width:720px}
+.eyebrow{font:500 12px/1 Inter,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);display:flex;align-items:center;gap:12px}
+.eyebrow::before{content:"";width:40px;height:1px;background:var(--gold);opacity:.7}
+.hero h1{font:500 56px/1.05 var(--serif);margin:18px 0 18px;letter-spacing:.2px}
 .hero h1 em{font-style:normal;background:var(--metal);-webkit-background-clip:text;background-clip:text;color:transparent}
-.lede{color:var(--muted);font-size:15.5px;max-width:560px;margin:0}
-.trust{display:flex;flex-wrap:wrap;gap:10px 26px;margin-top:24px}
-.trust div{display:flex;align-items:center;gap:9px;font-size:13px;color:#cfc9ba}
-.trust svg{flex:none}
-.desk{position:relative;border-radius:16px;padding:22px 22px 18px;border:1px solid rgba(217,180,90,.22);
-  background:linear-gradient(160deg,rgba(29,107,80,.28),rgba(10,42,32,.18) 45%,rgba(17,19,18,.9));box-shadow:0 30px 60px -30px rgba(0,0,0,.8)}
-.desk h3{margin:0 0 14px;font:600 13px Inter;letter-spacing:2px;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:8px}
-.desk-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.desk-stats div{font-size:11.5px;color:var(--muted)}
-.desk-stats span{display:block;font:500 30px/1.1 var(--serif);color:var(--text);margin-top:4px}
-.desk-foot{margin-top:16px;padding-top:12px;border-top:1px solid rgba(217,180,90,.15);font-size:12px;color:var(--faint);display:flex;justify-content:space-between;gap:10px}
-
-/* layout */
-.grid{display:grid;grid-template-columns:370px minmax(0,1fr);gap:18px;align-items:start}
-.grid > .panel.create{order:-1} /* Create offer on the left on desktop, and first on phones */
-/* left column fills the row; its last panel (How it works) grows so both columns end level */
-.col-main{min-width:0;display:flex;flex-direction:column;gap:18px}
-.sub-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
-.panel.create{position:relative;top:auto}
-main{z-index:2}
-@media (max-width:1060px){.hero{grid-template-columns:1fr;gap:26px}}
-@media (max-width:980px){.grid{grid-template-columns:1fr} .panel.create{position:relative;top:auto;align-self:start}}
-@media (max-width:640px){.sub-grid{grid-template-columns:1fr} .hero h1{font-size:38px} .steps{grid-template-columns:1fr!important}}
-@media (max-width:760px){main{padding:0 16px 32px} .banner{padding:8px 16px} .hide-sm{display:none} .hero{padding:30px 0 26px}}
-
-.panel{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.022),rgba(255,255,255,0) 120px),rgba(17,19,18,.58);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;
-  box-shadow:0 20px 40px -28px rgba(0,0,0,.7)}
-.panel::before{content:"";position:absolute;left:18px;right:18px;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(217,180,90,.55),transparent)}
-.panel-h{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
-.panel-h h2{font:600 21px/1.1 var(--serif);letter-spacing:.2px;margin:0}
-.panel-h .sub{font-size:12px;color:var(--faint)}
-.panel-b{padding:16px 18px}
-
-/* table */
-.tbl-wrap{overflow-x:auto;background:var(--panel)}
-/* Phones: the strings sit right behind the boxes, so keep every box solid dark there. */
-@media (max-width:760px){.panel,.desk{background:linear-gradient(180deg,rgba(255,255,255,.022),rgba(255,255,255,0) 120px),var(--panel)!important;-webkit-backdrop-filter:none;backdrop-filter:none}}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th{text-align:left;font-weight:500;color:var(--faint);font-size:10.5px;text-transform:uppercase;letter-spacing:.9px;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
-td{padding:12px 12px;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:middle}
-tr:last-child td{border-bottom:0}
-tbody tr{transition:background .15s}
-tbody tr:hover td{background:rgba(217,180,90,.035)}
-td.num{font-family:var(--mono);font-size:12.5px}
-.vsm{display:block;font:11px Inter,sans-serif;color:var(--faint);margin-top:2px;white-space:nowrap}
-.vsm.good{color:var(--ok)} .vsm.far{color:var(--bad)}
-.mkt{margin-top:14px;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--faint)}
-.mkt b{color:var(--muted);font:500 12px var(--mono)}
-.mkt-warn{color:var(--bad)!important}
-.asset{display:inline-flex;align-items:center;gap:8px}
-.coin{width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;font:600 10.5px Inter;color:#fff;flex:none;
-  box-shadow:0 0 0 1px rgba(255,255,255,.12) inset,0 1px 3px rgba(0,0,0,.5)}
-.coin.usdc{background:radial-gradient(circle at 35% 30%,#4f8fe0,#1f5bb0)}
-.who{display:inline-flex;align-items:center;gap:8px}
-.who svg{border-radius:5px;flex:none}
-.side{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;padding:3px 8px;border-radius:6px;font-weight:500}
-.side::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
-.side.buy{color:var(--ok);background:var(--ok-soft)} .side.sell{color:var(--gold-2);background:var(--gold-soft)}
-.tag{font-size:11px;color:var(--muted);border:1px solid var(--line-2);border-radius:6px;padding:2px 7px}
-.tag.warn{color:#f0a48f;border-color:rgba(224,122,106,.45);background:var(--bad-soft)}
-.tag.unl{color:var(--faint)}
-.tag.ok{color:#9fd6b0;border-color:rgba(120,200,150,.35)}
-.safety{font-size:12.5px;line-height:1.5;margin-top:6px;padding:9px 11px;border-radius:10px;border:1px solid var(--line-2);color:var(--muted)}
-.safety ul{margin:4px 0 0;padding-left:18px}
-.safety.ok{color:#9fd6b0;border-color:rgba(120,200,150,.3)}
-.safety.warn{color:#e8c37a;border-color:rgba(232,195,122,.4)}
-.safety.bad{color:#f0a48f;border-color:rgba(224,122,106,.45);background:var(--bad-soft)}
-.hint.warn{color:#f0a48f}
-.empty{padding:30px 18px;text-align:center;color:var(--faint)}
-.empty img{width:38px;height:38px;opacity:.55;display:block;margin:0 auto 10px}
-
-/* form */
-.seg{display:grid;grid-template-columns:1fr 1fr;background:#0d0f0e;border:1px solid var(--line);border-radius:10px;padding:3px;margin-bottom:14px}
-.seg button{border:0;background:transparent;padding:8px;border-radius:7px;cursor:pointer;color:var(--muted);transition:background .15s,color .15s}
-.seg button.on{background:linear-gradient(180deg,#26302c,#1c2421);color:var(--text);box-shadow:0 0 0 1px rgba(47,143,108,.35) inset}
-label{display:block;font-size:12px;color:var(--muted);margin:13px 0 6px}
-.field{display:flex;align-items:center;background:#0d0f0e;border:1px solid var(--line);border-radius:9px;transition:border-color .15s,box-shadow .15s}
-.field:focus-within{border-color:rgba(217,180,90,.6);box-shadow:0 0 0 3px rgba(217,180,90,.08)}
-.field input,.field select{flex:1;min-width:0;background:transparent;border:0;outline:0;padding:11px 12px}
-.field select option{background:var(--panel-2)}
-.desk-stats span:empty::before,.sk{content:"";display:inline-block;height:18px;border-radius:6px;background:linear-gradient(90deg,rgba(255,255,255,.05),rgba(255,255,255,.11),rgba(255,255,255,.05));background-size:200% 100%;animation:skPulse 1.4s ease-in-out infinite}
-.desk-stats span:empty::before{width:56px;height:26px;margin-top:4px}
-.sk-row td{padding:14px 18px}
-@keyframes skPulse{0%{background-position:100% 0}100%{background-position:-100% 0}}
-@media (prefers-reduced-motion:reduce){.desk-stats span:empty::before,.sk{animation:none}}
-.tk{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;margin-right:7px;font:600 9.5px/1 Inter,system-ui,sans-serif;letter-spacing:0;flex:none}
-.tk-usdc{background:#2a5ea8;color:#fff}
-.tk-tok{background:rgba(217,180,90,.18);color:var(--gold-2);border:1px solid rgba(217,180,90,.45)}
-.field .unit{padding:0 12px;color:var(--faint);font-size:12.5px;border-left:1px solid var(--line);align-self:stretch;display:flex;align-items:center}
-.hint{font-size:12px;color:var(--faint);margin-top:6px;min-height:18px}
-.summary{margin-top:14px;padding:12px 13px;border:1px solid rgba(217,180,90,.18);border-radius:10px;font-size:12.5px;color:var(--muted);background:linear-gradient(rgba(217,180,90,.03),rgba(217,180,90,.03)),#0d0f0e}
-.summary div{display:flex;justify-content:space-between;gap:10px} .summary div + div{margin-top:5px}
-.summary b{color:var(--text);font-weight:500;font-family:var(--mono);font-size:12.5px}
-.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
-.actions .btn{padding:12px}
-details summary{cursor:pointer;color:var(--muted);font-size:12.5px;margin-top:13px}
-
-.list-item{display:flex;align-items:center;gap:10px;padding:11px 18px;border-bottom:1px solid var(--line);font-size:13px}
-.list-item:last-child{border-bottom:0}
-.list-item .grow{flex:1;min-width:0}
-
-/* steps */
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:0}
-.step{padding:18px 18px 20px;position:relative}
-.step + .step{border-left:1px solid var(--line)}
-.step .ic{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;margin-bottom:12px;
-  background:linear-gradient(160deg,rgba(29,107,80,.45),rgba(10,42,32,.6));border:1px solid rgba(217,180,90,.25)}
-.step h4{margin:0 0 4px;font:600 19px var(--serif)} .step h4 span{color:var(--gold);font:500 12px var(--mono);margin-right:8px;vertical-align:2px}
-.step p{margin:0;font-size:12.5px;color:var(--muted)}
-.note{padding:12px 18px;border-top:1px solid var(--line);font-size:12px;color:var(--faint)}
-
-/* how it's tested */
-.tested{display:grid;grid-template-columns:repeat(3,1fr);gap:0}
-.tested-panel{margin-top:18px}
-.check{padding:18px 18px 20px;border-top:1px solid var(--line);display:flex;flex-direction:column}
-.check:nth-child(-n+3){border-top:0}
-.check:not(:nth-child(3n+1)){border-left:1px solid var(--line)}
-.check h4{margin:0 0 4px;font:600 16px var(--serif);display:flex;align-items:center;gap:8px}
-.check h4 svg{flex:none}
-.check p{margin:0 0 12px;font-size:12.5px;color:var(--muted)}
-.check a{margin-top:auto}
-.check a{font-size:12px;color:var(--gold);text-decoration:none}
-.check a:hover{text-decoration:underline}
-.check.warn h4{color:var(--muted)}
-.check p+p{color:var(--text)}
-.partner-btn{margin-top:auto;font-size:12.5px}
-.partner-rules{margin:0;padding:14px 18px 16px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
-dialog.contact{border:1px solid var(--line-2);border-radius:14px;background:var(--panel);color:var(--text);padding:0;width:min(400px,calc(100vw - 32px));box-shadow:0 24px 70px rgba(0,0,0,.6)}
-#topupQuote[hidden]{display:none}
-#topupQuote{font-size:13px;line-height:1.45;color:var(--text)}
-dialog.contact::backdrop{background:rgba(4,6,5,.65);backdrop-filter:blur(2px)}
-.cbox{padding:22px;position:relative}
-.cbox h3{margin:0 0 4px;font:600 24px/1.1 var(--serif)}
-.cbox .subj{margin:0 0 16px;font-size:12.5px;color:var(--muted)}
-.cbox .subj b{color:var(--gold-2);font-weight:500}
-.cbox .addr{display:flex;align-items:center;gap:8px;background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:9px 10px 9px 12px;margin-bottom:12px}
-.cbox .addr code{flex:1;font:13px var(--mono)}
-.cbox a.copt{display:block;text-align:center;margin-top:8px;padding:10px 14px;border-radius:9px;border:1px solid var(--line-2);background:var(--panel-2);color:var(--text);text-decoration:none!important;font-weight:500}
-.cbox a.copt.main{background:var(--metal);color:var(--gold-ink);border-color:transparent;font-weight:600}
-.cbox .x{position:absolute;top:10px;right:10px;width:32px;height:32px;border:0;background:transparent;color:var(--muted);font-size:22px;cursor:pointer}
-.cbox .hint{margin:12px 0 0;text-align:center;font-size:11.5px;color:var(--faint)}
-@media (max-width:640px){.tested-sub{display:none}}
-/* collapsible sections: a one-line summary, full detail on click */
-.fold > summary{cursor:pointer;list-style:none;flex-wrap:wrap;row-gap:8px;border-bottom:0}
-.fold > summary::-webkit-details-marker{display:none}
-.fold[open] > summary{border-bottom:1px solid var(--line)}
-.fold > summary:hover h2{color:var(--gold-2)}
-.fold > summary:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
-.fold .chev{color:var(--faint);transition:transform .2s;flex:none}
-.fold[open] .chev{transform:rotate(180deg)}
-.pills{display:flex;flex-wrap:wrap;gap:6px;margin-left:8px}
-.pills span{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);padding:3px 10px;border:1px solid var(--line-2);border-radius:999px;background:rgba(255,255,255,.015)}
-.pills span.w{color:var(--faint)}
-.fold[open] .pills{display:none}
-@media (max-width:640px){.pills{margin-left:0;order:5;width:100%}}
-@media (max-width:900px){.tested{grid-template-columns:1fr}.check{border-left:0!important;border-top:1px solid var(--line)!important}.check:first-child{border-top:0!important}}
-
-footer{max-width:1320px;margin:0 auto;padding:22px 28px 34px;color:var(--faint);font-size:12px;display:flex;align-items:center;gap:18px;flex-wrap:wrap;border-top:1px solid var(--line)}
-footer img{width:22px;height:22px;opacity:.8}
-footer .legal{flex-basis:100%;font-size:11px;line-height:1.5}
-
-/* toasts */
-#toasts{position:fixed;left:18px;bottom:18px;display:flex;flex-direction:column;gap:8px;z-index:20;max-width:min(380px,calc(100vw - 36px))}
-.toast{background:#151817;border:1px solid var(--line-2);border-left:3px solid var(--gold);border-radius:9px;padding:10px 12px;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.45);word-break:break-word}
-.picks{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
-.picks button{font:inherit;font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid var(--line-2);background:transparent;color:var(--faint);cursor:pointer}
-.picks button:hover,.picks button.on{color:var(--gold);border-color:var(--gold)}
-.xlink{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:9px;border:1px solid var(--line-2);color:var(--faint)}
-.xlink:hover{color:var(--gold);border-color:var(--gold)}
-.toast.ok{border-left-color:var(--ok)} .toast.bad{border-left-color:var(--bad)}
-/* Offer form near the top (28 Nov 2026): tighter intro everywhere; on phones the form comes straight after the desk card. */
-.hero{padding:30px 0 26px}
-.lede-sm{display:none}
-.hero h1{font-size:44px}
-.trust{margin-top:18px}
-@media (max-width:980px){.panel.create{order:-1}}
+.hero p{font-size:18px;line-height:1.6;color:var(--muted);margin:0 0 28px;max-width:560px}
+.cta{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.b{display:inline-flex;align-items:center;justify-content:center;padding:13px 22px;border-radius:11px;font:600 15px/1 Inter,sans-serif;text-decoration:none!important;border:1px solid var(--line-2);color:var(--text);background:rgba(17,19,18,.85)}
+.b.gold{background:var(--metal);color:var(--gold-ink);border-color:transparent;box-shadow:0 1px 0 rgba(255,255,255,.3) inset,0 10px 26px -12px rgba(217,180,90,.7)}
+.b:hover{filter:brightness(1.07)}
+.note{margin-top:18px;font-size:13.5px;color:var(--faint)}
+.note b{color:var(--gold-2);font-weight:500}
+/* Words over the photo get a soft shadow so they stay readable on a phone. */
+.hero{text-shadow:0 1px 2px rgba(0,0,0,.6),0 2px 18px rgba(0,0,0,.75)}
+.hero .b,.hero h1 em{text-shadow:none}
+section.blk{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:34px 36px;margin:0 0 20px}
+.blk h2{font:500 30px/1.15 var(--serif);margin:0 0 6px}
+.blk .sub{color:var(--muted);margin:0 0 24px;font-size:15.5px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;counter-reset:s;list-style:none;margin:0;padding:0}
+.steps li{background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:20px 20px 18px}
+.steps li::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--gold-soft);color:var(--gold-2);font:600 14px Inter,sans-serif;margin-bottom:12px}
+.steps h3,.why h3,.apps h3{font:600 16px/1.3 Inter,sans-serif;margin:0 0 6px;color:var(--text)}
+.steps p,.why p,.apps p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.55}
+.why{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.why svg{width:26px;height:26px;color:var(--gold);margin-bottom:10px}
+.toks{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.toks span{border:1px solid var(--line-2);border-radius:999px;padding:6px 13px;font:500 13px var(--mono);color:var(--text);background:var(--panel-2)}
+.toks .more{color:var(--faint);font-family:Inter,sans-serif;border-style:dashed}
+.apps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.apps a{display:block;background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:20px;text-decoration:none!important;transition:border-color .15s}
+.apps a:hover{border-color:rgba(217,180,90,.45)}
+.apps .go{display:inline-block;margin-top:12px;color:var(--gold);font-weight:600;font-size:14px}
+.trust{display:flex;flex-wrap:wrap;gap:10px 22px;font-size:14.5px}
+.beta{font-size:13.5px;color:var(--faint);line-height:1.6;margin:22px 0 0}
+.final{text-align:center}
+.final .cta{justify-content:center}
+footer{max-width:1120px;margin:0 auto;padding:22px 28px 40px;border-top:1px solid var(--line);font-size:12.5px;color:var(--faint)}
+@media (max-width:860px){.steps,.why,.apps{grid-template-columns:1fr}}
 @media (max-width:760px){
-  .hero{padding:18px 0 16px;gap:16px}
-  .hero h1{font-size:31px;margin:10px 0 10px}
-  .hero .lede{display:none}
-  .hero .lede-sm{display:block;color:var(--muted);font-size:14.5px;margin:0}
-  .hero .trust{display:none}
-  .hero-art{width:420px;height:420px;top:-110px;right:-160px}
-  .desk{padding:16px 16px 14px}
-  .desk h3{margin-bottom:10px}
-  .desk-stats span{font-size:24px}
-  .desk-foot{margin-top:12px;padding-top:10px}
-  .banner{font-size:12px;padding:7px 16px}
-  .grid{gap:14px}
+  main{padding:0 16px 40px}
+  .hero{padding:36px 0 34px}
+  .hero h1{font-size:40px}
+  .hero p{font-size:16.5px;margin-bottom:22px;color:var(--text)}
+  .note{font-size:14px;color:var(--muted)}
+  .cta .b{flex:1}
+  section.blk{padding:24px 18px;border-radius:14px;margin-bottom:14px}
+  .blk h2{font-size:26px}
+  .blk .sub{font-size:15px;margin-bottom:18px}
+  .why{gap:18px}
+  footer{padding:20px 16px 30px}
 }
 </style>
+<link rel="stylesheet" href="/suite.css?v=20261205">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://chordotc.com/#org","name":"Chord OTC","url":"https://chordotc.com/","logo":"https://chordotc.com/icon-512.png","email":"hello@chordotc.com","sameAs":["https://x.com/chordotc","https://github.com/undercurrent-works/chordotc"],"parentOrganization":{"@type":"Organization","name":"Undercurrent Works"}},{"@type":"WebSite","@id":"https://chordotc.com/#site","url":"https://chordotc.com/","name":"Chord OTC","publisher":{"@id":"https://chordotc.com/#org"}},{"@type":"WebApplication","name":"Chord OTC","url":"https://chordotc.com/","applicationCategory":"FinanceApplication","operatingSystem":"Web","description":"Non-custodial peer-to-peer OTC desk on Circle's Arc: trade USDC, EURC, WETH, cirBTC and other tokens at an exact price, settled wallet to wallet in one transaction.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@id":"https://chordotc.com/#org"}}]}</script>
-<style>.faq-q{font:600 15px/1.35 Inter,system-ui,sans-serif;margin:0 0 6px;color:var(--text)}</style>
-<link rel="stylesheet" href="/suite.css?v=20261204">
 </head>
 <body>
 <header class="suite">
   <div class="sbrand">
     <button type="button" class="sbrandbtn" id="suiteBtn" aria-expanded="false" aria-haspopup="menu" aria-controls="suiteMenu" aria-label="Chord OTC menu"><img src="/logo.svg" alt=""><span>Chord <b>OTC</b></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
     <div class="smenu" id="suiteMenu" role="menu" hidden>
-      <div class="smgrp"><b>OTC desk</b><a href="/#offers">Open offers</a><a href="/#create">Create an offer</a><a href="/try/">Try it free on testnet</a><a href="/guides/otc-on-arc/">How to trade OTC on Arc</a></div>
+      <div class="smgrp"><b>OTC desk</b><a href="/">What is Chord OTC?</a><a href="/desk/#offers">Open offers</a><a href="/desk/#create">Create an offer</a><a href="/try/">Try it free on testnet</a><a href="/guides/otc-on-arc/">How to trade OTC on Arc</a></div>
       <div class="smgrp"><b>Trust</b><a href="/how-it-works/">How it works</a><a href="/how-it-works/#tested">How it's tested</a><a href="https://github.com/undercurrent-works/chordotc/blob/main/SECURITY_REVIEW.md" target="_blank" rel="noopener">Security review</a><a href="/how-it-works/#faq">Questions</a><a href="/partners/">Partners</a></div>
       <div class="smgrp"><b>Older offers</b><a href="/v2/">v2 offers (before the v2.1 upgrade)</a><a href="/v1/">v1 offers (the original escrow)</a></div>
       <div class="smgrp"><b>Apps</b><a href="/crescent/">Crescent: payment links and invoices</a><a href="/cadence/">Cadence: Arc data for AI agents</a><a href="/riptide/" target="_blank" rel="noopener">Riptide: Arc market monitor</a></div>
       <div class="smsoc"><a href="https://x.com/chordotc" target="_blank" rel="noopener" aria-label="Chord OTC on X"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a><a href="https://github.com/undercurrent-works/chordotc" target="_blank" rel="noopener" aria-label="Source on GitHub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4 1.5-4-2-6-2.5m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg></a><a href="mailto:hello@chordotc.com" aria-label="Email hello@chordotc.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg></a></div>
     </div>
   </div>
-  <nav class="stabs" aria-label="Chord apps"><a data-suite="desk" href="/">OTC desk</a><a data-suite="crescent" href="/crescent/" class="crescent-link">Crescent</a><a data-suite="cadence" href="/cadence/">Cadence</a><a data-suite="partners" href="/partners/">Partners</a></nav>
+  <nav class="stabs" aria-label="Chord apps"><a data-suite="desk" href="/desk/">OTC desk</a><a data-suite="crescent" href="/crescent/" class="crescent-link">Crescent</a><a data-suite="cadence" href="/cadence/">Cadence</a><a data-suite="partners" href="/partners/">Partners</a></nav>
   <span class="spacer"></span>
-  <a class="chip em hide-sm" id="netName" href="#">Arc</a>
-  <span class="chip hide-sm" id="netChip"><span class="dot" id="netDot"></span><span id="netText">Connecting…</span></span>
-  <button class="btn primary" id="connectBtn">Connect wallet</button>
+  <a class="scta" href="/desk/">Open the desk</a>
 </header>
-<div class="banner" id="legacyBanner" hidden><strong>Previous contract (v2).</strong> Fill or cancel offers made before the upgrade here. New offers are made on <a href="./">the main desk</a>. Offers from the original escrow are on the <a href="/v1/">v1 page</a>.</div>
-<div class="banner" id="banner"><strong>Mainnet beta.</strong> <span id="promoInline" hidden><strong>0% fees until 31 Dec 2026.</strong> </span>Contracts are unaudited; per-offer limits apply. Trade only what you can afford to lose. Not for US/UK persons. New here? <a href="try/">Try it free on testnet</a> or read <a href="guides/otc-on-arc/">the guide</a>.</div>
 
 <main>
-  <section class="hero">
-    <svg class="hero-art" id="heroArt" viewBox="0 0 600 600" aria-hidden="true"></svg>
-    <div>
-      <div class="eyebrow pt-eyebrow">Private OTC desk · Arc</div>
-      <h1 class="pt-title">Peer-to-peer swaps with <em>zero slippage</em>, <span style="white-space:nowrap">on-chain.</span></h1>
-      <p class="lede-sm">Name your price. Both sides settle wallet to wallet in one transaction, and nobody ever holds your funds.</p>
-      <p class="lede pt-lede">Name your price and approve your side: it stays in your wallet. A counterparty pays the other side and both legs move wallet to wallet in a single transaction: no order book, no slippage, and nobody ever holds your funds, not even Chord.</p>
-      <div class="trust">
-        <div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#d9b45a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>Funds never held</div>
-        <div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#d9b45a" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M5.5 9.5h13"/></svg>Both legs in one transaction</div>
-        <div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#d9b45a" stroke-width="1.6" stroke-linecap="round"><path d="M18 6 6 18"/><circle cx="7.5" cy="7.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/></svg><span id="feePill">Flat <span id="feeInline">0.25%</span> fee</span></div>
-      </div>
+  <div class="top"><section class="hero">
+    <div class="eyebrow">Peer-to-peer OTC on Arc</div>
+    <h1>Trade at the price <em>you set</em>. Wallet to wallet.</h1>
+    <p>Post an offer, someone fills it, and both sides settle in one transaction. No slippage, and nobody holds your funds, not even Chord.</p>
+    <div class="cta">
+      <a class="b gold" href="/desk/">Open the desk</a>
+      <a class="b" href="/how-it-works/">How it works</a>
     </div>
-    <div class="desk">
-      <h3><span class="dot ok"></span>Desk today</h3>
-      <div class="desk-stats">
-        <div>Open offers<span id="stOpen"></span></div>
-        <div>Total offers<span id="stTotal"></span></div>
-        <div>Fee<span id="stFee"></span></div>
-      </div>
-      <div class="mkt" id="mktStrip" hidden></div>
-      <div class="desk-foot"><span>Settles in USDC on Arc</span><a id="contractLink2" target="_blank" rel="noopener">View contract ↗</a></div>
+    <div class="note"><span id="feeNote"><b>0% fees</b> until 31 Dec 2026</span> · New to it? <a href="/try/">Practise free on testnet</a></div>
+  </section></div>
+
+  <section class="blk">
+    <h2>How a trade works</h2>
+    <p class="sub">About five minutes, start to finish.</p>
+    <ol class="steps">
+      <li><h3>Name your price</h3><p>Pick a token, how much you give and what you want back. Your side stays in your wallet.</p></li>
+      <li><h3>Someone takes it</h3><p>Anyone can fill your offer, or make it private so only one wallet can.</p></li>
+      <li><h3>Settled in one go</h3><p>Both sides move wallet to wallet in a single transaction. Exactly the amounts agreed.</p></li>
+    </ol>
+  </section>
+
+  <section class="blk">
+    <h2>Why trade OTC</h2>
+    <p class="sub">For trades a pool handles badly.</p>
+    <div class="why">
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/></svg><h3>Big trades, same price</h3><p>A block that would move a pool's price trades at exactly the amount you agreed.</p></div>
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.6"/><path d="M15.5 14.2c2.4-.4 4.4 1.1 5 4.8"/></svg><h3>Deals you've already agreed</h3><p>Settle with someone you know, without either side having to go first.</p></div>
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg><h3>Your keys, your funds</h3><p>No deposits and no custody. The contract only moves funds when both sides settle.</p></div>
     </div>
   </section>
 
-  <div class="grid">
-    <div class="col-main">
-    <!-- open offers -->
-    <section class="panel" id="offers">
-      <div class="panel-h">
-        <h2>Open offers</h2>
-        <span class="spacer"></span>
-        <button class="btn small ghost" id="refreshBtn">Refresh</button>
-      </div>
-      <div class="tbl-wrap">
-        <table>
-          <thead><tr><th>#</th><th>Side</th><th>Amount</th><th>For</th><th>Price</th><th>Maker</th><th>Expires</th><th></th></tr></thead>
-          <tbody id="offersBody" aria-busy="true"><tr class="sk-row"><td colspan="8"><span class="sk" style="width:92%"></span></td></tr><tr class="sk-row"><td colspan="8"><span class="sk" style="width:78%"></span></td></tr><tr class="sk-row"><td colspan="8"><span class="sk" style="width:85%"></span></td></tr></tbody>
-        </table>
-      </div>
-    </section>
+  <section class="blk">
+    <h2>What you can trade</h2>
+    <p class="sub">Every offer is priced in USDC, Arc's native currency.</p>
+    <div class="toks"><span>EURC</span><span>WETH</span><span>cirBTC</span><span>LINK</span><span>VIRTUAL</span><span>ARGUS</span><span>ARCUS</span><span>GBPA</span><span>MXNB</span><span class="more">or any token by address</span></div>
+  </section>
 
-    <!-- my offers (older v2/v1 offers: logo menu, or /v2/ and /v1/) -->
-    <section class="panel">
-      <div class="panel-h"><h2>My offers</h2><span class="spacer"></span><span class="sub"><a href="/v2/">Older offers</a></span></div>
-      <div id="myOffers"><div class="empty">Connect a wallet to see your offers.</div></div>
-    </section>
-
+  <section class="blk">
+    <h2>More from Chord</h2>
+    <p class="sub">Small tools for Arc, free to use.</p>
+    <div class="apps">
+      <a href="/crescent/"><h3>Crescent</h3><p>USDC payment links and invoices. Your customer can pay from another chain.</p><span class="go">Open Crescent →</span></a>
+      <a href="/cadence/"><h3>Cadence</h3><p>Live Arc data for AI assistants like Claude: balances, quotes, token checks.</p><span class="go">Set up Cadence →</span></a>
+      <a href="/riptide/" target="_blank" rel="noopener"><h3>Riptide</h3><p>Watches Arc's pools for price gaps, sudden drops and pulled liquidity.</p><span class="go">Open Riptide ↗</span></a>
     </div>
+  </section>
 
-    <!-- create -->
-    <section class="panel create" id="create">
-      <div class="panel-h"><h2>Create offer</h2></div>
-      <div class="panel-b">
-        <div class="seg" role="tablist">
-          <button id="segUsdc" class="on" type="button">I give USDC</button>
-          <button id="segToken" type="button">I give token</button>
-        </div>
-
-        <label for="tokenIn">Token address</label>
-        <div class="field"><input id="tokenIn" class="mono" spellcheck="false" autocomplete="off"></div>
-        <div class="picks" id="tokenPicks"></div>
-        <div class="hint" id="tokenHint"></div>
-        <div class="safety" id="tokenSafety" hidden></div>
-
-        <label for="giveIn" id="giveLabel">You give</label>
-        <div class="field"><input id="giveIn" inputmode="decimal" placeholder="0.0"><span class="unit" id="giveUnit"><span class="tk tk-usdc" aria-hidden="true">$</span>USDC</span></div>
-
-        <label for="wantIn" id="wantLabel">You want</label>
-        <div class="field"><input id="wantIn" inputmode="decimal" placeholder="0.0"><span class="unit" id="wantUnit"><span class="tk tk-tok" aria-hidden="true">T</span>TOKEN</span></div>
-
-        <details>
-          <summary>Options</summary>
-          <label for="takerIn">Private taker (optional)</label>
-          <div class="field"><input id="takerIn" class="mono" placeholder="0x… (blank = anyone)" spellcheck="false" autocomplete="off"></div>
-          <label for="expiryIn">Expires</label>
-          <div class="field"><select id="expiryIn">
-            <option value="3600">In 1 hour</option>
-            <option value="86400">In 24 hours</option>
-            <option value="604800" selected>In 7 days</option>
-            <option value="2592000">In 30 days</option>
-            <option value="0">Never (cancel it yourself)</option>
-          </select></div>
-        </details>
-
-        <div class="summary">
-          <div><span>Price</span><b id="sumPrice">–</b></div>
-          <div id="sumMktRow" hidden><span>Market</span><b id="sumMkt">–</b></div>
-          <div id="sumPoolRow" hidden><span style="white-space:nowrap" title="What $1,000 of this token costs or fetches on Arc's Uniswap pools right now, from Riptide">Arc pools</span><b id="sumPool">–</b></div>
-          <div><span>Fee (USDC leg)</span><b id="sumFee">–</b></div>
-          <div><span id="sumNetLabel">You receive</span><b id="sumNet">–</b></div>
-        </div>
-
-        <div class="actions">
-          <button class="btn" id="approveBtn" disabled>1 · Approve</button>
-          <button class="btn primary" id="createBtn" disabled>2 · Create offer</button>
-        </div>
-        <div class="hint mkt-warn" id="mktWarn" hidden></div>
-        <div class="hint" id="createHint">Connect a wallet to create an offer.</div>
-
-        <div id="faucetBox" style="display:none;margin-top:6px">
-          <button class="btn small ghost" id="mintBtn">Mint 100 test CTT to my wallet</button>
-        </div>
-      </div>
-    </section>
-  </div>
+  <section class="blk final">
+    <h2>Ready when you are</h2>
+    <p class="sub">Connect a wallet on the desk. Nothing to sign up for.</p>
+    <div class="cta"><a class="b gold" href="/desk/">Open the desk</a><a class="b" href="/guides/otc-on-arc/">The guide</a></div>
+    <div class="trust" style="justify-content:center;margin-top:22px"><a href="/how-it-works/#tested">How it's tested</a><a href="https://github.com/undercurrent-works/chordotc/blob/main/SECURITY_REVIEW.md" target="_blank" rel="noopener">Security review</a><a href="https://explorer.arc.io/address/0xcDAA3E1A661B59f7eA9d8804c971C12D2A0dE5c4" target="_blank" rel="noopener">Contract ↗</a><a href="/partners/">Partners</a></div>
+    <p class="beta">Beta: the contracts are unaudited and per-offer limits apply. Trade only what you can afford to lose. Not for US/UK persons.</p>
+  </section>
 </main>
 
-<footer>
-  <span class="legal">Built on Arc&trade;. Chord OTC is independent and not made or endorsed by Circle. Arc is a trademark of Circle Internet Group, Inc. and/or its affiliates.</span>
-</footer>
-<dialog class="contact" id="topupDlg" aria-labelledby="topupTitle">
-  <div class="cbox">
-    <button type="button" class="x" id="topupClose" aria-label="Close">&times;</button>
-    <h3 id="topupTitle">Not enough USDC</h3>
-    <p class="subj" id="topupNeed"></p>
-    <div class="addr" id="topupQuote" hidden></div>
-    <a class="copt main" id="topupPeach" href="https://peach.ag/arc" target="_blank" rel="noopener">Get USDC on Peach &#8599;</a>
-    <p class="hint">Swap another token for USDC on Peach, then come back and press Fill again. Keep a little extra: gas on Arc is paid in USDC. Peach is an independent Arc swap aggregator; Chord doesn't route or touch the swap.</p>
-  </div>
-</dialog>
-<dialog class="contact" id="contactDlg" aria-labelledby="contactTitle">
-  <div class="cbox">
-    <button type="button" class="x" id="contactClose" aria-label="Close">&times;</button>
-    <h3 id="contactTitle">Get in touch</h3>
-    <p class="subj">Subject: <b id="contactSubj"></b></p>
-    <div class="addr"><code id="contactAddr">hello@chordotc.com</code><button type="button" class="btn small" id="contactCopy">Copy</button></div>
-    <a class="copt main" id="contactGmail" href="#" target="_blank" rel="noopener">Write in Gmail</a>
-    <a class="copt" id="contactMail" href="#">Use my email app</a>
-    <a class="copt" href="https://t.me/undercurrentworks" target="_blank" rel="noopener">Message on Telegram</a>
-    <p class="hint">Based in Thailand (UTC+7).</p>
-  </div>
-</dialog>
+<footer>Built on Arc&trade;. Chord OTC is independent and not made or endorsed by Circle. Arc is a trademark of Circle Internet Group, Inc. and/or its affiliates.</footer>
+<nav class="sbottom" aria-label="Chord apps"><a data-suite="desk" href="/desk/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"/></svg><span>Desk</span></a><a data-suite="crescent" href="/crescent/" class="crescent-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 14.5A8 8 0 1 1 9.5 4.5a6.5 6.5 0 0 0 10 10Z"/></svg><span>Crescent</span></a><a data-suite="cadence" href="/cadence/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M6 19v-6M12 19V6M18 19v-9"/></svg><span>Cadence</span></a><a data-suite="partners" href="/partners/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.6"/><path d="M15.5 14.2c2.4-.4 4.4 1.1 5 4.8"/></svg><span>Partners</span></a></nav>
 <script>
-(function () {
-  const dlg = document.getElementById("contactDlg");
-  if (!dlg || typeof dlg.showModal !== "function") return;
-  const ADDR = "hello@chordotc.com";
-  const subj = document.getElementById("contactSubj"), gmail = document.getElementById("contactGmail"), mail = document.getElementById("contactMail"), copy = document.getElementById("contactCopy");
-  document.querySelectorAll("a[data-contact]").forEach((a) => a.addEventListener("click", (e) => {
-    e.preventDefault();
-    const s = a.getAttribute("data-contact");
-    subj.textContent = s;
-    gmail.href = "https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(ADDR) + "&su=" + encodeURIComponent(s);
-    mail.href = "mailto:" + ADDR + "?subject=" + encodeURIComponent(s);
-    copy.textContent = "Copy";
-    dlg.showModal();
-  }));
-  copy.addEventListener("click", async () => {
-    try { await navigator.clipboard.writeText(ADDR); copy.textContent = "Copied"; }
-    catch (e) { const r = document.createRange(); r.selectNodeContents(document.getElementById("contactAddr")); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); copy.textContent = "Selected"; }
-  });
-  document.getElementById("contactClose").addEventListener("click", () => dlg.close());
-  dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
-  [gmail, mail].forEach((l) => l.addEventListener("click", () => setTimeout(() => dlg.close(), 300)));
-})();
+/* After the beta offer ends, say the normal fee instead. */
+if (Date.now() >= Date.UTC(2027, 0, 1)) document.getElementById("feeNote").innerHTML = "Flat <b>0.25%</b> fee on the USDC side";
 </script>
-<nav class="sbottom" aria-label="Chord apps"><a data-suite="desk" href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"/></svg><span>Desk</span></a><a data-suite="crescent" href="/crescent/" class="crescent-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 14.5A8 8 0 1 1 9.5 4.5a6.5 6.5 0 0 0 10 10Z"/></svg><span>Crescent</span></a><a data-suite="cadence" href="/cadence/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M6 19v-6M12 19V6M18 19v-9"/></svg><span>Cadence</span></a><a data-suite="partners" href="/partners/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.6"/><path d="M15.5 14.2c2.4-.4 4.4 1.1 5 4.8"/></svg><span>Partners</span></a></nav>
-<div id="toasts"></div>
-<script src="/suite.js?v=20261129" defer></script>
-
-<script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
-<script>
-(() => {
-"use strict";
-// Network settings. Mainnet stays hidden until its ChordOTC address is filled in below.
-// `listed`: tokens the desk lists by address (lower-case). Anything else is shown as "unlisted", and an
-// unlisted token whose symbol imitates a stablecoin is flagged, because any contract can call itself "USDC".
-const NETS = {
-  testnet: {
-    key: "testnet", name: "Arc Testnet", chainId: 5042002, chainHex: "0x4cef52",
-    rpc: "https://rpc.testnet.arc.io", explorer: "https://explorer.testnet.arc.io",
-    otc: "0x7d56c055D844BBdEaD5BEf5cDf3aD9c796849c2c", // still v1 on testnet (v2 is mainnet only for now)
-    usdc: "0x3600000000000000000000000000000000000000",
-    testToken: "0x112a05D335c36881887568Ce924CcaEB0c52F097",
-    listed: { "0x112a05d335c36881887568ce924ccaeb0c52f097": "CTT", "0x89b50855aa3be2f677cd6303cec089b5f319d72a": "EURC" }
-  },
-  mainnet: {
-    key: "mainnet", name: "Arc", chainId: 5042, chainHex: "0x13b2",
-    rpc: "https://rpc.mainnet.arc.io", explorer: "https://explorer.arc.io",
-    otc: "0x41a2bb48a9271C7Dc4cf3E36D70F497aBf2878e8", // ChordOTCv2 (v1 was 0x112a05D335c36881887568Ce924CcaEB0c52F097, see /v1/)
-    // ChordOTC v2.1: fill in once deployed. The desk then makes new offers there, and v2's open offers move to
-    // /v2/ (this page with ?legacy=v2) until they're filled, cancelled or expired.
-    otcV21: "0xcDAA3E1A661B59f7eA9d8804c971C12D2A0dE5c4", // ChordOTC v2.1, deployed 24 Nov 2026 (block 32818489)
-    usdc: "0x3600000000000000000000000000000000000000",
-    testToken: "",
-    defaultToken: "0xbEf5f6d51CB62b58e6A8f77868681825C6fe21c1", // EURC
-    listed: {
-      "0xbef5f6d51cb62b58e6a8f77868681825c6fe21c1": "EURC",
-      "0x128cc466b61f542da60c70e3aa11c10e19b84edb": "WETH",
-      "0x171a4217b86a807a64eb94757db6849fb4bdbaa0": "cirBTC",
-      "0x76a443768a5e3b8d1aed0105fc250877841deb40": "LINK",
-      "0x8c4252c87081c88c6ad57d6dd97e1cafebf842b7": "VIRTUAL",
-      "0xece5ca8bf9220718e5727754026757512212cb3c": "ARGUS",
-      "0xb7c934ff18730c24e6113bb4bc5a68feef16fd29": "ARCUS",
-      "0xbbe6aab0ed76e90aea0d1cd978ec231c8adcdf8b": "GBPA",
-      "0xf197ffc28c23e0309b5559e7a166f2c6164c80aa": "MXNB"
-    },
-    // Market reference prices (USD per token): Coinbase first, then Binance. Display only, never used by the contract.
-    refs: {
-      "0xbef5f6d51cb62b58e6a8f77868681825c6fe21c1": { cb: "EURC-USDC", bn: "EURUSDC", rip: "EURC" },
-      "0x128cc466b61f542da60c70e3aa11c10e19b84edb": { cb: "ETH-USD", bn: "ETHUSDC", rip: "WETH" },
-      "0x171a4217b86a807a64eb94757db6849fb4bdbaa0": { cb: "BTC-USD", bn: "BTCUSDC", rip: "cirBTC" },
-      "0x76a443768a5e3b8d1aed0105fc250877841deb40": { cb: "LINK-USD", bn: "LINKUSDC" },
-      "0x8c4252c87081c88c6ad57d6dd97e1cafebf842b7": { cb: "VIRTUAL-USD", bn: "VIRTUALUSDT" },
-      // Quoted as pounds / pesos per dollar, so flipped (inv) to dollars per token.
-      "0xbbe6aab0ed76e90aea0d1cd978ec231c8adcdf8b": { cb: "USDC-GBP", inv: true },
-      "0xf197ffc28c23e0309b5559e7a166f2c6164c80aa": { bn: "USDTMXN", inv: true }
-    },
-    // Full names, shown on hover and under the address field (ARGUS and ARCUS differ by one letter).
-    names: {
-      "0xbef5f6d51cb62b58e6a8f77868681825c6fe21c1": "Euro Coin",
-      "0x128cc466b61f542da60c70e3aa11c10e19b84edb": "Wrapped Ether",
-      "0x171a4217b86a807a64eb94757db6849fb4bdbaa0": "Circle Wrapped Bitcoin",
-      "0x76a443768a5e3b8d1aed0105fc250877841deb40": "Chainlink",
-      "0x8c4252c87081c88c6ad57d6dd97e1cafebf842b7": "Virtuals Protocol",
-      "0xece5ca8bf9220718e5727754026757512212cb3c": "Argus Launchpad",
-      "0xb7c934ff18730c24e6113bb4bc5a68feef16fd29": "Arcus Network",
-      "0xbbe6aab0ed76e90aea0d1cd978ec231c8adcdf8b": "Agant GBP (British pound)",
-      "0xf197ffc28c23e0309b5559e7a166f2c6164c80aa": "MXNB (Mexican peso)"
-    }
-  }
-};
-const MAINNET_READY = !!NETS.mainnet.otc;
-const wantNet = new URLSearchParams(location.search).get("net");
-const NET = !MAINNET_READY ? "testnet" : (wantNet === "testnet" ? "testnet" : "mainnet");
-const CFG = { ...NETS[NET], maxScan: 300 };
-const LEGACY_V2 = NET === "mainnet" && !!NETS.mainnet.otcV21 && new URLSearchParams(location.search).get("legacy") === "v2";
-const V21 = NET === "mainnet" && !!NETS.mainnet.otcV21 && !LEGACY_V2;
-if (V21) CFG.otc = NETS.mainnet.otcV21;
-// v2.1 share links carry c=2.1. A link without it was made for v2, whose offer ids overlap, so send it to /v2/.
-if (V21 && /offer=\d+/.test(location.hash) && !/c=2\.1/.test(location.hash)) location.replace("?legacy=v2" + location.hash);
-const PROMO_END = "31 Dec 2026";
-const OTC_ABI = [
-  "function nextOfferId() view returns (uint256)",
-  "function feeBps() view returns (uint16)",
-  "function paused() view returns (bool)",
-  "function getOffer(uint256) view returns (tuple(address maker,address taker,address token,uint256 amountUsdc,uint256 amountToken,bool makerGivesUsdc,uint8 status,uint64 createdAt,uint64 expiresAt,uint16 feeBpsAtCreation))",
-  "function offerReady(uint256) view returns (bool)",
-  // v2.1 adds maxFeeBps to both create functions and feeBps to OfferCreated.
-  `function createOfferGivingUsdc(address token,uint256 amountToken,uint256 amountUsdc,address taker,uint64 expiresAt${V21 ? ",uint16 maxFeeBps" : ""}) returns (uint256)`,
-  `function createOfferGivingToken(address token,uint256 amountToken,uint256 amountUsdc,address taker,uint64 expiresAt${V21 ? ",uint16 maxFeeBps" : ""}) returns (uint256)`,
-  `event OfferCreated(uint256 indexed id, address indexed maker, address indexed taker, address token, uint256 amountUsdc, uint256 amountToken, bool makerGivesUsdc, uint64 expiresAt${V21 ? ", uint16 feeBps" : ""})`,
-  "function fillOffer(uint256 id)",
-  "function cancelOffer(uint256 id)"
-];
-const ERC20_ABI = [
-  "function symbol() view returns (string)",
-  "function decimals() view returns (uint8)",
-  "function balanceOf(address) view returns (uint256)",
-  "function allowance(address,address) view returns (uint256)",
-  "function approve(address,uint256) returns (bool)",
-  "function mint(address,uint256)"
-];
-const STATUS = ["None","Open","Filled","Cancelled"];
-const ZERO = "0x0000000000000000000000000000000000000000";
-const { ethers } = window;
-const $ = id => document.getElementById(id);
-
-const readProvider = new ethers.JsonRpcProvider(CFG.rpc, CFG.chainId, { staticNetwork: true });
-const otcRead = new ethers.Contract(CFG.otc, OTC_ABI, readProvider);
-
-let signer = null, account = null, mode = "usdc", feeBps = 25n, offers = [];
-/* ---------- sanctions screening (OFAC SDN, checked in the browser before create and fill) ---------- */
-let SANCTIONED = null;
-async function loadSanctions() {
-  if (SANCTIONED) return SANCTIONED;
-  try { const j = await (await fetch("/sanctions/evm.json", { cache: "no-cache" })).json(); SANCTIONED = new Set(j.addresses); }
-  catch { SANCTIONED = null; return new Set(); }
-  return SANCTIONED;
-}
-const isSanctioned = async (a) => !!a && (await loadSanctions()).has(String(a).toLowerCase());
-const SANCTION_MSG = "This wallet is on a sanctions list, so it can't use Chord OTC.";
-loadSanctions().then(() => { if (typeof renderOffers === "function" && offers.length) renderOffers(); });
-const tokenCache = new Map();
-
-/* ---------- helpers ---------- */
-const short = a => a ? a.slice(0, 6) + "…" + a.slice(-4) : "";
-const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
-const sameAddr = (a, b) => a && b && a.toLowerCase() === b.toLowerCase();
-function fmt(v, dec, max = 6) {
-  const s = ethers.formatUnits(v, dec);
-  let [i, f = ""] = s.split(".");
-  f = f.slice(0, max).replace(/0+$/, "");
-  i = i.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-  return f ? i + "." + f : i;
-}
-function toast(msg, kind = "", el = null, sticky = false) {
-  if (!el) { el = document.createElement("div"); $("toasts").appendChild(el); }
-  el.className = "toast " + kind; el.textContent = msg;
-  clearTimeout(el._t);
-  if (!sticky) el._t = setTimeout(() => el.remove(), kind === "bad" ? 9000 : 5500);
-  return el;
-}
-function errMsg(e) {
-  return e?.reason || e?.info?.error?.message || e?.shortMessage || e?.message || String(e);
-}
-async function tokenInfo(addr) {
-  const key = addr.toLowerCase();
-  if (tokenCache.has(key)) return tokenCache.get(key);
-  const p = (async () => {
-    const c = new ethers.Contract(addr, ERC20_ABI, readProvider);
-    const [symbol, decimals] = await Promise.all([c.symbol().catch(() => "TOKEN"), c.decimals()]);
-    // Real tokens use 0-18 (a few up to 24). A token reporting more can't be shown with ethers (it throws above 80),
-    // so it's marked unsupported rather than allowed to break the table (Proovant CHORD-07).
-    const d = Number(decimals);
-    return { symbol: String(symbol).slice(0, 12), decimals: d, bad: !(Number.isInteger(d) && d >= 0 && d <= 36) };
-  })();
-  tokenCache.set(key, p);
-  p.catch(() => tokenCache.delete(key));
-  return p;
-}
-function priceStr(amountUsdc, amountToken, dec) {
-  if (amountToken === 0n) return "–";
-  // USDC per 1 token, 6 decimals of precision
-  const scaled = amountUsdc * (10n ** BigInt(dec)) * 1000000n / amountToken; // in 1e-12 USDC
-  return fmt(scaled, 12, 6);
-}
-function expiryStr(exp) {
-  if (!exp) return "—";
-  const ms = Number(exp) * 1000 - Date.now();
-  if (ms <= 0) return "expired";
-  const h = ms / 3.6e6;
-  return h < 1 ? Math.ceil(ms / 6e4) + "m" : h < 48 ? Math.round(h) + "h" : Math.round(h / 24) + "d";
-}
-function hashBytes(str) {
-  const h = (str || "").toLowerCase().replace(/^0x/, "");
-  const out = []; for (let i = 0; i < h.length; i += 2) out.push(parseInt(h.slice(i, i + 2), 16) || 0);
-  return out;
-}
-const isListed = addr => !!CFG.listed[(addr || "").toLowerCase()];
-const listedName = addr => (CFG.names || {})[(addr || "").toLowerCase()] || "";
-// Look-alike names (Proovant CHORD-05). A symbol is reduced to plain capital letters first: accents and
-// invisible characters removed, Cyrillic/Greek look-alikes and $ € Đ mapped to Latin. Then it's compared with
-// the listed tokens and the big names. Any non-ASCII character in an unlisted symbol counts as suspicious too.
-const CONFUSE = { "а":"a","е":"e","о":"o","р":"p","с":"c","у":"y","х":"x","ѕ":"s","і":"i","ј":"j","ԁ":"d","һ":"h","ս":"u","ո":"n","ɡ":"g",
-  "А":"A","В":"B","Е":"E","К":"K","М":"M","Н":"H","О":"O","Р":"P","С":"C","Т":"T","Х":"X","Ѕ":"S","І":"I","Ј":"J","Ԁ":"D","Ү":"Y",
-  "Α":"A","Β":"B","Ε":"E","Ζ":"Z","Η":"H","Ι":"I","Κ":"K","Μ":"M","Ν":"N","Ο":"O","Ρ":"P","Τ":"T","Υ":"Y","Χ":"X","ο":"o","ρ":"p","τ":"t","υ":"u","ν":"v",
-  "Đ":"D","đ":"d","Ð":"D","Ł":"L","ł":"l","Ø":"O","ø":"o","$":"S","€":"E","₿":"B","¢":"C","0":"O" };
-const skeleton = sym => [...String(sym || "").normalize("NFKD").replace(/[\p{M}\p{Cf}\s]/gu, "")]
-  .map((ch) => CONFUSE[ch] || ch).join("").toUpperCase().replace(/[^A-Z0-9]/g, "");
-const KNOWN_SYMS = [...new Set(["USDC", "USDT", "EURC", "USYC", "DAI", "ETH", "WETH", "BTC", "WBTC", "CBBTC",
-  ...Object.values(CFG.listed || {}).map(skeleton)])].filter((k) => k.length >= 3);
-const looksLikeKnown = (sym) => {
-  const raw = String(sym || ""), sk = skeleton(raw);
-  return /[^\x20-\x7e]/.test(raw) || /US[DT]|EUR|STABLE|CIRCLE|ARC/.test(sk) || KNOWN_SYMS.some((k) => sk.includes(k));
-};
-/* ---------- token safety (read straight from the token's code; same checks as Pelagic) ---------- */
-const SLOT_IMPL = "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc";   // EIP-1967 implementation
-const SLOT_BEACON = "0xa3f0ad74e5423aebfd80d3ef4346578335a9a72aeaee59ff6cb3582b35133d50"; // EIP-1967 beacon
-const POWERS = [
-  { key: "mint", bad: true, say: "mint new tokens", sels: ["40c10f19", "a0712d68", "4e6ec247", "449a52f8", "cc872b66"] },
-  { key: "block", bad: true, say: "block wallets", sels: ["f9f92be4", "44337ea1", "153b0d1e", "455a4396", "342aa8b5", "9c0db5f3", "ffecf516", "00b8cf2a", "a0e38492", "8d1fdf2f"] },
-  { key: "pause", bad: true, say: "pause transfers", sels: ["8456cb59", "16c38b3c"] },
-  { key: "fees", bad: false, say: "change a transfer tax", sels: ["69fe0e2d", "0b78f9c0", "2e5bb6ff", "c647b20e", "6db79437", "0cc835a3", "8b4cee08", "061c82d0", "8095d564", "c17b5b8c", "7ce3489b"] },
-  { key: "limits", bad: false, say: "cap wallet sizes", sels: ["ec28438a", "5d0044ca", "d543dbeb", "203e727e", "c18bc195", "ea1644d5"] },
-  { key: "trading", bad: false, say: "switch trading off", sels: ["8a8c523c", "c9567bf9", "c2e5ec04", "8f70ccf7", "293230b8"] },
-];
-const TAX_GETTERS = ["24a9d853", "3eacd2f8", "5de78d7a", "77d2300e", "23cbe1f3", "a071dcf4", "3b124fe7", "4f7041a5", "cc1776d3", "42a11095", "ca9ec199", "47062402", "2b14ca56", "8124f7ac", "acb2ad6f", "13114a9d", "d85ba063", "6a486a8e", "98118cb4", "771a3a1d", "7fd6f15c"];
-const ZERO_RENOUNCED = new Set(["0x0000000000000000000000000000000000000000", "0x000000000000000000000000000000000000dead"]);
-function selectorsIn(code) {
-  const h = (code || "").slice(2), out = new Set();
-  for (let i = 0; i < h.length;) {
-    const op = parseInt(h.substr(i, 2), 16); i += 2;
-    if (op >= 0x60 && op <= 0x7f) { if (op === 0x63) out.add(h.substr(i, 8)); else if (op === 0x62) out.add("00" + h.substr(i, 6)); i += (op - 0x5f) * 2; }
-  }
-  return out;
-}
-const safetyCache = new Map();
-// Returns { flags: [{level:"bad"|"warn", text}], clean: bool } for an unlisted token; listed tokens aren't checked.
-function tokenSafety(addr) {
-  const key = (addr || "").toLowerCase();
-  if (safetyCache.has(key)) return safetyCache.get(key);
-  const p = (async () => {
-    const code = await readProvider.getCode(addr);
-    if (!code || code === "0x") return { flags: [{ level: "bad", text: "no contract at this address" }], clean: false };
-    const [impl, beacon] = await Promise.all([readProvider.getStorage(addr, SLOT_IMPL), readProvider.getStorage(addr, SLOT_BEACON)]);
-    let logic = code, upgradeable = false;
-    if (BigInt(impl) > 0n) { upgradeable = true; logic = await readProvider.getCode("0x" + impl.slice(26)); }
-    else if (BigInt(beacon) > 0n) {
-      upgradeable = true;
-      try { const bi = await readProvider.call({ to: "0x" + beacon.slice(26), data: "0x5c60da1b" }); logic = await readProvider.getCode("0x" + bi.slice(26)); } catch {}
-    }
-    const sels = selectorsIn(logic); if (upgradeable) for (const x of selectorsIn(code)) sels.add(x);
-    let owner = null;
-    try { const r = await readProvider.call({ to: addr, data: "0x8da5cb5b" }); if (r && r.length >= 66) owner = ("0x" + r.slice(26, 66)).toLowerCase(); } catch {}
-    const renounced = owner !== null && ZERO_RENOUNCED.has(owner) && !sels.has("91d14854"); // no roles either
-    const flags = [];
-    if (upgradeable) flags.push({ level: "warn", text: "upgradeable: its code can be replaced" });
-    if (!renounced) for (const pw of POWERS) if (pw.sels.some((x) => sels.has(x))) flags.push({ level: pw.bad ? "bad" : "warn", text: "the owner can " + pw.say });
-    const taxSels = TAX_GETTERS.filter((x) => sels.has(x));
-    for (const x of taxSels) {
-      try { const r = await readProvider.call({ to: addr, data: "0x" + x }); const v = BigInt(r.slice(0, 66)); if (v > 0n && v < 10n ** 6n) { flags.unshift({ level: "bad", text: "charges a transfer tax, so a Chord trade with it will fail" }); break; } } catch {}
-    }
-    return { flags, clean: !flags.length };
-  })();
-  safetyCache.set(key, p);
-  p.catch(() => safetyCache.delete(key));
-  return p;
-}
-const safetyNow = new Map(); // resolved results, for synchronous rendering
-function safetyTag(addr) {
-  const r = safetyNow.get((addr || "").toLowerCase());
-  if (!r) return "";
-  // Never green on an unlisted token: clean code says nothing about whether the token is real (CHORD-05).
-  if (r.clean) return ` <span class="tag unl" title="Code check only: not upgradeable, no mint, pause, block or tax functions found. This says nothing about whether the token is real or worth anything.">no admin code</span>`;
-  const worst = r.flags.some((f) => f.level === "bad") ? "warn" : "unl";
-  return ` <span class="tag ${worst}" title="${esc(r.flags.map((f) => "• " + f.text).join("\n"))}">⚠ ${r.flags.length} risk${r.flags.length === 1 ? "" : "s"}</span>`;
-}
-async function checkTokens(addrs) {
-  const todo = [...new Set(addrs.map((a) => a.toLowerCase()))].filter((a) => !isListed(a) && !safetyNow.has(a));
-  if (!todo.length) return false;
-  await Promise.all(todo.map(async (a) => { try { safetyNow.set(a, await tokenSafety(a)); } catch {} }));
-  return true;
-}
-function tokenTag(sym, addr) {
-  if (isListed(addr)) return "";
-  return looksLikeKnown(sym)
-    ? ` <span class="tag warn" title="Not a listed token, but its name looks like one (or uses unusual characters). Any contract can use any name. Check the address.">imitation?</span>`
-    : ` <span class="tag unl" title="Not on the desk's token list. Check the contract address before trading.">unlisted</span>`;
-}
-function coin(sym, addr) {
-  if (sameAddr(addr, CFG.usdc)) return `<span class="coin usdc">$</span>`;
-  const b = hashBytes(addr), hue = Math.round((b[3] / 255) * 360);
-  return `<span class="coin" style="background:radial-gradient(circle at 35% 30%,hsl(${hue} 42% 52%),hsl(${hue} 48% 28%))">${esc(String(sym || "?").slice(0, 1).toUpperCase())}</span>`;
-}
-function ident(addr, size = 18) {
-  const b = hashBytes(addr), pal = ["#d9b45a", "#2f8f6c", "#ecd08a", "#a87d2c", "#57c094"];
-  const fg = pal[b[0] % pal.length], bg = "#16211d";
-  let r = `<rect width="5" height="5" fill="${bg}"/>`;
-  for (let y = 0; y < 5; y++) for (let x = 0; x < 3; x++) {
-    if (b[(y * 3 + x + 1) % b.length] & 1) {
-      r += `<rect x="${x}" y="${y}" width="1" height="1" fill="${fg}"/>`;
-      if (x < 2) r += `<rect x="${4 - x}" y="${y}" width="1" height="1" fill="${fg}"/>`;
-    }
-  }
-  return `<svg width="${size}" height="${size}" viewBox="0 0 5 5" shape-rendering="crispEdges">${r}</svg>`;
-}
-const EMPTY_MARK = `<img src="mark.svg" alt="">`;
-const link = (path, text) => `<a href="${CFG.explorer}/${path}" target="_blank" rel="noopener" class="mono">${esc(text)}</a>`;
-
-/* ---------- network status ---------- */
-async function pollNet() {
-  try {
-    const n = await readProvider.getBlockNumber();
-    $("netDot").className = "dot ok"; $("netText").textContent = "Block " + n.toLocaleString();
-  } catch {
-    $("netDot").className = "dot bad"; $("netText").textContent = "RPC unreachable";
-  }
-}
-
-/* ---------- offers ---------- */
-// Filled (2) and cancelled (3) offers never change again, so they're read once and kept. The last list is also
-// saved in the browser and shown straight away on the next visit, then refreshed from the chain.
-const settled = new Map();
-const SNAP_KEY = `chord-offers-${CFG.key}-${CFG.otc.toLowerCase()}`;
-const big = ["amountUsdc", "amountToken", "createdAt", "expiresAt"];
-function showFee() {
-  const pct = (Number(feeBps) / 100).toFixed(2) + "%";
-  $("stFee").textContent = pct.replace(".00%", "%");
-  const promo = feeBps === 0n && NET === "mainnet";
-  if (promo) $("feePill").textContent = "0% fee in beta (0.25% after)";
-  else $("feePill").innerHTML = `Flat <span id="feeInline">${pct.replace(".00%", "%")}</span> fee`;
-  if ($("promoInline")) $("promoInline").hidden = !promo;
-}
-function saveSnap() {
-  try {
-    localStorage.setItem(SNAP_KEY, JSON.stringify({ fee: String(feeBps), at: Date.now(),
-      offers: offers.map(o => { const c = { ...o }; big.forEach(k => c[k] = String(o[k])); c.feeBpsAtCreation = Number(o.feeBpsAtCreation); return c; }) }));
-  } catch {}
-}
-function loadSnap() {
-  try {
-    const j = JSON.parse(localStorage.getItem(SNAP_KEY) || "null");
-    if (!j || !Array.isArray(j.offers) || Date.now() - j.at > 7 * 864e5) return;
-    feeBps = BigInt(j.fee); showFee();
-    offers = j.offers.map(o => { const c = { ...o }; big.forEach(k => c[k] = BigInt(o[k])); return c; });
-    offers.forEach(o => { if (o.status === 2 || o.status === 3) settled.set(o.id, o); });
-    renderOffers(); renderMine(); applyFocus();
-  } catch {}
-}
-async function loadOffers() {
-  try {
-    const [next, fee] = await Promise.all([otcRead.nextOfferId(), otcRead.feeBps()]);
-    feeBps = BigInt(fee);
-    showFee();
-    const last = Number(next) - 1;
-    $("stTotal").textContent = last;
-    const first = Math.max(1, last - CFG.maxScan + 1);
-    const ids = [];
-    for (let i = last; i >= first; i--) ids.push(i);
-    const rows = await Promise.all(ids.map(async id => {
-      if (settled.has(id)) return settled.get(id);
-      const o = await otcRead.getOffer(id);
-      const t = await tokenInfo(o.token).catch(() => ({ symbol: "?", decimals: 18, bad: true }));
-      return { id, ...o.toObject(), status: Number(o.status), tok: t };
-    }));
-    rows.forEach(o => { if (o.status === 2 || o.status === 3) settled.set(o.id, o); });
-    // Funds stay in the maker's wallet, so an open offer can go stale (maker moved funds or revoked approval).
-    await Promise.all(rows.filter(isLive).map(async o => { o.ready = await otcRead.offerReady(o.id).catch(() => true); }));
-    offers = rows;
-    renderOffers(); renderMine(); updateSummary(); applyFocus(); saveSnap();
-    if (await checkTokens(rows.filter(isLive).map((o) => o.token))) renderOffers();
-  } catch (e) {
-    $("offersBody").innerHTML = `<tr><td colspan="8" class="empty">Couldn't read offers from ${CFG.name} (${esc(errMsg(e)).slice(0, 120)}).</td></tr>`;
-  }
-}
-/* ---------- shareable offer links ---------- */
-let focusId = 0, focusDone = false;
-function readFocus() { focusId = Number((location.hash.match(/offer=(\d+)/) || [])[1] || 0); focusDone = false; }
-const offerLink = id => `${location.origin}${location.pathname}${location.search}#${V21 ? "c=2.1&" : ""}offer=${id}`;
-async function copyLink(id, extra = "") {
-  const url = offerLink(id);
-  try { await navigator.clipboard.writeText(url); toast(`Link to offer #${id} copied${extra}`, "ok"); }
-  catch { toast(`Link to offer #${id}: ${url}`, "", null, false); }
-}
-function applyFocus() {
-  if (!focusId || focusDone) return;
-  const row = document.getElementById("offer-" + focusId);
-  const o = offers.find(x => x.id === focusId);
-  if (row) { row.scrollIntoView({ behavior: "smooth", block: "center" }); focusDone = true; return; }
-  if (o) {
-    const why = o.status === 2 ? "has already been filled" : o.status === 3 ? "was cancelled by the maker" : "has expired";
-    toast(`Offer #${focusId} ${why}.`, "bad"); focusDone = true;
-  } else if (offers.length) { toast(`Offer #${focusId} wasn't found on ${CFG.name}.`, "bad"); focusDone = true; }
-}
-function isLive(o) { return o.status === 1 && (o.expiresAt === 0n || BigInt(Math.floor(Date.now() / 1000)) <= o.expiresAt); }
-
-/* ---------- market reference (display only) ---------- */
-// One public ticker per listed token, refreshed every minute. If every source fails the desk works as before,
-// just without the "vs market" hints. USD and USDC are treated as equal.
-const REFS = CFG.refs || {};
-const mkt = {}; // lower-case token address -> { px, src, at }
-const RIPTIDE = "https://riptide.benjiprojects1404.workers.dev/api/latest";
-async function tickCb(sym) {
-  const r = await fetch(`https://api.exchange.coinbase.com/products/${sym}/ticker`, { signal: AbortSignal.timeout(5000) });
-  const j = await r.json(); const b = Number(j.bid), a = Number(j.ask);
-  if (!(b > 0 && a > 0)) throw new Error("no quote"); return (b + a) / 2;
-}
-async function tickBn(sym) {
-  const r = await fetch(`https://data-api.binance.vision/api/v3/ticker/bookTicker?symbol=${sym}`, { signal: AbortSignal.timeout(5000) });
-  const j = await r.json(); const b = Number(j.bidPrice), a = Number(j.askPrice);
-  if (!(b > 0 && a > 0)) throw new Error("no quote"); return (b + a) / 2;
-}
-let ripRows = null;
-async function tickRip(id) {
-  if (!ripRows) ripRows = fetch(RIPTIDE, { signal: AbortSignal.timeout(6000) }).then(r => r.json()).then(j => j.rows || []).catch(() => []);
-  const row = (await ripRows).find(x => x.pair === id && x.cex_bid > 0 && x.cex_ask > 0);
-  if (!row) throw new Error("no quote"); return (row.cex_bid + row.cex_ask) / 2;
-}
-// Arc pool prices from Riptide (updated every 5 minutes): what $1,000 buys or sells on Arc's Uniswap pools.
-// Only shown when the pool is within 3% of the exchange price, so a thin pool (WETH today) is left out.
-const pools = {}; // lower-case token address -> { buy, sell, at }
-async function loadPools() {
-  const rows = await ripRows;
-  for (const [addr, r] of Object.entries(REFS)) {
-    if (!r.rip) continue;
-    const row = rows.find(x => x.pair === r.rip && x.size === 1000 && x.arc_buy > 0 && x.arc_sell > 0 && x.cex_bid > 0 && x.cex_ask > 0);
-    if (!row) { delete pools[addr]; continue; }
-    const mid = (row.cex_bid + row.cex_ask) / 2;
-    const ok = Math.abs(row.arc_buy / mid - 1) < 0.03 && Math.abs(row.arc_sell / mid - 1) < 0.03;
-    if (ok) pools[addr] = { buy: row.arc_buy, sell: row.arc_sell, at: Date.now() }; else delete pools[addr];
-  }
-}
-const poolFor = addr => { const m = addr && pools[addr.toLowerCase()]; return m && Date.now() - m.at < 15 * 60e3 ? m : null; };
-async function loadMarket() {
-  ripRows = fetch(RIPTIDE, { signal: AbortSignal.timeout(6000) }).then(r => r.json()).then(j => j.rows || []).catch(() => []);
-  loadPools().then(() => updateSummary()).catch(() => {});
-  await Promise.all(Object.entries(REFS).map(async ([addr, r]) => {
-    for (const [src, f, arg] of [["Coinbase", tickCb, r.cb], ["Binance", tickBn, r.bn], ["Riptide", tickRip, r.rip]]) {
-      if (!arg) continue;
-      try { const v = await f(arg); mkt[addr] = { px: r.inv ? 1 / v : v, src, at: Date.now() }; return; } catch (e) { /* next source */ }
-    }
-  }));
-  renderMarket(); renderOffers(); updateSummary();
-}
-const mktFor = addr => { const m = addr && mkt[addr.toLowerCase()]; return m && Date.now() - m.at < 10 * 60e3 ? m : null; };
-const pxFmt = v => v >= 1000 ? v.toLocaleString("en-US", { maximumFractionDigits: 0 }) : v >= 10 ? v.toFixed(2) : v >= 1 ? v.toFixed(4) : v.toPrecision(4);
-function offerPx(amountUsdc, amountToken, dec) { return Number(ethers.formatUnits(amountUsdc, 6)) / Number(ethers.formatUnits(amountToken, dec)); }
-function vsMarket(px, addr) {
-  const m = mktFor(addr); if (!m || !(px > 0)) return null;
-  return { pct: (px / m.px - 1) * 100, m };
-}
-const pctStr = p => Math.abs(p) < 0.05 ? "at market" : (p > 0 ? "+" : "−") + Math.abs(p).toFixed(Math.abs(p) < 10 ? 1 : 0) + "% vs market";
-function renderMarket() {
-  const el = $("mktStrip"); if (!el) return;
-  const names = CFG.listed || {};
-  const items = Object.keys(REFS).map(a => [names[a], mktFor(a)]).filter(([n, m]) => n && m);
-  el.hidden = !items.length;
-  el.innerHTML = items.map(([n, m]) => `<span title="Mid price from ${m.src}, in USD">${esc(n)} <b>${pxFmt(m.px)}</b></span>`).join("") +
-    (items.length ? `<span>market, USD</span>` : "");
-}
-
-function renderOffers() {
-  const open = offers.filter(isLive);
-  $("stOpen").textContent = open.length;
-  if (!open.length) {
-    $("offersBody").innerHTML = `<tr><td colspan="8" class="empty">${EMPTY_MARK}No open offers right now. Create the first one →</td></tr>`;
-    return;
-  }
-  // Each row is built on its own: one odd offer can't blank the whole table or stop "My offers" (CHORD-07).
-  $("offersBody").innerHTML = open.map(o => { try {
-    if (o.tok.bad) return `<tr id="offer-${o.id}" class="stale"><td class="num faint">${o.id}</td><td colspan="6" class="faint">Offer in a token the desk can't read or doesn't support (${link("address/" + o.token, short(o.token))}). It can't be filled here.</td><td style="text-align:right">${sameAddr(o.maker, account) ? `<button class="btn small danger" data-cancel="${o.id}">Cancel</button>` : ""}</td></tr>`;
-    const mine = sameAddr(o.maker, account);
-    const priv = o.taker !== ZERO;
-    const forMe = priv && sameAddr(o.taker, account);
-    let action;
-    if (mine) action = `<button class="btn small ghost" data-copy="${o.id}" title="Copy a link to this offer">Copy link</button>`;
-    else if (SANCTIONED && SANCTIONED.has(o.maker.toLowerCase())) action = `<span class="tag" title="The maker's wallet is on a sanctions list.">Blocked</span>`;
-    else if (o.ready === false) action = `<span class="tag" title="The maker no longer has the funds or approval for this offer, so a fill would fail. It comes back if they top up.">Not fillable</span>`;
-    else if (priv && !forMe) action = `<span class="tag">Private</span>`;
-    else action = `<button class="btn small primary" data-fill="${o.id}">Fill</button>`;
-    // Side from the taker's point of view
-    const side = o.makerGivesUsdc
-      ? `<span class="side sell">Sell ${esc(o.tok.symbol)}</span>`
-      : `<span class="side buy">Buy ${esc(o.tok.symbol)}</span>`;
-    return `<tr id="offer-${o.id}" class="${o.id === focusId ? "focus" : ""}${o.ready === false ? " stale" : ""}">
-      <td class="num faint">${o.id}</td>
-      <td>${side}${priv ? ' <span class="tag">private</span>' : ""}</td>
-      <td class="num"><span class="asset">${coin(o.tok.symbol, o.token)}${fmt(o.amountToken, o.tok.decimals)} ${link("address/" + o.token, o.tok.symbol)}${tokenTag(o.tok.symbol, o.token)}${safetyTag(o.token)}</span></td>
-      <td class="num"><span class="asset">${coin("USDC", CFG.usdc)}${fmt(o.amountUsdc, 6)} <span class="faint">USDC</span></span></td>
-      <td class="num">${priceStr(o.amountUsdc, o.amountToken, o.tok.decimals)}${(() => {
-        const v = vsMarket(offerPx(o.amountUsdc, o.amountToken, o.tok.decimals), o.token); if (!v) return "";
-        // good for the taker: buying below market, or selling above it
-        const good = o.makerGivesUsdc ? v.pct > 0.05 : v.pct < -0.05;
-        return `<span class="vsm ${Math.abs(v.pct) >= 10 ? "far" : good ? "good" : ""}" title="Market ${pxFmt(v.m.px)} USD (${v.m.src})">${pctStr(v.pct)}</span>`;
-      })()}</td>
-      <td><span class="who">${ident(o.maker)}${link("address/" + o.maker, short(o.maker))}</span></td>
-      <td class="num faint">${expiryStr(o.expiresAt)}</td>
-      <td style="text-align:right">${action}</td>
-    </tr>`;
-  } catch (e) { return `<tr class="stale"><td class="num faint">${o.id}</td><td colspan="7" class="faint">This offer couldn't be shown.</td></tr>`; } }).join("");
-}
-
-function renderMine() {
-  if (!account) return;
-  const inTable = offers.filter(o => sameAddr(o.maker, account));
-  const extra = myExtra.filter(o => sameAddr(o.maker, account) && !inTable.some(x => x.id === o.id));
-  // all open offers (including ones older than the desk table reads), then the 20 newest closed ones (CHORD-01)
-  const all = [...inTable, ...extra].sort((a, b) => b.id - a.id);
-  const mine = [...all.filter(o => o.status === 1), ...all.filter(o => o.status !== 1).slice(0, 20)];
-  $("myOffers").innerHTML = mine.length ? mine.map(o => { try {
-    const live = o.status === 1;
-    if (o.tok.bad) return `<div class="list-item"><span class="mono faint">#${o.id}</span><span class="grow">Offer in an unsupported token ${link("address/" + o.token, short(o.token))}</span>${live ? `<button class="btn small danger" data-cancel="${o.id}">Cancel</button>` : ""}</div>`;
-    const gives = o.makerGivesUsdc ? `${fmt(o.amountUsdc, 6)} USDC` : `${fmt(o.amountToken, o.tok.decimals)} ${esc(o.tok.symbol)}`;
-    const wants = o.makerGivesUsdc ? `${fmt(o.amountToken, o.tok.decimals)} ${esc(o.tok.symbol)}` : `${fmt(o.amountUsdc, 6)} USDC`;
-    const st = live && !isLive(o) ? "Expired" : live && o.ready === false ? "Open, but not fillable right now. Cancel it if you no longer want it: it becomes fillable again at this price if your balance and approval come back, including if someone else sends you the difference" : STATUS[o.status];
-    return `<div class="list-item">
-      <span class="mono faint">#${o.id}</span>
-      <span class="grow">${gives} <span class="faint">for</span> ${wants}<br><span class="faint" style="font-size:12px">${st}</span></span>
-      ${live ? `<button class="btn small ghost" data-copy="${o.id}">Link</button> <button class="btn small danger" data-cancel="${o.id}">Cancel</button>` : ""}
-    </div>`;
-  } catch (e) { return `<div class="list-item"><span class="mono faint">#${o.id}</span><span class="grow faint">This offer couldn't be shown.</span>${o.status === 1 ? `<button class="btn small danger" data-cancel="${o.id}">Cancel</button>` : ""}</div>`; } }).join("") : `<div class="empty">You have no offers yet.</div>`;
-}
-
-/* ---------- wallet ---------- */
-async function ensureChain() {
-  const eth = window.ethereum;
-  const cur = await eth.request({ method: "eth_chainId" });
-  if (parseInt(cur, 16) === CFG.chainId) return;
-  try {
-    await eth.request({ method: "wallet_switchEthereumChain", params: [{ chainId: CFG.chainHex }] });
-  } catch (e) {
-    if (e.code !== 4902 && e?.data?.originalError?.code !== 4902) throw e;
-    await eth.request({ method: "wallet_addEthereumChain", params: [{
-      chainId: CFG.chainHex, chainName: CFG.name, rpcUrls: [CFG.rpc],
-      nativeCurrency: { name: "USDC", symbol: "USDC", decimals: 18 }, blockExplorerUrls: [CFG.explorer]
-    }] });
-  }
-}
-const IS_MOBILE = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
-async function connect() {
-  if (!window.ethereum) {
-    // Phones: a normal mobile browser has no wallet. Reopen this exact page inside the MetaMask app's browser
-    // (installs MetaMask first if needed). Wallet apps with their own browser (Trust, Coinbase, Rabby...) work directly.
-    if (IS_MOBILE) {
-      toast("Opening this page in the MetaMask app…", "ok");
-      location.href = "https://metamask.app.link/dapp/" + location.host + location.pathname + location.search + location.hash;
-      return;
-    }
-    toast("No browser wallet found. Install MetaMask to trade.", "bad"); return;
-  }
-  try {
-    await window.ethereum.request({ method: "eth_requestAccounts" });
-    await ensureChain();
-    const bp = new ethers.BrowserProvider(window.ethereum);
-    signer = await bp.getSigner();
-    account = await signer.getAddress();
-    $("connectBtn").textContent = short(account);
-    if (await isSanctioned(account)) toast(SANCTION_MSG, "bad");
-    document.querySelectorAll(".crescent-link").forEach((a) => { a.href = "crescent/#activity=" + account; });
-    $("createHint").textContent = "";
-    renderOffers(); renderMine(); await readForm(); updateSummary();
-  } catch (e) { toast(errMsg(e), "bad"); }
-}
-if (window.ethereum) {
-  window.ethereum.on?.("accountsChanged", () => { signer = null; account = null; document.querySelectorAll(".crescent-link").forEach((a) => { a.href = "crescent/"; }); $("connectBtn").textContent = "Connect wallet"; connect(); });
-  window.ethereum.on?.("chainChanged", () => location.reload());
-}
-
-async function send(label, fn) {
-  if (!signer) { await connect(); if (!signer) return null; }
-  let t = null;
-  try {
-    await ensureChain();
-    t = toast(label + ": confirm in your wallet…", "", null, true);
-    const tx = await fn();
-    toast(label + ": waiting for " + short(tx.hash) + "…", "", t, true);
-    const rc = await tx.wait();
-    toast(label + ": confirmed ✓", "ok", t);
-    return rc;
-  } catch (e) {
-    toast(label + " failed: " + errMsg(e), "bad", t);
-    return null;
-  }
-}
-// Your other open offers on the asset you're about to give. Chord never holds funds, so one balance and one
-// approval back all of a maker's open offers on that asset at once. Two rules keep that safe:
-// 1) an open offer that isn't backed right now must be cancelled before a new one, or the new approval
-//    would bring it back to life at its old price (Olympix finding 5.1.1);
-// 2) the approval covers every open offer plus the new one, so filling one can't leave another unbacked.
-// Every open offer of yours, however old (Proovant CHORD-01). The desk table only reads the newest offers, so this
-// looks up your own from the OfferCreated log (maker is indexed); if the RPC won't serve that, it reads every offer.
-let myExtra = [], myExtraAt = 0;
-async function myOpenOffers() {
-  if (!account) return [];
-  const me = account;
-  let ids = null;
-  try {
-    const c = new ethers.Contract(CFG.otc, OTC_ABI, readProvider);
-    ids = (await c.queryFilter(c.filters.OfferCreated(null, me), 0, "latest")).map((l) => Number(l.args.id));
-  } catch {}
-  if (!ids) { const last = Number(await otcRead.nextOfferId()) - 1; ids = []; for (let i = last; i >= 1; i--) ids.push(i); }
-  const known = new Map(offers.map((o) => [o.id, o]));
-  const out = [];
-  for (let i = 0; i < ids.length; i += 40) {
-    const rows = await Promise.all(ids.slice(i, i + 40).map(async (id) => {
-      if (settled.has(id)) return null;
-      const k = known.get(id); if (k) return k;
-      const o = await otcRead.getOffer(id);
-      if (!sameAddr(o.maker, me) || Number(o.status) !== 1) return null;
-      const t = await tokenInfo(o.token).catch(() => ({ symbol: "?", decimals: 18, bad: true }));
-      return { id, ...o.toObject(), status: 1, tok: t };
-    }));
-    out.push(...rows.filter(Boolean));
-  }
-  const mine = out.filter((o) => sameAddr(o.maker, me) && isLive(o));
-  await Promise.all(mine.filter((o) => o.ready === undefined).map(async (o) => { o.ready = await otcRead.offerReady(o.id).catch(() => true); }));
-  myExtra = mine.filter((o) => !known.has(o.id)); myExtraAt = Date.now();
-  return mine;
-}
-// giveUsdc: you'd be giving USDC (else the token at tokenAddr); amount: what this new offer or fill takes from your allowance.
-async function commitmentGuard(giveUsdc, tokenAddr, amount, label) {
-  await loadOffers(); // fresh "is it backed" state for your own offers
-  const open = (await myOpenOffers()).filter((o) => o.makerGivesUsdc === giveUsdc && (giveUsdc || sameAddr(o.token, tokenAddr)));
-  renderMine();
-  const stale = open.filter(o => o.ready === false);
-  if (stale.length) {
-    const ids = stale.map(o => "#" + o.id).join(", ");
-    toast(`Cancel ${ids} first. ${stale.length > 1 ? "They aren't" : "It isn't"} backed right now, and approving ${label} again would make ${stale.length > 1 ? "them" : "it"} fillable at the old price. See "My offers".`, "bad");
-    $("myOffers").scrollIntoView({ behavior: "smooth", block: "center" });
-    return null;
-  }
-  const committed = open.reduce((t, o) => t + (giveUsdc ? o.amountUsdc : o.amountToken), 0n);
-  return { committed, need: committed + amount, count: open.length };
-}
-async function approveIfNeeded(tokenAddr, amount, label) {
-  const c = new ethers.Contract(tokenAddr, ERC20_ABI, signer);
-  const have = await c.allowance(account, CFG.otc);
-  if (have >= amount) return true;
-  return !!(await send("Approve " + label, () => c.approve(CFG.otc, amount)));
-}
-
-/* ---------- create form ---------- */
-let formTok = null;
-async function readForm() {
-  const addr = $("tokenIn").value.trim();
-  if (!ethers.isAddress(addr)) { formTok = null; $("tokenHint").textContent = addr ? "Not a valid address." : ""; return null; }
-  if (sameAddr(addr, CFG.usdc)) { formTok = null; $("tokenHint").textContent = "Pick the non-USDC token."; return null; }
-  try { formTok = { addr: ethers.getAddress(addr), ...(await tokenInfo(addr)) }; }
-  catch { formTok = null; $("tokenHint").textContent = "Couldn't read this token on " + CFG.name + "."; return null; }
-  if (formTok.bad) { $("tokenHint").textContent = `This token reports ${formTok.decimals} decimals, which the desk doesn't support.`; formTok = null; return null; }
-  let bal = "";
-  if (account) {
-    try { bal = " · balance " + fmt(await new ethers.Contract(addr, ERC20_ABI, readProvider).balanceOf(account), formTok.decimals, 4); } catch {}
-  }
-  const fullName = listedName(addr);
-  $("tokenHint").textContent = `${formTok.symbol}${fullName ? " · " + fullName : ""} · ${formTok.decimals} decimals${bal}` +
-    (isListed(addr) ? "" : looksLikeKnown(formTok.symbol) ? " · warning: unlisted token with a name like a listed token" : " · unlisted token");
-  $("tokenHint").classList.toggle("warn", !isListed(addr) && looksLikeKnown(formTok.symbol));
-  $("faucetBox").style.display = CFG.testToken && sameAddr(addr, CFG.testToken) ? "" : "none";
-  showFormSafety(formTok.addr);
-  return formTok;
-}
-async function showFormSafety(addr) {
-  const box = $("tokenSafety");
-  if (isListed(addr)) { box.hidden = true; return; }
-  box.hidden = false; box.className = "safety"; box.textContent = "Checking this token's code…";
-  let r; try { r = await tokenSafety(addr); } catch { box.textContent = "Couldn't check this token's code just now."; return; }
-  if (!formTok || !sameAddr(formTok.addr, addr)) return;
-  safetyNow.set(addr.toLowerCase(), r);
-  if (r.clean) { box.className = "safety warn"; box.innerHTML = "Unlisted token. Its code isn't upgradeable and has no mint, pause, block or tax functions, but that says nothing about whether it's real or worth anything. Check the contract address."; return; }
-  box.className = "safety " + (r.flags.some((f) => f.level === "bad") ? "bad" : "warn");
-  box.innerHTML = "<b>Before you trade this token:</b><ul>" + r.flags.map((f) => `<li>${esc(f.text)}</li>`).join("") + "</ul>";
-}
-function parsed() {
-  if (!formTok) return null;
-  try {
-    const give = $("giveIn").value.trim(), want = $("wantIn").value.trim();
-    if (!give || !want) return null;
-    const usdcStr = mode === "usdc" ? give : want, tokStr = mode === "usdc" ? want : give;
-    const amountUsdc = ethers.parseUnits(usdcStr, 6), amountToken = ethers.parseUnits(tokStr, formTok.decimals);
-    if (amountUsdc <= 0n || amountToken <= 0n) return null;
-    const takerRaw = $("takerIn").value.trim();
-    if (takerRaw && !ethers.isAddress(takerRaw)) return { err: "Private taker is not a valid address." };
-    const taker = takerRaw ? ethers.getAddress(takerRaw) : ZERO;
-    if (account && sameAddr(taker, account)) return { err: "The private taker can't be you." };
-    const secs = Number($("expiryIn").value);
-    const expiresAt = secs ? BigInt(Math.floor(Date.now() / 1000) + secs) : 0n;
-    return { amountUsdc, amountToken, taker, expiresAt };
-  } catch { return { err: "Check the amounts (too many decimals?)." }; }
-}
-function updateSummary() {
-  const sym = formTok ? formTok.symbol : "TOKEN";
-  const badge = (t) => t === "USDC"
-    ? `<span class="tk tk-usdc" aria-hidden="true">$</span>USDC`
-    : `<span class="tk tk-tok" aria-hidden="true">${esc(String(t).slice(0, 1).toUpperCase())}</span>${esc(t)}`;
-  $("giveUnit").innerHTML = badge(mode === "usdc" ? "USDC" : sym);
-  $("wantUnit").innerHTML = badge(mode === "usdc" ? sym : "USDC");
-  const p = parsed();
-  if (!p || p.err) {
-    ["sumPrice", "sumFee", "sumNet"].forEach(id => $(id).textContent = "–");
-    $("sumMktRow").hidden = $("mktWarn").hidden = true;
-    $("approveBtn").disabled = $("createBtn").disabled = true;
-    if (p?.err) $("createHint").textContent = p.err;
-    else if (account) $("createHint").textContent = "";
-    return;
-  }
-  const fee = p.amountUsdc * feeBps / 10000n;
-  $("sumPrice").textContent = priceStr(p.amountUsdc, p.amountToken, formTok.decimals) + " USDC / " + sym;
-  const v = vsMarket(offerPx(p.amountUsdc, p.amountToken, formTok.decimals), $("tokenIn").value.trim());
-  $("sumMktRow").hidden = !v;
-  $("mktWarn").hidden = !(v && Math.abs(v.pct) >= 5);
-  if (v) {
-    $("sumMkt").textContent = pxFmt(v.m.px) + " · " + pctStr(v.pct);
-    $("sumMkt").title = "Mid price from " + v.m.src + ", in USD";
-    $("mktWarn").textContent = `Your price is ${Math.abs(v.pct).toFixed(0)}% ${v.pct > 0 ? "above" : "below"} the market price. Check the amounts before posting.`;
-  }
-  // Arc pools: a maker selling the token is compared with what takers would pay on the pools (buy side);
-  // a maker buying it with USDC is compared with what takers would get selling there (sell side).
-  const pool = poolFor($("tokenIn").value.trim());
-  $("sumPoolRow").hidden = !pool;
-  if (pool) {
-    const px = offerPx(p.amountUsdc, p.amountToken, formTok.decimals);
-    const ref = mode === "usdc" ? pool.sell : pool.buy;
-    const better = mode === "usdc" ? px >= ref : px <= ref;
-    $("sumPool").textContent = pxFmt(ref) + " · " + (better ? "you beat them" : mode === "usdc" ? "they pay more" : "they're cheaper");
-    $("sumPool").title = `On Arc's Uniswap pools, $1,000 of ${sym} buys at ${pxFmt(pool.buy)} and sells at ${pxFmt(pool.sell)} USDC (Riptide, updated every 5 minutes)`;
-  }
-  $("sumFee").textContent = fmt(fee, 6) + " USDC";
-  if (mode === "usdc") { $("sumNetLabel").textContent = "You receive"; $("sumNet").textContent = fmt(p.amountToken, formTok.decimals) + " " + sym; }
-  else { $("sumNetLabel").textContent = "You receive (after fee)"; $("sumNet").textContent = fmt(p.amountUsdc - fee, 6) + " USDC"; }
-  $("createHint").textContent = account ? "" : "Connect a wallet to create an offer.";
-  $("approveBtn").disabled = $("createBtn").disabled = !account;
-}
-function setMode(m) {
-  mode = m;
-  $("segUsdc").classList.toggle("on", m === "usdc"); $("segToken").classList.toggle("on", m === "token");
-  // swap the two amounts so the numbers follow their asset
-  const g = $("giveIn").value; $("giveIn").value = $("wantIn").value; $("wantIn").value = g;
-  updateSummary();
-}
-async function approveForOffer(p) {
-  const giveUsdc = mode === "usdc";
-  const g = await commitmentGuard(giveUsdc, formTok.addr, giveUsdc ? p.amountUsdc : p.amountToken, giveUsdc ? "USDC" : formTok.symbol);
-  if (!g) return false;
-  // Arc pays gas in USDC from the same balance (Proovant CHORD-03): an offer that uses nearly all of it goes
-  // unfillable after the wallet's next transaction, and anyone can then bring it back at this price by sending
-  // the difference. So ask for a little to be kept aside.
-  if (giveUsdc && account) {
-    const bal = await new ethers.Contract(CFG.usdc, ERC20_ABI, readProvider).balanceOf(account).catch(() => null);
-    const RESERVE = 100000n; // 0.10 USDC
-    if (bal !== null && bal >= g.need && bal - g.need < RESERVE && !window.confirm(
-      `After this offer only ${fmt(bal - g.need, 6)} USDC of your balance is left free. On Arc, gas is paid in USDC from the same balance, so your next transaction would leave this offer short and not fillable. If that happens, anyone can make it fillable again at your price by sending you the difference.\n\nKeep at least 0.10 USDC spare (lower the amount a little), and cancel offers you no longer want rather than moving the funds.\n\nCreate it anyway?`)) return false;
-  }
-  const label = (giveUsdc ? "USDC" : formTok.symbol) + (g.count ? ` (this offer + ${g.count} open)` : "");
-  return mode === "usdc" ? approveIfNeeded(CFG.usdc, g.need, label) : approveIfNeeded(formTok.addr, g.need, label);
-}
-async function doApprove() {
-  const p = parsed(); if (!p || p.err) return;
-  if (await approveForOffer(p)) toast("Approval in place. Now create the offer.", "ok");
-}
-async function doCreate() {
-  const p = parsed(); if (!p || p.err) return;
-  if (await isSanctioned(account)) { toast(SANCTION_MSG, "bad"); return; }
-  if (p.taker !== ZERO && await isSanctioned(p.taker)) { toast("That taker wallet is on a sanctions list, so an offer can't be made for it.", "bad"); return; }
-  if (!(await approveForOffer(p))) return;
-  const otc = new ethers.Contract(CFG.otc, OTC_ABI, signer);
-  const fn = mode === "usdc" ? "createOfferGivingUsdc" : "createOfferGivingToken";
-  // v2.1: the fee shown here is the most this offer can be charged; if it rises before you sign, the create fails.
-  const args = [formTok.addr, p.amountToken, p.amountUsdc, p.taker, p.expiresAt, ...(V21 ? [Number(feeBps)] : [])];
-  const rc = await send("Create offer", () => otc[fn](...args));
-  if (rc) {
-    let newId = 0;
-    for (const lg of rc.logs) { try { const ev = otc.interface.parseLog(lg); if (ev && ev.name === "OfferCreated") newId = Number(ev.args.id); } catch {} }
-    $("giveIn").value = $("wantIn").value = ""; updateSummary(); await loadOffers(); readForm();
-    if (newId) copyLink(newId, p.taker !== ZERO ? ` (private: send it to ${short(p.taker)})` : " (send it to your counterparty)");
-  }
-}
-
-/* ---------- not enough USDC: point to Peach (issue #64) ---------- */
-// quoteUrl stays null until Peach confirms the endpoint and field names; until then the dialog shows the shortfall and a link.
-const PEACH = { app: "https://peach.ag/arc", quoteUrl: null };
-async function peachEstimate(shortUsdc) {
-  if (!PEACH.quoteUrl || !account) return null;
-  return null; // filled in once Peach shares the response shape: expected + minimum USDC, calldata ignored
-}
-function showTopup(need, bal) {
-  const dlg = $("topupDlg"); if (!dlg || typeof dlg.showModal !== "function") { toast(`You need ${fmt(need, 6)} USDC to fill this; you hold ${fmt(bal, 6)}.`, "bad"); return; }
-  const short = need - bal;
-  $("topupNeed").textContent = `This fill needs ${fmt(need, 6)} USDC. You hold ${fmt(bal, 6)}, so you're ${fmt(short, 6)} USDC short.`;
-  $("topupQuote").hidden = true;
-  dlg.showModal();
-  peachEstimate(short).then((q) => {
-    if (!q) return;
-    $("topupQuote").textContent = `About ${q.expected} USDC from Peach for ${q.input}, at least ${q.minimum}. Estimate only: Peach shows the live quote.`;
-    $("topupQuote").hidden = false;
-  }).catch(() => {});
-}
-$("topupClose")?.addEventListener("click", () => $("topupDlg").close());
-$("topupDlg")?.addEventListener("click", (e) => { if (e.target === $("topupDlg")) $("topupDlg").close(); });
-
-/* ---------- row actions ---------- */
-async function doFill(id) {
-  const o = offers.find(x => x.id === id); if (!o) return;
-  if (await isSanctioned(o.maker)) { toast("This offer's maker is on a sanctions list, so it can't be filled through Chord.", "bad"); return; }
-  // Every unlisted token gets a confirm with its full address (Proovant CHORD-05).
-  if (!isListed(o.token)) {
-    let r = null; try { r = await tokenSafety(o.token); } catch {}
-    const lines = [];
-    if (looksLikeKnown(o.tok.symbol)) lines.push(`Its name "${o.tok.symbol}" looks like a listed token (or uses unusual characters). It is probably NOT the real one.`);
-    if (r && !r.clean) lines.push("Its code shows:\n" + r.flags.map((f) => "• " + f.text).join("\n"));
-    else if (!r) lines.push("Its code couldn't be checked just now.");
-    lines.push("Anyone can create a token with any name. Only fill if you know this exact contract.");
-    if (!window.confirm(`${o.tok.symbol} is not a listed token.\n\n${lines.join("\n\n")}\n\nToken contract: ${o.token}\n\nFill anyway?`)) return;
-  }
-  if (!signer) { await connect(); if (!signer) return; }
-  if (await isSanctioned(account)) { toast(SANCTION_MSG, "bad"); return; }
-  // You may have open offers of your own on the asset you'd pay with. The fill spends from the same approval, so
-  // check them and approve this fill ON TOP of them, or the fill would leave one of yours unbacked (CHORD-02).
-  const payUsdc = !o.makerGivesUsdc, payToken = payUsdc ? CFG.usdc : o.token, payAmt = payUsdc ? o.amountUsdc : o.amountToken;
-  const payLabel = payUsdc ? "USDC" : o.tok.symbol;
-  const g = await commitmentGuard(payUsdc, o.token, payAmt, payLabel); if (!g) return;
-  const bal = await new ethers.Contract(payToken, ERC20_ABI, readProvider).balanceOf(account).catch(() => null);
-  // Not enough to pay for the fill itself: say so before the wallet does (and point USDC buyers to Peach).
-  if (bal !== null && bal < payAmt) {
-    if (payUsdc) showTopup(payAmt, bal);
-    else toast(`You need ${fmt(payAmt, o.tok.decimals)} ${payLabel} to fill this; you hold ${fmt(bal, o.tok.decimals)}.`, "bad");
-    return;
-  }
-  if (g.count) {
-    if (bal !== null && bal < g.need && V21) {
-      toast(`You need ${fmt(g.need, payUsdc ? 6 : o.tok.decimals)} ${payLabel} for this fill plus your own ${g.count} open offer${g.count > 1 ? "s" : ""} on it. Top up, or cancel ${g.count > 1 ? "them" : "it"} in "My offers" first.`, "bad");
-      return;
-    }
-    if (bal !== null && bal < g.need && !window.confirm(`After this fill you won't hold enough ${payLabel} to back your own ${g.count} open offer${g.count > 1 ? "s" : ""} on it. ${g.count > 1 ? "They" : "It"} will stop being fillable until you top up, and topping up later would make ${g.count > 1 ? "them" : "it"} fillable again at the old price.\n\nFill anyway? (You can cancel your offers in "My offers".)`)) return;
-  }
-  const ok = await approveIfNeeded(payToken, g.need, payLabel + (g.count ? ` (this fill + ${g.count} of your open offers)` : ""));
-  if (!ok) return;
-  const otc = new ethers.Contract(CFG.otc, OTC_ABI, signer);
-  if (await send("Fill #" + id, () => otc.fillOffer(id))) { loadOffers(); readForm(); }
-}
-async function doCancel(id) {
-  const otc = new ethers.Contract(CFG.otc, OTC_ABI, signer);
-  if (await send("Cancel #" + id, () => otc.cancelOffer(id))) { myExtra = myExtra.filter(o => o.id !== id); loadOffers(); }
-}
-async function doMint() {
-  const c = new ethers.Contract(CFG.testToken, ERC20_ABI, signer || undefined);
-  if (!signer) { await connect(); if (!signer) return; }
-  if (await send("Mint test CTT", () => c.connect(signer).mint(account, ethers.parseUnits("100", 18)))) readForm();
-}
-
-/* ---------- wire up ---------- */
-document.addEventListener("click", e => {
-  const t = e.target.closest("button"); if (!t) return;
-  if (t.dataset.fill) doFill(Number(t.dataset.fill));
-  else if (t.dataset.cancel) doCancel(Number(t.dataset.cancel));
-  else if (t.dataset.copy) copyLink(Number(t.dataset.copy));
-});
-$("connectBtn").onclick = connect;
-$("refreshBtn").onclick = loadOffers;
-$("segUsdc").onclick = () => mode !== "usdc" && setMode("usdc");
-$("segToken").onclick = () => mode !== "token" && setMode("token");
-$("approveBtn").onclick = doApprove;
-$("createBtn").onclick = doCreate;
-$("mintBtn").onclick = doMint;
-$("tokenIn").addEventListener("input", async () => { await readForm(); updateSummary(); });
-["giveIn", "wantIn", "takerIn", "expiryIn"].forEach(id => $(id).addEventListener("input", updateSummary));
-$("contractLink2").href = CFG.explorer + "/address/" + CFG.otc;
-// guilloché-style engraving behind the hero (banknote security-print feel)
-(() => {
-  let g = "";
-  for (let i = 0; i < 48; i++) {
-    const a = i * 7.5;
-    g += `<ellipse cx="300" cy="300" rx="270" ry="96" transform="rotate(${a} 300 300)"/>`;
-  }
-  for (let r = 60; r <= 290; r += 23) g += `<circle cx="300" cy="300" r="${r}"/>`;
-  $("heroArt").innerHTML = `<defs><radialGradient id="hf" gradientUnits="userSpaceOnUse" cx="300" cy="300" r="300"><stop offset="0" stop-color="#d9b45a" stop-opacity=".26"/><stop offset=".75" stop-color="#d9b45a" stop-opacity=".1"/><stop offset="1" stop-color="#d9b45a" stop-opacity="0"/></radialGradient></defs><g fill="none" stroke="url(#hf)" stroke-width=".8">${g}</g>`;
-})();
-
-$("tokenIn").value = CFG.testToken || CFG.defaultToken || "";
-// Quick picks: one button per listed token, so nobody has to paste (or mistype) an address.
-(function buildPicks() {
-  const box = $("tokenPicks");
-  const mark = () => box.querySelectorAll("button").forEach(b => b.classList.toggle("on", sameAddr(b.dataset.addr, $("tokenIn").value.trim())));
-  for (const [addr, sym] of Object.entries(CFG.listed || {})) {
-    const b = document.createElement("button");
-    b.type = "button"; b.textContent = sym; b.dataset.addr = addr; b.title = (listedName(addr) ? listedName(addr) + " · " : "") + ethers.getAddress(addr);
-    b.addEventListener("click", async () => { $("tokenIn").value = ethers.getAddress(addr); mark(); await readForm(); updateSummary(); });
-    box.appendChild(b);
-  }
-  $("tokenIn").addEventListener("input", mark);
-  mark();
-})();
-// network chip, banner, and the switch between mainnet and testnet once mainnet is live
-$("netName").textContent = CFG.name;
-if (MAINNET_READY) {
-  const other = NET === "mainnet" ? "testnet" : "mainnet";
-  $("netName").href = other === "testnet" ? "?net=testnet" : location.pathname;
-  $("netName").title = "Switch to " + NETS[other].name;
-} else { $("netName").removeAttribute("href"); }
-if (NET === "testnet") { $("banner").innerHTML = "<strong>Testnet demo.</strong> Contracts are unaudited and use test tokens with no value. Not for US/UK persons. Get test USDC from <a href=\"https://faucet.circle.com\" target=\"_blank\" rel=\"noopener\">Circle's faucet</a>."; }
-const openFold = () => { const h = location.hash; if (h === "#partners") { location.replace("/partners/"); return; } if (h === "#how" || h === "#faq" || h === "#tested") location.replace("/how-it-works/" + (h === "#how" ? "" : h)); };
-openFold(); window.addEventListener("hashchange", openFold);
-setTimeout(() => { for (const id of ["stOpen", "stTotal", "stFee"]) if (!$(id).textContent) $(id).textContent = "–"; }, 20000);
-
-if (LEGACY_V2) {
-  $("legacyBanner").hidden = false;
-  document.querySelector(".panel.create").style.display = "none";
-  document.querySelector(".grid").style.gridTemplateColumns = "minmax(0,1fr)"; // no form here, so the offers take the full width
-}
-readFocus(); window.addEventListener("hashchange", () => { readFocus(); renderOffers(); applyFocus(); });
-readForm().then(updateSummary);
-loadSnap();
-pollNet(); setInterval(pollNet, 15000);
-loadOffers(); setInterval(loadOffers, 30000);
-if (Object.keys(REFS).length) { loadMarket(); setInterval(loadMarket, 60000); }
-})();
-</script>
+<script src="/suite.js?v=20261205" defer></script>
 </body>
 </html>
