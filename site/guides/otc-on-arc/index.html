@@ -73,6 +73,8 @@ article ul.plain li{margin:6px 0}
 .meta{font-size:13px;color:var(--faint);margin:0 0 22px}
 h2{scroll-margin-top:16px}
 .small{font-size:13px;color:var(--faint)}
+/* Long-read page: keep the strings backdrop faint so body text stays easy to read. */
+html::before{opacity:.3}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"How to do an OTC trade on Arc","description":"A step-by-step guide to peer-to-peer OTC trading on Circle's Arc network with Chord OTC: making an offer, filling one, private block trades, fees and limits.","datePublished":"2026-11-27","dateModified":"2026-11-27","author":{"@type":"Organization","name":"Chord OTC","url":"https://chordotc.com/"},"publisher":{"@type":"Organization","name":"Chord OTC","logo":{"@type":"ImageObject","url":"https://chordotc.com/icon-512.png"}},"mainEntityOfPage":"https://chordotc.com/guides/otc-on-arc/","image":"https://chordotc.com/og-mainnet.png?v=2"},{"@type":"HowTo","name":"Make an OTC offer on Arc with Chord OTC","totalTime":"PT5M","supply":[{"@type":"HowToSupply","name":"A browser wallet"},{"@type":"HowToSupply","name":"About 0.10 USDC on Arc for gas"}],"step":[{"@type":"HowToStep","name":"Connect","text":"Open chordotc.com and press Connect wallet. The site adds Arc (chain ID 5042) to your wallet."},{"@type":"HowToStep","name":"Choose a side","text":"In Create offer, choose I give USDC to buy a token or I give token to sell one."},{"@type":"HowToStep","name":"Set the terms","text":"Pick the token, enter what you give and what you want, and choose when the offer expires."},{"@type":"HowToStep","name":"Approve","text":"Press Approve so the contract can move your side only if the offer is filled. Nothing is transferred."},{"@type":"HowToStep","name":"Create the offer","text":"Press Create offer and confirm. Share the offer link with your counterparty."}]}]}</script>
 <link rel="stylesheet" href="/suite.css?v=20261204">
@@ -112,7 +114,7 @@ h2{scroll-margin-top:16px}
     <li><strong>A wallet.</strong> MetaMask, Rabby or any browser wallet. When you press Connect on chordotc.com, the site adds Arc (chain ID 5042) to your wallet for you.</li>
     <li><strong>USDC for gas.</strong> Arc uses USDC as its gas token, so keep about 0.10 USDC spare on top of what you trade.</li>
     <li><strong>The asset you want to give.</strong> If you are selling a token for USDC, hold the token. If you are buying, hold the USDC.</li>
-    <li><strong>No USDC on Arc yet?</strong> Bridge it from another chain with Circle's CCTP. Or, when someone sends you a <a href="../../crescent/">Crescent</a> payment link, buy it by bank transfer from a US or EU bank right on the page, delivered straight to your own wallet.</li>
+    <li><strong>No USDC on Arc yet?</strong> Bridge it from another chain with Circle's CCTP; a <a href="../usdc-any-chain/">Crescent link can even be paid straight from Base, Ethereum or Arbitrum</a>. Or, when someone sends you a <a href="../../crescent/">Crescent</a> payment link, buy it by bank transfer from a US or EU bank right on the page, delivered straight to your own wallet.</li>
   </ul>
 
   <h2 id="make">Making an offer</h2>
