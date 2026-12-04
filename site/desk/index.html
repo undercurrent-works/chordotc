@@ -298,8 +298,8 @@ footer .legal{flex-basis:100%;font-size:11px;line-height:1.5}
 #mktStrip{margin:0 0 16px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 14px}
 .dtabs{display:none}
 #mktStrip[hidden]{display:none}
-/* The trading page keeps the backdrop faint so the numbers stay easy to read. */
-html::before{opacity:.35}
+/* No photo behind the trading page: nothing competes with the numbers. */
+html::before{display:none}
 @media (max-width:760px){
   .deskbar{padding:16px 0 10px;gap:12px}
   .deskbar h1{font-size:28px}

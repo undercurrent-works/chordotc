@@ -51,8 +51,11 @@ html{background:var(--bg)}
 body{margin:0}
 a{color:var(--gold);text-decoration:none} a:hover{text-decoration:underline}
 main{max-width:1120px;margin:0 auto;padding:0 28px 56px}
-/* The intro keeps the backdrop behind the opening only; everything below sits on solid panels so it reads easily. */
-html::before{opacity:.9}
+/* The strings photo sits behind the opening only and fades out; the rest of the page is plain so it reads easily. */
+html::before{display:none}
+.top{position:relative;margin:0 calc(50% - 50vw);padding:0 calc(50vw - 50%);
+  background:linear-gradient(180deg,rgba(9,10,10,.35) 0%,rgba(9,10,10,.25) 45%,rgba(9,10,10,.75) 82%,var(--bg) 100%),radial-gradient(50% 85% at 24% 50%,rgba(9,10,10,.88),rgba(9,10,10,.5) 55%,transparent 80%),url("/chord-backdrop.webp") 50% 62%/cover no-repeat}
+@media (max-width:700px){.top{background:linear-gradient(180deg,rgba(9,10,10,.55) 0%,rgba(9,10,10,.45) 45%,rgba(9,10,10,.8) 82%,var(--bg) 100%),url("/chord-backdrop-sm.webp") 30% 70%/cover no-repeat}}
 .hero{padding:72px 0 56px;max-width:720px}
 .eyebrow{font:500 12px/1 Inter,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);display:flex;align-items:center;gap:12px}
 .eyebrow::before{content:"";width:40px;height:1px;background:var(--gold);opacity:.7}
@@ -126,7 +129,7 @@ footer{max-width:1120px;margin:0 auto;padding:22px 28px 40px;border-top:1px soli
 </header>
 
 <main>
-  <section class="hero">
+  <div class="top"><section class="hero">
     <div class="eyebrow">Peer-to-peer OTC on Arc</div>
     <h1>Trade at the price <em>you set</em>. Wallet to wallet.</h1>
     <p>Post an offer, someone fills it, and both sides settle in one transaction. No slippage, and nobody holds your funds, not even Chord.</p>
@@ -135,7 +138,7 @@ footer{max-width:1120px;margin:0 auto;padding:22px 28px 40px;border-top:1px soli
       <a class="b" href="/how-it-works/">How it works</a>
     </div>
     <div class="note"><span id="feeNote"><b>0% fees</b> until 31 Dec 2026</span> · New to it? <a href="/try/">Practise free on testnet</a></div>
-  </section>
+  </section></div>
 
   <section class="blk">
     <h2>How a trade works</h2>
