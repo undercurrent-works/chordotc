@@ -76,6 +76,12 @@ input:focus,select:focus{border-color:var(--gold)}
 .buyrow input{flex:1 1 260px;min-width:0;font-family:var(--mono);font-size:13px}
 #onrampRoot{width:100%;height:720px;margin-top:14px;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line)}
 .buydone{margin-top:12px;font-size:14px;color:var(--ok)}
+.buyrow select{flex:1 1 200px;width:auto}
+.xcost{margin:12px 0 0;display:grid;grid-template-columns:1fr auto;gap:5px 16px;font-size:14px}
+.xcost dt{color:var(--muted)}.xcost dd{margin:0;text-align:right;font-family:var(--mono);font-size:13px}
+.xcost .tot{color:var(--text);font-weight:600;border-top:1px solid var(--line);padding-top:6px}
+.xsteps{margin:12px 0 0;padding:0;list-style:none;font-size:13.5px;color:var(--muted)}
+.xsteps li{margin:3px 0}.xsteps li.ok{color:var(--ok)}.xsteps li.now{color:var(--text)}
 .result{margin-top:18px;border-top:1px solid var(--line);padding-top:18px;display:none}
 .linkbox{display:flex;gap:8px;align-items:stretch}
 .linkbox input{font-family:var(--mono);font-size:12.5px}
@@ -182,6 +188,19 @@ footer a{color:var(--muted)}
       </div>
       <div class="err" id="payErr"></div>
       <p class="note" id="noWallet" hidden>No wallet found in this browser. On a phone, open this link inside your wallet app's browser (MetaMask, Rabby and others have one). Or send exactly the amount above to the address from any wallet; this page will still show when it arrives.</p>
+      <div class="buybox" id="xBox" hidden>
+        <p><b>Your USDC is on another chain?</b> Pay from Ethereum, Base, Arbitrum and others. Circle's bridge (CCTP) moves it to Arc and delivers it straight to their address, usually within a minute. You sign on the chain you pay from and don't need anything on Arc.</p>
+        <div class="buyrow">
+          <select id="xChain" aria-label="Chain you pay from"></select>
+          <button class="btn" id="xQuote" type="button">Check the cost</button>
+        </div>
+        <dl class="xcost" id="xCost" hidden></dl>
+        <div class="row" style="margin-top:12px"><button class="btn primary" id="xPay" type="button" hidden>Pay</button><button class="btn" id="xRetry" type="button" hidden>Retry delivery</button></div>
+        <ol class="xsteps" id="xSteps" hidden></ol>
+        <div class="err" id="xErr"></div>
+        <div class="buydone" id="xDone" hidden></div>
+        <p class="note" id="xNote">Crescent's fee is 0.10 USDC per payment from another chain (Circle keeps 10% of it); paying on Arc stays free. Circle's bridge and delivery fees are shown before you sign and are usually a few cents. You also pay normal gas on the chain you pay from. Crescent never holds the money: it goes from your wallet through Circle's bridge to their address.</p>
+      </div>
       <div class="buybox" id="buyBox" hidden>
         <p><b>No <span class="buySym">USDC</span> yet?</b> Buy it with a bank transfer from a US or EU bank ($5 to $25,000, arrives in up to 2–3 days), delivered to <b>your own</b> wallet on Arc, then pay with your wallet above.<span class="testtag" id="buyTest" hidden>Test mode: no real money</span></p>
         <div class="buyrow">
@@ -424,11 +443,18 @@ async function checkTx(hash, token, to, amount, fromBlock) {
   const rc = await rp.getTransactionReceipt(hash);
   if (!rc || rc.status !== 1 || rc.blockNumber < fromBlock) return null;
   const l = rc.logs.find((x) => x.address.toLowerCase() === token.addr.toLowerCase() && x.topics[0] === TRANSFER
-    && x.topics[2] && ethers.getAddress("0x" + x.topics[2].slice(26)).toLowerCase() === to.toLowerCase() && BigInt(x.data) === amount);
+    && x.topics[2] && ethers.getAddress("0x" + x.topics[2].slice(26)).toLowerCase() === to.toLowerCase()
+    && (BigInt(x.data) === amount || bridgedMatch(token, ethers.getAddress("0x" + x.topics[1].slice(26)), BigInt(x.data), amount)));
   if (!l) return null;
   const b = await rp.getBlock(rc.blockNumber).catch(() => null);
   return { tx: hash, from: ethers.getAddress("0x" + l.topics[1].slice(26)), time: b ? Number(b.timestamp) * 1000 : null, block: rc.blockNumber };
 }
+// A payment bridged in from another chain arrives as a USDC mint (from the zero address). The bridge's fees are
+// estimated, so the payer sends a hair more and any unused part arrives too: accept a mint of the asked amount up to
+// BRIDGE_TOL above it. Ordinary transfers must still match exactly.
+const ZERO_ADDR = "0x0000000000000000000000000000000000000000";
+const BRIDGE_TOL = 50000n; // 0.05 USDC
+const bridgedMatch = (token, from, value, amount) => token.sym === "USDC" && from && from.toLowerCase() === ZERO_ADDR && value >= amount && value <= amount + BRIDGE_TOL;
 function watchPayment(statusEl, textEl, token, to, amount, fromBlock, onPaid, onInvalid) {
   let stopped = false, scanned = fromBlock - 1;
   const key = paidKey(token, to, amount, fromBlock);
@@ -462,7 +488,7 @@ function watchPayment(statusEl, textEl, token, to, amount, fromBlock, onPaid, on
             const j = await api(`/addresses/${to}/token-transfers`, params);
             const items = j.items || [];
             hit = items.find((i) => i.token && i.token.address_hash.toLowerCase() === tokenLc && i.to && i.to.hash.toLowerCase() === toLc
-              && i.total && i.total.value === want && Number(i.block_number) >= fromBlock);
+              && i.total && (i.total.value === want || bridgedMatch(token, i.from && i.from.hash, BigInt(i.total.value), amount)) && Number(i.block_number) >= fromBlock);
             if (items.length && Number(items[items.length - 1].block_number) < fromBlock) { reached = true; break; }
             if (!j.next_page_params) { reached = true; break; }
             params = { ...params, ...j.next_page_params };
@@ -478,7 +504,7 @@ function watchPayment(statusEl, textEl, token, to, amount, fromBlock, onPaid, on
         if (latest === null) latest = await rp.getBlockNumber();
         if (latest > scanned) {
           const logs = await logsRange({ address: token.addr, topics: [TRANSFER, null, topicAddr(to)] }, scanned + 1, latest);
-          const hit = logs.find((l) => BigInt(l.data) === amount);
+          const hit = logs.find((l) => BigInt(l.data) === amount || bridgedMatch(token, ethers.getAddress("0x" + l.topics[1].slice(26)), BigInt(l.data), amount));
           if (hit) {
             const b = await rp.getBlock(hit.blockNumber).catch(() => null);
             return found({ tx: hit.transactionHash, from: ethers.getAddress("0x" + hit.topics[1].slice(26)), time: b ? Number(b.timestamp) * 1000 : null, block: hit.blockNumber });
@@ -622,6 +648,7 @@ async function payerView(q) {
   const invalid = () => { paid = true; $("payBtn").disabled = true; $("payBtn").textContent = "Link can't be checked"; };
   const watcher = watchPayment($("pStatus"), $("pStatusText"), token, to, amount, block, markPaid, invalid);
   setupBuy(q, token, amount, () => paid);
+  setupBridge(token, to, amount, () => paid);
   if (!window.ethereum) { if (!paid) { $("noWallet").hidden = false; $("payBtn").disabled = true; } return; }
   $("payBtn").onclick = async () => {
     if (paid) return;
@@ -684,6 +711,102 @@ function renderInvoice(q, token, amount, asked) {
   $("printBtn").hidden = false;
   $("printBtn").onclick = () => window.print();
   return { paid() { const b = $("invBadge"); if (b) { b.className = "badge ok"; b.textContent = "Paid"; } } };
+}
+
+// ---- Pay from another chain (Circle Bridge Kit / CCTP, Fast transfer, Circle's forwarder delivers on Arc) ----
+// The payer signs approve + burn on their chain; Circle mints on Arc straight to the link's address. Fees taken on
+// arrival (CCTP fast fee + forwarder) are estimated and added on top, so the recipient gets at least the asked amount.
+const BRIDGE_FEE = "0.10";                      // Crescent's fee per bridged payment (Circle keeps 10% of it)
+const BRIDGE_FEE_TO = "";                        // EVM address that receives it on the payer's chain; empty = option off
+const BRIDGE_BUFFER = 1000n;                     // 0.001 USDC of headroom on the fee estimate
+const BRIDGE_CHAINS = [["Base", "Base", "ETH"], ["Ethereum", "Ethereum", "ETH"], ["Arbitrum", "Arbitrum", "ETH"], ["Optimism", "OP Mainnet", "ETH"],
+  ["Polygon", "Polygon", "POL"], ["Avalanche", "Avalanche", "AVAX"], ["Linea", "Linea", "ETH"], ["Unichain", "Unichain", "ETH"], ["HyperEVM", "HyperEVM", "HYPE"]];
+function loadBridgeKit() {
+  if (window.CrescentBridge) return Promise.resolve(window.CrescentBridge);
+  return new Promise((ok, bad) => { const s = document.createElement("script"); s.src = "bridge-kit.js?v=1"; s.onload = () => ok(window.CrescentBridge); s.onerror = () => bad(new Error("couldn't load the bridge")); document.head.append(s); });
+}
+const u6 = (s) => ethers.parseUnits(String(s || "0"), 6);
+const f6 = (v) => ethers.formatUnits(v, 6);
+function setupBridge(token, to, amount, isPaid) {
+  const test = new URLSearchParams(location.search).get("bridge") === "test";
+  if (token.sym !== "USDC" || !(BRIDGE_FEE_TO || test)) return;
+  const feeTo = BRIDGE_FEE_TO || null;
+  $("xBox").hidden = false;
+  $("xChain").innerHTML = BRIDGE_CHAINS.map(([id, name]) => `<option value="${id}">Pay from ${name}</option>`).join("");
+  if (!window.ethereum) { $("xQuote").disabled = true; $("xErr").textContent = "This needs a browser wallet (MetaMask, Rabby and others), or open the link in your wallet app's browser."; return; }
+  let kit = null, adapter = null, plan = null, lastResult = null;
+  const chainName = () => BRIDGE_CHAINS.find(c => c[0] === $("xChain").value);
+  const reset = () => { plan = null; $("xCost").hidden = true; $("xPay").hidden = true; $("xErr").textContent = ""; };
+  $("xChain").onchange = reset;
+  async function ready() {
+    const lib = await loadBridgeKit();
+    if (!kit) kit = new lib.BridgeKit({ disableAnalytics: true, disableErrorReporting: true }); // no extra reporting beyond the bridge itself
+    if (!adapter) adapter = await lib.createViemAdapterFromProvider({ provider: window.ethereum });
+    await window.ethereum.request({ method: "eth_requestAccounts" });
+  }
+  const feesOf = (est) => { let carried = 0n; for (const f of est.fees) { if (f.type === "kit") continue; if (f.amount == null) throw new Error("Circle couldn't price this route right now. Try again in a minute."); carried += u6(f.amount); } return carried; };
+  const estimate = (amt, maxFee) => kit.estimate({ from: { adapter, chain: $("xChain").value }, to: { recipientAddress: to, chain: "Arc", useForwarder: true }, amount: f6(amt),
+    config: { transferSpeed: "FAST", ...(maxFee ? { maxFee: f6(maxFee) } : {}), ...(feeTo ? { customFee: { value: BRIDGE_FEE, recipientAddress: feeTo } } : {}) } });
+  $("xQuote").onclick = async () => {
+    if (isPaid()) { $("xErr").textContent = "This request has already been paid."; return; }
+    reset(); $("xQuote").disabled = true; $("xQuote").textContent = "Checking…";
+    try {
+      await ready();
+      // The fast fee scales with the amount sent, so price the grossed-up amount a second time.
+      let carried = feesOf(await estimate(amount));
+      carried = feesOf(await estimate(amount + carried + BRIDGE_BUFFER)) + BRIDGE_BUFFER;
+      const send = amount + carried, ours = feeTo ? u6(BRIDGE_FEE) : 0n, total = send + ours, [, name, gas] = chainName();
+      plan = { send, carried, chain: $("xChain").value };
+      $("xCost").innerHTML = `<dt>They receive</dt><dd>${fmt(amount, 6)} USDC</dd>
+        <dt>Circle bridge and delivery fees (up to)</dt><dd>${fmt(carried, 6)} USDC</dd>
+        ${feeTo ? `<dt>Crescent fee</dt><dd>${fmt(ours, 6)} USDC</dd>` : `<dt>Crescent fee</dt><dd>0 (test)</dd>`}
+        <dt class="tot">You pay on ${esc(name)}</dt><dd class="tot">${fmt(total, 6)} USDC</dd>
+        <dt>Plus gas on ${esc(name)}</dt><dd>a little ${esc(gas)}</dd>`;
+      $("xCost").hidden = false;
+      $("xPay").textContent = `Pay ${fmt(total, 6)} USDC from ${name}`; $("xPay").hidden = false;
+    } catch (e) {
+      const m = (e && (e.shortMessage || e.message)) || "";
+      $("xErr").textContent = /reject|denied/i.test(m) ? "Your wallet didn't connect." : "Couldn't price this right now: " + m.slice(0, 160);
+      console.warn("bridge estimate:", e);
+    }
+    $("xQuote").disabled = false; $("xQuote").textContent = "Check the cost";
+  };
+  const STEP = { approve: "Approve USDC", burn: "Send on your chain", fetchAttestation: "Circle confirms the transfer", mint: "Delivered on Arc" };
+  const steps = {};
+  function showStep(name, state, url) {
+    if (!STEP[name]) return;
+    steps[name] = { state, url };
+    $("xSteps").hidden = false;
+    $("xSteps").innerHTML = Object.keys(STEP).filter(k => steps[k]).map(k => { const st = steps[k];
+      return `<li class="${st.state === "success" ? "ok" : st.state === "error" ? "" : "now"}">${st.state === "success" ? "✓" : st.state === "error" ? "✕" : "…"} ${STEP[k]}${st.url ? ` · <a href="${esc(st.url)}" target="_blank" rel="noopener">view</a>` : ""}</li>`; }).join("");
+  }
+  async function run(retry) {
+    $("xErr").textContent = ""; $("xPay").disabled = true; $("xRetry").hidden = true; $("xQuote").disabled = true; $("xChain").disabled = true;
+    const onEv = (ev) => { const v = ev && ev.values; if (v && v.name) showStep(v.name, v.state, v.explorerUrl || (v.data && v.data.explorerUrl)); };
+    try { kit.on("*", onEv); } catch {}
+    try {
+      const res = retry ? await kit.retry(lastResult, { from: adapter }) : await kit.bridge({
+        from: { adapter, chain: plan.chain }, to: { recipientAddress: to, chain: "Arc", useForwarder: true }, amount: f6(plan.send),
+        config: { transferSpeed: "FAST", maxFee: f6(plan.carried), ...(feeTo ? { customFee: { value: BRIDGE_FEE, recipientAddress: feeTo } } : {}) } });
+      lastResult = res;
+      for (const st of res.steps || []) showStep(st.name, st.state, st.data && st.data.explorerUrl);
+      if (res.state === "error") {
+        const burned = (res.steps || []).some(st => st.name === "burn" && st.state === "success");
+        $("xErr").textContent = burned ? "Your USDC left your chain, but delivery on Arc hasn't confirmed yet. Press Retry delivery; nothing is sent twice." : "The payment didn't go through. Nothing was sent.";
+        if (burned) $("xRetry").hidden = false; else { $("xPay").disabled = false; $("xQuote").disabled = false; $("xChain").disabled = false; }
+      } else {
+        $("xDone").hidden = false; $("xDone").textContent = "Sent. This page marks the request paid as soon as it lands on Arc.";
+        $("xPay").hidden = true;
+      }
+    } catch (e) {
+      const m = (e && (e.shortMessage || e.message)) || "Payment didn't go through.";
+      $("xErr").textContent = /reject|denied/i.test(m) ? "You cancelled in your wallet. Nothing was sent." : m.slice(0, 200);
+      $("xPay").disabled = false; $("xQuote").disabled = false; $("xChain").disabled = false;
+      console.warn("bridge:", e);
+    } finally { try { kit.off("*", onEv); } catch {} }
+  }
+  $("xPay").onclick = () => { if (isPaid()) { $("xErr").textContent = "This request has already been paid."; return; } if (plan) run(false); };
+  $("xRetry").onclick = () => { if (lastResult) run(true); };
 }
 
 // ---- Buy USDC/EURC with a bank transfer (Arc Onramp; cards not enabled) ----
