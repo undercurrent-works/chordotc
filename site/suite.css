@@ -51,7 +51,8 @@ html body{font:15px/1.6 Inter,system-ui,sans-serif;color:var(--text,#f6f2e8);-we
 /* Backdrop (4 Dec 2026): gold-lit strings in the dark (a chord: strings in tune, two sides in agreement), fixed behind
    every Chord page. html keeps the solid colour underneath. */
 html{background:var(--bg,#090a0a)}
-html::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+/* Sized to the largest viewport (lvh), not inset:0, so the backdrop doesn't stretch and jump when a phone's address bar hides on scroll. */
+html::before{content:"";position:fixed;top:0;left:0;right:0;height:100vh;height:100lvh;z-index:-1;pointer-events:none;
   background:radial-gradient(60% 45% at 20% 42%,rgba(9,10,10,.55),transparent 75%),linear-gradient(180deg,rgba(9,10,10,.45) 0%,rgba(9,10,10,.3) 35%,rgba(9,10,10,.3) 75%,rgba(9,10,10,.6) 100%),url("/chord-backdrop.webp") 50% 62%/cover no-repeat}
 @media (max-width:700px){html::before{background:linear-gradient(180deg,rgba(9,10,10,.45) 0%,rgba(9,10,10,.2) 40%,rgba(9,10,10,.3) 75%,rgba(9,10,10,.7) 100%),url("/chord-backdrop-sm.webp") 30% 70%/cover no-repeat}}
 html body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.07;mix-blend-mode:overlay;
