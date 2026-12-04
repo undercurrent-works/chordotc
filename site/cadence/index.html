@@ -240,6 +240,10 @@ html::before{display:none}
         <div class="codebox"><pre id="cc">claude mcp add --transport http cadence https://mcp.chordotc.com/mcp</pre><button class="copy" data-copy="#cc" type="button">Copy</button></div>
       </div>
       <div class="step">
+        <h3>ChatGPT (web only)</h3>
+        <p>Custom MCP servers work on <b>Pro</b>, <b>Business</b> and <b>Enterprise/Edu</b>, not yet on Plus or the phone app. Add the endpoint above as a custom MCP server following <a href="https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt" target="_blank" rel="noopener">OpenAI's guide</a>. Every Cadence tool only reads, so Pro's read-only access is enough.</p>
+      </div>
+      <div class="step">
         <h3>Cursor, VS Code and other MCP apps</h3>
         <p>Add a remote (streamable HTTP) server to the app's MCP config:</p>
         <div class="codebox"><pre id="json">{
