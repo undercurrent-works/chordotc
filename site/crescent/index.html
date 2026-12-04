@@ -717,7 +717,7 @@ function renderInvoice(q, token, amount, asked) {
 // The payer signs approve + burn on their chain; Circle mints on Arc straight to the link's address. Fees taken on
 // arrival (CCTP fast fee + forwarder) are estimated and added on top, so the recipient gets at least the asked amount.
 const BRIDGE_FEE = "0.10";                      // Crescent's fee per bridged payment (Circle keeps 10% of it)
-const BRIDGE_FEE_TO = "";                        // EVM address that receives it on the payer's chain; empty = option off
+const BRIDGE_FEE_TO = "0x5667383e4739f300eC387C172E4AF3F52dF88B8B"; // Chord_Taker wallet: receives it on the payer's chain (empty = option off)
 const BRIDGE_BUFFER = 1000n;                     // 0.001 USDC of headroom on the fee estimate
 const BRIDGE_CHAINS = [["Base", "Base", "ETH"], ["Ethereum", "Ethereum", "ETH"], ["Arbitrum", "Arbitrum", "ETH"], ["Optimism", "OP Mainnet", "ETH"],
   ["Polygon", "Polygon", "POL"], ["Avalanche", "Avalanche", "AVAX"], ["Linea", "Linea", "ETH"], ["Unichain", "Unichain", "ETH"], ["HyperEVM", "HyperEVM", "HYPE"]];
