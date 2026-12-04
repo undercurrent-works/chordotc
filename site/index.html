@@ -131,6 +131,8 @@ main{z-index:2}
 
 /* table */
 .tbl-wrap{overflow-x:auto;background:var(--panel)}
+/* Phones: the strings sit right behind the boxes, so keep every box solid dark there. */
+@media (max-width:760px){.panel,.desk{background:linear-gradient(180deg,rgba(255,255,255,.022),rgba(255,255,255,0) 120px),var(--panel)!important;-webkit-backdrop-filter:none;backdrop-filter:none}}
 table{width:100%;border-collapse:collapse;font-size:13px}
 th{text-align:left;font-weight:500;color:var(--faint);font-size:10.5px;text-transform:uppercase;letter-spacing:.9px;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
 td{padding:12px 12px;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:middle}
