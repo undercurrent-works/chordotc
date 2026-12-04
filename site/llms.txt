@@ -6,7 +6,8 @@ Built by Undercurrent Works. Contact: hello@chordotc.com · X: @chordotc
 
 ## Products
 
-- [Chord OTC desk](https://chordotc.com/): make, fill and cancel OTC offers. Tokens: USDC, EURC, GBPA, MXNB, WETH, cirBTC, LINK, VIRTUAL, ARGUS, ARCUS, and other ERC-20s by address. Private offers can be locked to one taker address.
+- [What Chord OTC is](https://chordotc.com/): a short intro to how a trade works.
+- [Chord OTC desk](https://chordotc.com/desk/): make, fill and cancel OTC offers. Tokens: USDC, EURC, GBPA, MXNB, WETH, cirBTC, LINK, VIRTUAL, ARGUS, ARCUS, and other ERC-20s by address. Private offers can be locked to one taker address.
 - [Guide: get paid in USDC on Arc from any chain](https://chordotc.com/guides/usdc-any-chain/): a Crescent link the payer can pay from Base, Ethereum, Arbitrum, OP, Polygon, Avalanche, Linea, Unichain or HyperEVM via Circle's CCTP; fees and steps.
 - [Guide: how to do an OTC trade on Arc](https://chordotc.com/guides/otc-on-arc/): step-by-step for makers and takers, private block trades, fees, limits and safety.
 - [Try it on testnet](https://chordotc.com/try/): a first OTC trade on Arc Testnet in about five minutes with free test USDC.
