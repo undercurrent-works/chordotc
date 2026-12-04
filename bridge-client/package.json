@@ -1,0 +1,14 @@
+{
+  "name": "crescent-bridge-client",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild entry.js --bundle --minify --format=iife --global-name=CrescentBridge --platform=browser --target=es2020 --outfile=../site/crescent/bridge-kit.js --legal-comments=none"
+  },
+  "dependencies": {
+    "@circle-fin/bridge-kit": "1.17.5",
+    "@circle-fin/adapter-viem-v2": "1.20.5",
+    "viem": "2.58.8"
+  },
+  "devDependencies": { "esbuild": "0.24.0" }
+}
