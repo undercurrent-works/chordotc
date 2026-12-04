@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Get paid in USDC on Arc from any chain (Base, Ethereum, Arbitrum…) · Crescent</title>
+<meta name="description" content="Send one Crescent payment link and get paid on Arc, whether the payer's USDC is on Arc, Base, Ethereum, Arbitrum, OP, Polygon, Avalanche, Linea, Unichain or HyperEVM. Circle's bridge delivers it, usually in under a minute.">
+<meta name="theme-color" content="#0a2a20">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Get paid in USDC on Arc from any chain">
+<meta property="og:description" content="One Crescent link. The payer pays from Base, Ethereum, Arbitrum or Arc; you receive USDC on Arc, usually in under a minute.">
+<meta property="og:image" content="https://chordotc.com/crescent/og-image.png">
+<meta property="og:url" content="https://chordotc.com/guides/usdc-any-chain/">
+<link rel="canonical" href="https://chordotc.com/guides/usdc-any-chain/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@chordotc">
+<meta name="twitter:title" content="Get paid in USDC on Arc from any chain">
+<meta name="twitter:image" content="https://chordotc.com/crescent/og-image.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#090a0a; --panel:#111312; --line:#232624; --line-2:#2f3331;
+  --text:#f6f2e8; --muted:#cfc9ba; --faint:#b5afa1;
+  --gold:#d9b45a; --gold-2:#ecd08a; --gold-ink:#1b1406; --em-soft:rgba(47,143,108,.14);
+  --serif:"Cormorant Garamond",Georgia,serif;
+  --metal:linear-gradient(135deg,#f3dc9a 0%,#d9b45a 38%,#b48a35 62%,#e6c97d 100%);
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;color:var(--text);font:15px/1.6 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;
+  background:radial-gradient(1000px 560px at 10% -10%,rgba(29,107,80,.30),transparent 62%),radial-gradient(800px 500px at 100% 0%,rgba(168,125,44,.10),transparent 60%),var(--bg);background-attachment:fixed}
+a{color:var(--gold);text-decoration:none} a:hover{text-decoration:underline}
+header{display:flex;align-items:center;gap:12px;padding:12px 24px;border-bottom:1px solid rgba(217,180,90,.14)}
+.brand{display:flex;align-items:center;gap:10px;color:var(--text);text-decoration:none!important}
+.brand img{width:30px;height:30px}
+.brand span{font:600 23px/1 var(--serif)}
+.brand b{font-weight:600;background:var(--metal);-webkit-background-clip:text;background-clip:text;color:transparent}
+.spacer{flex:1}
+main{max-width:760px;margin:0 auto;padding:40px 16px 56px}
+.eyebrow{font-size:11.5px;letter-spacing:3px;text-transform:uppercase;color:var(--gold)}
+h1{font:500 44px/1.08 var(--serif);margin:10px 0 12px}
+h1 em{font-style:normal;background:var(--metal);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{color:var(--muted);margin:0 0 26px}
+.btn{display:inline-block;border-radius:10px;padding:11px 18px;font-weight:600;text-decoration:none!important}
+.btn.primary{background:var(--metal);color:var(--gold-ink)}
+.btn.ghost{border:1px solid var(--line-2);color:var(--text)}
+.ctas{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:34px}
+ol.steps{list-style:none;margin:0;padding:0;counter-reset:s;display:grid;gap:12px}
+ol.steps li{counter-increment:s;position:relative;padding:18px 20px 18px 66px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+ol.steps li::before{content:counter(s);position:absolute;left:20px;top:17px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+  font:600 14px Inter;color:var(--gold-ink);background:var(--metal)}
+ol.steps h3{margin:0 0 4px;font-size:16px}
+ol.steps p{margin:0;color:var(--muted);font-size:14px}
+ol.steps p + p{margin-top:6px}
+.note{margin-top:26px;padding:14px 18px;border-radius:12px;border:1px solid rgba(47,143,108,.4);background:var(--em-soft);color:var(--muted);font-size:14px}
+.note b{color:var(--text)}
+h2{font:500 28px/1.2 var(--serif);margin:40px 0 12px}
+dl{margin:0} dt{font-weight:600;margin-top:14px} dd{margin:2px 0 0;color:var(--muted);font-size:14px}
+footer{max-width:760px;margin:0 auto;padding:18px 16px 36px;border-top:1px solid var(--line);font-size:12.5px;color:var(--faint);display:flex;flex-wrap:wrap;gap:8px 18px}
+@media (max-width:560px){h1{font-size:34px} ol.steps li{padding-left:58px} ol.steps li::before{left:16px}}
+
+article p{color:var(--muted);margin:0 0 14px}
+article p strong,article li strong{color:var(--text)}
+article ul.plain{margin:0 0 14px;padding-left:20px;color:var(--muted)}
+article ul.plain li{margin:6px 0}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 30px;padding:0;list-style:none}
+.toc a{display:inline-block;border:1px solid var(--line-2);border-radius:999px;padding:5px 12px;font-size:13px;color:var(--muted)}
+.toc a:hover{border-color:var(--gold);color:var(--text);text-decoration:none}
+.meta{font-size:13px;color:var(--faint);margin:0 0 22px}
+h2{scroll-margin-top:16px}
+.small{font-size:13px;color:var(--faint)}
+/* Long-read page: keep the strings backdrop faint so body text stays easy to read. */
+html::before{opacity:.3}
+</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"Get paid in USDC on Arc from any chain","description":"How to accept a USDC payment on Circle's Arc from someone whose USDC is on Base, Ethereum, Arbitrum or another chain, using a Crescent payment link and Circle's CCTP bridge.","datePublished":"2026-12-04","dateModified":"2026-12-04","author":{"@type":"Organization","name":"Chord OTC","url":"https://chordotc.com/"},"publisher":{"@type":"Organization","name":"Chord OTC","logo":{"@type":"ImageObject","url":"https://chordotc.com/icon-512.png"}},"mainEntityOfPage":"https://chordotc.com/guides/usdc-any-chain/"},{"@type":"HowTo","name":"Pay a Crescent USDC link from another chain","totalTime":"PT3M","supply":[{"@type":"HowToSupply","name":"A browser wallet"},{"@type":"HowToSupply","name":"USDC on Base, Ethereum, Arbitrum, OP, Polygon, Avalanche, Linea, Unichain or HyperEVM"},{"@type":"HowToSupply","name":"A little of that chain's gas token"}],"step":[{"@type":"HowToStep","name":"Open the link","text":"Open the Crescent payment link you were sent."},{"@type":"HowToStep","name":"Pick your chain","text":"Under Your USDC is on another chain?, choose the chain your USDC is on."},{"@type":"HowToStep","name":"Check the cost","text":"Press Check the cost to see what they receive, Circle's fees, Crescent's fee and your total."},{"@type":"HowToStep","name":"Pay","text":"Press Pay, then approve USDC and confirm the send in your wallet on that chain."},{"@type":"HowToStep","name":"Done","text":"Circle delivers the USDC on Arc and the page shows Paid when it lands."}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does the payer need anything on Arc?","acceptedAnswer":{"@type":"Answer","text":"No. They sign only on the chain they pay from; Circle's relayer delivers the USDC on Arc."}},{"@type":"Question","name":"What does it cost?","acceptedAnswer":{"@type":"Answer","text":"Paying on Arc is free. From another chain, Crescent charges 0.10 USDC, plus Circle's bridge and delivery fees (about 2 cents in our tests) and normal gas on the chain you pay from. Every cost is shown before you sign."}},{"@type":"Question","name":"Does Crescent hold the money?","acceptedAnswer":{"@type":"Answer","text":"No. The USDC goes from the payer's wallet through Circle's CCTP bridge straight to the address in the link."}}]}]}</script>
+<link rel="stylesheet" href="/suite.css?v=20261204">
+</head>
+<body>
+<header class="suite">
+  <div class="sbrand">
+    <button type="button" class="sbrandbtn" id="suiteBtn" aria-expanded="false" aria-haspopup="menu" aria-controls="suiteMenu" aria-label="Chord OTC menu"><img src="/logo.svg" alt=""><span>Chord <b>OTC</b></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+    <div class="smenu" id="suiteMenu" role="menu" hidden>
+      <div class="smgrp"><b>OTC desk</b><a href="/#offers">Open offers</a><a href="/#create">Create an offer</a><a href="/try/">Try it free on testnet</a><a href="/guides/otc-on-arc/">How to trade OTC on Arc</a></div>
+      <div class="smgrp"><b>Trust</b><a href="/how-it-works/">How it works</a><a href="/how-it-works/#tested">How it's tested</a><a href="https://github.com/undercurrent-works/chordotc/blob/main/SECURITY_REVIEW.md" target="_blank" rel="noopener">Security review</a><a href="/how-it-works/#faq">Questions</a><a href="/partners/">Partners</a></div>
+      <div class="smgrp"><b>Older offers</b><a href="/v2/">v2 offers (before the v2.1 upgrade)</a><a href="/v1/">v1 offers (the original escrow)</a></div>
+      <div class="smgrp"><b>Apps</b><a href="/crescent/">Crescent: payment links and invoices</a><a href="/cadence/">Cadence: Arc data for AI agents</a><a href="/riptide/" target="_blank" rel="noopener">Riptide: Arc market monitor</a></div>
+      <div class="smsoc"><a href="https://x.com/chordotc" target="_blank" rel="noopener" aria-label="Chord OTC on X"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a><a href="https://github.com/undercurrent-works/chordotc" target="_blank" rel="noopener" aria-label="Source on GitHub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4 1.5-4-2-6-2.5m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg></a><a href="mailto:hello@chordotc.com" aria-label="Email hello@chordotc.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg></a></div>
+    </div>
+  </div>
+  <nav class="stabs" aria-label="Chord apps"><a data-suite="desk" href="/">OTC desk</a><a data-suite="crescent" href="/crescent/">Crescent</a><a data-suite="cadence" href="/cadence/">Cadence</a><a data-suite="partners" href="/partners/">Partners</a></nav>
+  <span class="spacer"></span>
+  <a class="scta" href="/">Open the desk</a>
+</header>
+<main>
+<article>
+  <div class="eyebrow pt-eyebrow">Guide · Crescent on Arc</div>
+  <h1 class="pt-title">Get paid in USDC on Arc <em>from any chain</em></h1>
+  <p class="meta">Updated 4 December 2026 · about a 3 minute read</p>
+  <p class="lede pt-lede">You want to be paid on Arc, but your client's USDC is on Base, Ethereum or Arbitrum. With a <a href="../../crescent/">Crescent</a> payment link they can pay from where their USDC already is: Circle's bridge moves it to Arc and delivers it straight to your address, usually in under a minute.</p>
+  <ul class="toc">
+    <li><a href="#send">Send the link</a></li><li><a href="#pay">Paying from another chain</a></li><li><a href="#cost">What it costs</a></li><li><a href="#chains">Chains</a></li><li><a href="#faq">Questions</a></li>
+  </ul>
+
+  <h2 id="send">1. Send the link</h2>
+  <p>Nothing changes for you. Make a link as usual, in <strong>USDC</strong>.</p>
+  <ol class="steps">
+    <li><h3>Make a link</h3><p>Open <a href="../../crescent/">Crescent</a>, enter your Arc address and the amount, choose <b>USDC</b>, and press <b>Create link</b>. Tick <b>Make it an invoice</b> if you want line items and a due date.</p></li>
+    <li><h3>Share it</h3><p>Send the link or show the QR code. Keep the page open, or open the link yourself later: it shows <b>Paid ✓</b> the moment the money lands.</p></li>
+  </ol>
+  <div class="note"><b>You receive the full amount.</b> Circle's bridge and delivery fees are added on top for the payer, so the amount that arrives on Arc is exactly what your link asks for. In our first live payment (Base to Arc) the link asked for 1.000080 USDC and exactly 1.000080 USDC arrived.</div>
+
+  <h2 id="pay">2. Paying from another chain</h2>
+  <p>The person paying needs a browser wallet, USDC on one of the supported chains, and a little of that chain's gas token. They don't need anything on Arc.</p>
+  <ol class="steps">
+    <li><h3>Open the link</h3><p>Below <b>Pay with my wallet</b> there's a box: <b>Your USDC is on another chain?</b></p></li>
+    <li><h3>Pick the chain</h3><p>Choose where the USDC is: Base, Ethereum, Arbitrum, OP Mainnet, Polygon, Avalanche, Linea, Unichain or HyperEVM.</p></li>
+    <li><h3>Check the cost</h3><p>Press <b>Check the cost</b>. The page shows what the recipient gets, Circle's bridge and delivery fees, Crescent's fee and the total, before anything is signed.</p></li>
+    <li><h3>Pay</h3><p>Press <b>Pay</b>. The wallet asks to approve the USDC, then to confirm the send, both on the chain you picked.</p></li>
+    <li><h3>Done</h3><p>The page shows <b>Send on your chain ✓</b> and <b>Circle confirms the transfer ✓</b>, then the request turns to <b>Paid ✓</b> when the USDC lands on Arc.</p></li>
+  </ol>
+  <p style="margin-top:14px">If delivery on Arc takes longer than usual, a <b>Retry delivery</b> button appears. It only finishes the delivery: the USDC already left the payer's chain once and is never sent twice.</p>
+
+  <h2 id="cost">What it costs</h2>
+  <ul class="plain">
+    <li><strong>Paying on Arc:</strong> free, as before.</li>
+    <li><strong>Paying from another chain:</strong> 0.10 USDC to Crescent (Circle keeps 10% of it), plus Circle's bridge and delivery fees, which were about 2 cents in our tests from Base, Ethereum and Arbitrum.</li>
+    <li><strong>Gas:</strong> normal network fees on the chain you pay from (ETH on Base, Ethereum, Arbitrum, OP, Linea and Unichain; POL on Polygon; AVAX on Avalanche; HYPE on HyperEVM).</li>
+  </ul>
+  <p>Every amount is shown before the payer signs. The recipient never pays a fee.</p>
+
+  <h2 id="chains">Supported chains</h2>
+  <p>Base, Ethereum, Arbitrum, OP Mainnet, Polygon, Avalanche, Linea, Unichain and HyperEVM, all to Arc. Only <strong>USDC</strong> links can be paid from another chain; EURC and the other tokens are paid on Arc.</p>
+
+  <h2 id="faq">Questions</h2>
+  <dl>
+    <dt>Does Crescent hold the money at any point?</dt>
+    <dd>No. The USDC goes from the payer's wallet through Circle's CCTP bridge straight to the address in the link. Crescent has no contract and no wallet in between.</dd>
+    <dt>Is this Circle's bridge?</dt>
+    <dd>Yes: Circle's Cross-Chain Transfer Protocol (CCTP), through Circle's App Kit, with Circle's relayer delivering on Arc. Crescent is independent and not made or endorsed by Circle.</dd>
+    <dt>How fast is it?</dt>
+    <dd>Usually under a minute. It uses CCTP's fast transfer, so the payer doesn't wait for the source chain to finalise.</dd>
+    <dt>Can I pay from my phone?</dt>
+    <dd>Yes, open the link in your wallet app's browser (MetaMask, Rabby and others have one).</dd>
+    <dt>What if the payer has no USDC at all?</dt>
+    <dd>On USDC and EURC links there's also a <b>Buy with a bank transfer</b> option from a US or EU bank, delivered to the payer's own wallet on Arc.</dd>
+  </dl>
+
+  <h2 id="safety">Before you pay</h2>
+  <ul class="plain">
+    <li>Only pay links from people you know, and check the address with them another way.</li>
+    <li>Start small the first time. Blockchain payments can't be reversed.</li>
+  </ul>
+
+  <div class="ctas" style="margin-top:30px">
+    <a class="btn primary" href="../../crescent/">Make a payment link</a>
+    <a class="btn ghost" href="../otc-on-arc/">Trading larger amounts? OTC on Arc</a>
+  </div>
+  <p class="small">Questions or feedback: <a href="https://x.com/chordotc" target="_blank" rel="noopener">@chordotc</a> on X or <a href="mailto:hello@chordotc.com">hello@chordotc.com</a>. Nothing here is financial advice.</p>
+</article>
+</main>
+<footer>
+  <span class="legal">Built on Arc&trade;. Chord OTC is independent and not made or endorsed by Circle. Arc is a trademark of Circle Internet Group, Inc. and/or its affiliates.</span>
+</footer>
+<nav class="sbottom" aria-label="Chord apps"><a data-suite="desk" href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"/></svg><span>Desk</span></a><a data-suite="crescent" href="/crescent/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 14.5A8 8 0 1 1 9.5 4.5a6.5 6.5 0 0 0 10 10Z"/></svg><span>Crescent</span></a><a data-suite="cadence" href="/cadence/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M6 19v-6M12 19V6M18 19v-9"/></svg><span>Cadence</span></a><a data-suite="partners" href="/partners/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.6"/><path d="M15.5 14.2c2.4-.4 4.4 1.1 5 4.8"/></svg><span>Partners</span></a></nav>
+<script src="/suite.js?v=20261129" defer></script>
+</body>
+</html>
