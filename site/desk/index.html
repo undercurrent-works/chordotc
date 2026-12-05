@@ -320,21 +320,29 @@ html::before{display:none}
   body[data-tab="offers"] [data-pane]:not([data-pane="offers"]),
   body[data-tab="create"] [data-pane]:not([data-pane="create"]),
   body[data-tab="mine"] [data-pane]:not([data-pane="mine"]){display:none!important}
-  /* open offers as cards instead of a sideways-scrolling table */
+}
+
+/* Open offers: a table when the panel is wide enough, cards when it isn't (phones, laptops, or a wallet panel open
+   beside the page). Decided by the panel's own width, so the Fill button is never pushed out of view. */
+#offers{container:offers / inline-size}
+@container offers (max-width: 980px){
   #offers .tbl-wrap{overflow:visible}
-  #offers table,#offers tbody{display:block}
+  #offers table{display:block}
   #offers thead{display:none}
-  #offers tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;padding:14px 16px;border-bottom:1px solid var(--line)}
+  #offers tbody{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;padding:14px}
+  #offers tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--panel-2,rgba(255,255,255,.02))}
   #offers tbody td{display:block;border:0;padding:0;white-space:normal}
   #offers tbody td.c-id{display:none}
   #offers tbody td.c-side{grid-column:1;align-self:center;font-size:15px}
   #offers tbody td.c-act{grid-column:2;grid-row:1;align-self:center}
   #offers tbody td[data-l]{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px}
   #offers tbody td[data-l]::before{content:attr(data-l);color:var(--faint);font:500 12px Inter,sans-serif;text-transform:uppercase;letter-spacing:.7px}
-  #offers tbody td[colspan]{grid-column:1/-1}
+  #offers tbody td[data-l] > *{min-width:0;overflow-wrap:anywhere;text-align:right}
+  #offers tbody tr:has(td[colspan]){grid-column:1/-1;border:0;background:none;display:block}
   #offers tbody td[data-l="Price"] .vsm{display:inline;margin:0 0 0 8px}
-  #offers tbody tr.sk-row{display:block}
+  #offers tbody tr.sk-row{grid-column:1/-1;display:block;border:0;background:none}
 }
+@media (max-width:760px){ #offers tbody{padding:10px;gap:10px} }
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://chordotc.com/#org","name":"Chord OTC","url":"https://chordotc.com/","logo":"https://chordotc.com/icon-512.png","email":"hello@chordotc.com","sameAs":["https://x.com/chordotc","https://github.com/undercurrent-works/chordotc"],"parentOrganization":{"@type":"Organization","name":"Undercurrent Works"}},{"@type":"WebSite","@id":"https://chordotc.com/#site","url":"https://chordotc.com/","name":"Chord OTC","publisher":{"@id":"https://chordotc.com/#org"}},{"@type":"WebApplication","name":"Chord OTC","url":"https://chordotc.com/","applicationCategory":"FinanceApplication","operatingSystem":"Web","description":"Non-custodial peer-to-peer OTC desk on Circle's Arc: trade USDC, EURC, WETH, cirBTC and other tokens at an exact price, settled wallet to wallet in one transaction.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@id":"https://chordotc.com/#org"}}]}</script>
 <style>.faq-q{font:600 15px/1.35 Inter,system-ui,sans-serif;margin:0 0 6px;color:var(--text)}</style>
