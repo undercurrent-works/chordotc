@@ -533,8 +533,9 @@ const NETS = {
     rpc: "https://rpc.testnet.arc.io", explorer: "https://explorer.testnet.arc.io",
     otc: "0x7d56c055D844BBdEaD5BEf5cDf3aD9c796849c2c", // still v1 on testnet (v2 is mainnet only for now)
     usdc: "0x3600000000000000000000000000000000000000",
-    testToken: "0x112a05D335c36881887568Ce924CcaEB0c52F097",
-    listed: { "0x112a05d335c36881887568ce924ccaeb0c52f097": "CTT", "0x89b50855aa3be2f677cd6303cec089b5f319d72a": "EURC" }
+    testToken: "", // the old CTT test token is retired: Circle's faucet now gives test EURC and cirBTC on Arc
+    defaultToken: "0x89B50855Aa3bE2F677cD6303Cec089B5F319D72a",
+    listed: { "0x89b50855aa3be2f677cd6303cec089b5f319d72a": "EURC", "0xf0c4a4ce82a5746abaad9425360ab04fbba432bf": "cirBTC" }
   },
   mainnet: {
     key: "mainnet", name: "Arc", chainId: 5042, chainHex: "0x13b2",
@@ -1181,13 +1182,13 @@ function parsed() {
     return { amountUsdc, amountToken, taker, expiresAt };
   } catch { return { err: "Check the amounts (too many decimals?)." }; }
 }
-// Testnet only: giving USDC (or listed EURC) → a link to Circle's faucet, which has both; giving the test token → the CTT mint button.
+// Testnet only: giving USDC, EURC or cirBTC → a link to Circle's faucet, which has all three.
 function updateFaucet() {
   const box = $("faucetBox"); if (!box) return;
   const isCtt = !!(CFG.testToken && formTok && sameAddr(formTok.addr, CFG.testToken));
-  const isEurc = !!(NET === "testnet" && formTok && /^eurc$/i.test(formTok.symbol || "") && isListed(formTok.addr));
-  const usdc = NET === "testnet" && (mode === "usdc" || (mode === "token" && isEurc)), ctt = isCtt && mode === "token";
-  $("usdcFaucet").innerHTML = `Get test ${mode === "token" && isEurc ? "EURC" : "USDC"} (Circle faucet) &#8599;`;
+  const faucetTok = NET === "testnet" && formTok && isListed(formTok.addr) ? CFG.listed[formTok.addr.toLowerCase()] : null; // EURC or cirBTC
+  const usdc = NET === "testnet" && (mode === "usdc" || (mode === "token" && !!faucetTok)), ctt = isCtt && mode === "token";
+  $("usdcFaucet").innerHTML = `Get test ${mode === "token" && faucetTok ? faucetTok : "USDC"} (Circle faucet) &#8599;`;
   $("usdcFaucet").style.display = usdc ? "" : "none";
   $("mintBtn").style.display = ctt ? "" : "none";
   box.style.display = usdc || ctt ? "" : "none";
