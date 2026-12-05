@@ -308,7 +308,10 @@ html::before{display:none}
   .db-stats{width:100%}
   .db-stats>div{flex:1;padding:6px 10px;min-width:0}
   .db-stats span{font-size:17px}
-  #mktStrip{display:flex;flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;gap:14px;scrollbar-width:none;margin-bottom:12px}
+  /* Market prices: a tidy three-across grid on phones rather than a strip you have to swipe. */
+  #mktStrip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 10px;margin-bottom:12px;padding:10px 12px}
+  #mktStrip span{white-space:nowrap;display:flex;justify-content:space-between;gap:6px}
+  #mktStrip span:last-child{grid-column:span 2;justify-content:flex-end;font-size:11px}
   #mktStrip[hidden]{display:none}
   .dtabs{display:flex;gap:4px;position:sticky;top:64px;z-index:15;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px;margin:0 0 12px}
   .dtabs button{flex:1;border:0;background:none;color:var(--muted);font:600 14px Inter,sans-serif;padding:10px 6px;border-radius:9px;cursor:pointer}
