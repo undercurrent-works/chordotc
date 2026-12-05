@@ -459,6 +459,7 @@ html::before{display:none}
         <div class="hint" id="createHint">Connect a wallet to create an offer.</div>
 
         <div id="faucetBox" style="display:none;margin-top:6px">
+          <a class="btn small ghost" id="usdcFaucet" href="https://faucet.circle.com" target="_blank" rel="noopener">Get test USDC (Circle faucet) &#8599;</a>
           <button class="btn small ghost" id="mintBtn">Mint 100 test CTT to my wallet</button>
         </div>
       </div>
@@ -1148,7 +1149,7 @@ async function readForm() {
   $("tokenHint").textContent = `${formTok.symbol}${fullName ? " · " + fullName : ""} · ${formTok.decimals} decimals${bal}` +
     (isListed(addr) ? "" : looksLikeKnown(formTok.symbol) ? " · warning: unlisted token with a name like a listed token" : " · unlisted token");
   $("tokenHint").classList.toggle("warn", !isListed(addr) && looksLikeKnown(formTok.symbol));
-  $("faucetBox").style.display = CFG.testToken && sameAddr(addr, CFG.testToken) ? "" : "none";
+  updateFaucet();
   showFormSafety(formTok.addr);
   return formTok;
 }
@@ -1179,6 +1180,15 @@ function parsed() {
     const expiresAt = secs ? BigInt(Math.floor(Date.now() / 1000) + secs) : 0n;
     return { amountUsdc, amountToken, taker, expiresAt };
   } catch { return { err: "Check the amounts (too many decimals?)." }; }
+}
+// Testnet only: giving USDC → a link to Circle's USDC faucet; giving the test token → the CTT mint button.
+function updateFaucet() {
+  const box = $("faucetBox"); if (!box) return;
+  const isCtt = !!(CFG.testToken && formTok && sameAddr(formTok.addr, CFG.testToken));
+  const usdc = NET === "testnet" && mode === "usdc", ctt = isCtt && mode === "token";
+  $("usdcFaucet").style.display = usdc ? "" : "none";
+  $("mintBtn").style.display = ctt ? "" : "none";
+  box.style.display = usdc || ctt ? "" : "none";
 }
 function updateSummary() {
   const sym = formTok ? formTok.symbol : "TOKEN";
@@ -1226,6 +1236,7 @@ function updateSummary() {
 function setMode(m) {
   mode = m;
   $("segUsdc").classList.toggle("on", m === "usdc"); $("segToken").classList.toggle("on", m === "token");
+  updateFaucet();
   // swap the two amounts so the numbers follow their asset
   const g = $("giveIn").value; $("giveIn").value = $("wantIn").value; $("wantIn").value = g;
   updateSummary();
@@ -1427,6 +1438,7 @@ if (MAINNET_READY) {
   $("netName").href = other === "testnet" ? "?net=testnet" : location.pathname;
   $("netName").title = "Switch to " + NETS[other].name;
 } else { $("netName").removeAttribute("href"); }
+updateFaucet();
 if (NET === "testnet") { $("banner").innerHTML = "<strong>Testnet demo.</strong> Contracts are unaudited and use test tokens with no value. Not for US/UK persons. Get test USDC from <a href=\"https://faucet.circle.com\" target=\"_blank\" rel=\"noopener\">Circle's faucet</a>."; }
 const openFold = () => { const h = location.hash; if (h === "#partners") { location.replace("/partners/"); return; } if (h === "#how" || h === "#faq" || h === "#tested") location.replace("/how-it-works/" + (h === "#how" ? "" : h)); };
 openFold(); window.addEventListener("hashchange", openFold);
