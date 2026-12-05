@@ -122,6 +122,10 @@ main{max-width:1100px;margin:0 auto;padding:0 28px 48px}
 @media (max-width:760px){main{padding:0 16px 32px} .phero{padding:22px 0 16px} .phero h1{font-size:32px}}
 /* Long-read page: keep the strings backdrop faint so text and tables stay easy to read. */
 html::before{opacity:.3}
+.wwc{border:1px solid var(--line,#232624);border-radius:12px;padding:16px 18px;background:var(--panel-2,#171a19)}
+.wwc b{font-size:17px}.wwc-tag{font-size:12px;color:var(--faint,#b5afa1);margin-left:6px}
+.wwc p{margin:8px 0 10px;color:var(--muted,#cfc9ba);font-size:14.5px;line-height:1.55}
+.wwc-more{margin:14px 0 0;font-size:14px;color:var(--muted,#cfc9ba)}
 </style>
 <link rel="stylesheet" href="/suite.css?v=20261205c">
 </head>
@@ -177,7 +181,12 @@ html::before{opacity:.3}
 
   <section class="panel">
     <div class="panel-h"><h2>Works with Chord</h2></div>
-    <div class="listing" id="worksWith">No partners listed yet. Yours could be the first: <a href="mailto:hello@chordotc.com?subject=Chord%20partner" data-contact="Chord partner">get in touch</a>.</div>
+    <div class="listing" id="worksWith">
+      <div class="wwc"><div><b>Peach</b> <span class="wwc-tag">Arc swap aggregator</span></div>
+        <p>Short on USDC when filling an offer? The desk shows Peach's estimate for swapping your EURC, then opens Peach with the swap filled in. You get a live quote and confirm in your own wallet on Peach; Chord never touches the swap. No fee to Chord either way.</p>
+        <a href="https://peach.ag/arc" target="_blank" rel="noopener">peach.ag/arc &#8599;</a></div>
+      <p class="wwc-more">Building on Arc and want to be listed? <a href="mailto:hello@chordotc.com?subject=Chord%20partner" data-contact="Chord partner">Get in touch</a>.</p>
+    </div>
   </section>
 </main>
 

@@ -1266,22 +1266,60 @@ async function doCreate() {
 }
 
 /* ---------- not enough USDC: point to Peach (issue #64) ---------- */
-// quoteUrl stays null until Peach confirms the endpoint and field names; until then the dialog shows the shortfall and a link.
-const PEACH = { app: "https://peach.ag/arc", quoteUrl: null };
-async function peachEstimate(shortUsdc) {
-  if (!PEACH.quoteUrl || !account) return null;
-  return null; // filled in once Peach shares the response shape: expected + minimum USDC, calldata ignored
+// When a buyer is short on USDC but holds EURC, show Peach's estimate for swapping enough EURC, then link to Peach
+// with the swap pre-filled. Quote only: Chord ignores the calldata and never builds or sends the swap; the buyer
+// gets a fresh quote and confirms in their own wallet on Peach. Public endpoint, no key, 0 bps (agreed in #64).
+const PEACH = { app: "https://peach.ag/arc", quoteUrl: "https://api.peach.ag/arc/router/swap", eurc: "0xbEf5f6d51CB62b58e6A8f77868681825C6fe21c1" };
+const peachLink = (eurcUnits) => `https://www.peach.ag/arc/swap?sell=${PEACH.eurc}&buy=${CFG.usdc}${eurcUnits ? "&amount=" + ethers.formatUnits(eurcUnits, 6).replace(/\.0$/, "") : ""}`;
+const peachCache = new Map(); // amount -> { at, q }: at most one quote per amount every 30 seconds
+async function peachQuote(eurcUnits) {
+  const key = eurcUnits.toString(), hit = peachCache.get(key);
+  if (hit && Date.now() - hit.at < 30e3) return hit.q;
+  const qs = new URLSearchParams({ from: PEACH.eurc, target: CFG.usdc, amount: key, executor: account, by_amount_in: "true", v: "1001500",
+    slippage_bps: "50", deadline_secs: "120", custom_fee_bps: "0" });
+  const r = await fetch(`${PEACH.quoteUrl}?${qs}`, { signal: AbortSignal.timeout(8000) });
+  if (!r.ok) return null;
+  const j = await r.json();
+  if (!j || j.code !== 200 || !j.data || j.data.is_partial_fill || !j.data.expect_amount_out || !j.data.tx || !j.data.tx.amount_out_min) return null;
+  const q = { input: eurcUnits, expected: BigInt(j.data.expect_amount_out), minimum: BigInt(j.data.tx.amount_out_min) };
+  peachCache.set(key, { at: Date.now(), q });
+  return q;
 }
-function showTopup(need, bal) {
+// How much EURC to swap to cover shortUsdc, and what Peach estimates for it. null when there's nothing useful to show.
+async function peachEstimate(shortUsdc, offerToken) {
+  if (!PEACH.quoteUrl || !account || NET !== "mainnet") return null;
+  if (offerToken && offerToken.toLowerCase() === PEACH.eurc.toLowerCase()) return null; // buying EURC: swapping EURC makes no sense
+  const held = await new ethers.Contract(PEACH.eurc, ERC20_ABI, readProvider).balanceOf(account).catch(() => 0n);
+  if (!held) return null;
+  // First guess from the market price (EURC is worth a little more than a dollar), plus 1% for fees and slippage.
+  const px = (mktFor(PEACH.eurc) || {}).px || 1;
+  let want = (shortUsdc * 101n * 10000n) / (100n * BigInt(Math.round(px * 10000)));
+  if (want < 1000n) want = 1000n;
+  let amt = want > held ? held : want;
+  let q = await peachQuote(amt);
+  // If the minimum still falls short, scale up once from the quote's own rate.
+  if (q && q.minimum < shortUsdc && amt < held && q.minimum > 0n) {
+    amt = (amt * shortUsdc * 1005n) / (q.minimum * 1000n) + 1n; if (amt > held) amt = held;
+    q = await peachQuote(amt);
+  }
+  return q ? { ...q, enough: q.minimum >= shortUsdc, held } : null;
+}
+function showTopup(need, bal, offerToken) {
   const dlg = $("topupDlg"); if (!dlg || typeof dlg.showModal !== "function") { toast(`You need ${fmt(need, 6)} USDC to fill this; you hold ${fmt(bal, 6)}.`, "bad"); return; }
   const short = need - bal;
   $("topupNeed").textContent = `This fill needs ${fmt(need, 6)} USDC. You hold ${fmt(bal, 6)}, so you're ${fmt(short, 6)} USDC short.`;
   $("topupQuote").hidden = true;
+  $("topupPeach").href = PEACH.app; $("topupPeach").innerHTML = "Get USDC on Peach &#8599;";
   dlg.showModal();
-  peachEstimate(short).then((q) => {
-    if (!q) return;
-    $("topupQuote").textContent = `About ${q.expected} USDC from Peach for ${q.input}, at least ${q.minimum}. Estimate only: Peach shows the live quote.`;
+  peachEstimate(short, offerToken).then((q) => {
+    if (!q || !dlg.open) return;
+    const eurc = fmt(q.input, 6), exp = fmt(q.expected, 6), min = fmt(q.minimum, 6);
+    $("topupQuote").textContent = q.enough
+      ? `Swapping about ${eurc} EURC on Peach gets about ${exp} USDC (at least ${min}). Estimate only: Peach shows the live quote before you confirm.`
+      : `All your ${eurc} EURC would get about ${exp} USDC on Peach (at least ${min}), not quite enough on its own. Estimate only.`;
     $("topupQuote").hidden = false;
+    $("topupPeach").href = peachLink(q.input);
+    $("topupPeach").innerHTML = `Swap ${eurc} EURC on Peach &#8599;`;
   }).catch(() => {});
 }
 $("topupClose")?.addEventListener("click", () => $("topupDlg").close());
@@ -1311,7 +1349,7 @@ async function doFill(id) {
   const bal = await new ethers.Contract(payToken, ERC20_ABI, readProvider).balanceOf(account).catch(() => null);
   // Not enough to pay for the fill itself: say so before the wallet does (and point USDC buyers to Peach).
   if (bal !== null && bal < payAmt) {
-    if (payUsdc) showTopup(payAmt, bal);
+    if (payUsdc) showTopup(payAmt, bal, o.token);
     else toast(`You need ${fmt(payAmt, o.tok.decimals)} ${payLabel} to fill this; you hold ${fmt(bal, o.tok.decimals)}.`, "bad");
     return;
   }
