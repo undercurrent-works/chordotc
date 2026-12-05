@@ -173,6 +173,26 @@ footer .legal{margin:14px 0 0;font-size:11.5px;line-height:1.6;max-width:none}
 }
 /* No strings backdrop here: forms, tables and long text read better on the plain background. */
 html::before{display:none}
+
+/* Wide screens (5 Dec 2026): full page width lined up with the header; the opening is two columns (pitch on the
+   left, endpoint and buttons on the right) and the setup steps sit two to a row. */
+.start-h,.start-note{display:none}
+@media (min-width:1080px){
+  main{max-width:1320px;padding:0 28px}
+  footer{max-width:1320px;padding-left:28px;padding-right:28px}
+  .hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(360px,.8fr);column-gap:56px;align-items:center}
+  .hero > *{grid-column:1}
+  .hero > .start{grid-column:2;grid-row:1 / span 4;background:var(--panel);border:1px solid rgba(217,180,90,.28);border-radius:16px;padding:22px}
+  .start-h{display:block;font:600 24px/1.1 var(--serif);margin:0 0 14px}
+  .start .endpoint{margin-top:0}
+  .start .jump{max-width:none}
+  .start-note{display:block;margin:14px 0 0;color:var(--muted);font-size:13.5px;line-height:1.5}
+  .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .steps .step:last-child:nth-child(odd){grid-column:1 / -1}
+  .asks{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .start .endpoint .label{display:none}
+  .start .endpoint code{font-size:13px;overflow-wrap:anywhere;white-space:normal}
+}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Cadence","url":"https://chordotc.com/cadence/","applicationCategory":"DeveloperApplication","operatingSystem":"Any (MCP over HTTP)","description":"MCP server for Circle's Arc mainnet: live balances, Uniswap quotes, rug alarms, payment links and Chord OTC offers for Claude and other AI agents. Free tools, plus paid wallet and token reports via x402.","offers":[{"@type":"Offer","price":"0","priceCurrency":"USD","name":"Free tools"},{"@type":"Offer","price":"0.005","priceCurrency":"USD","name":"Pro report, per call"}],"publisher":{"@type":"Organization","name":"Chord OTC","url":"https://chordotc.com/"}}</script>
 <link rel="stylesheet" href="/suite.css?v=20261205c">
@@ -202,6 +222,8 @@ html::before{display:none}
       balances, live Uniswap quotes, rug alarms, payment links and open OTC offers. It reads and prepares; it never
       holds keys or signs anything.</p>
     <ul class="facts"><li>Free</li><li>Open source</li><li>Read-only</li><li>No sign-up or API key</li><li>10 free tools</li><li>2 Pro tools</li></ul>
+    <div class="start">
+    <div class="start-h">Start in a minute</div>
     <div class="endpoint">
       <span class="label">MCP endpoint</span>
       <code id="ep">https://mcp.chordotc.com/mcp</code>
@@ -211,6 +233,8 @@ html::before{display:none}
       <a class="btn quiet" href="#tools">Free tools <span>10 · $0</span></a>
       <a class="btn gold" href="#pro">Pro tools <span>$0.005 a call</span></a>
       <a class="btn quiet" href="#connect">How to connect</a>
+    </div>
+    <p class="start-note">Works with Claude, Cursor, ChatGPT (Pro and Business) and any MCP app. Listed in the official MCP registry.</p>
     </div>
   </div>
 

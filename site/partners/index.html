@@ -126,6 +126,16 @@ html::before{opacity:.3}
 .wwc b{font-size:17px}.wwc-tag{font-size:12px;color:var(--faint,#b5afa1);margin-left:6px}
 .wwc p{margin:8px 0 10px;color:var(--muted,#cfc9ba);font-size:14.5px;line-height:1.55}
 .wwc-more{margin:14px 0 0;font-size:14px;color:var(--muted,#cfc9ba)}
+
+/* Wide screens (5 Dec 2026): full page width lined up with the header. The opening and "Works with Chord" sit
+   side by side, with the ways to partner across the full width below. */
+@media (min-width:1080px){
+  main{max-width:1320px;display:grid;grid-template-columns:minmax(0,1fr) 440px;column-gap:40px;align-items:center}
+  main > *{grid-column:1 / -1}
+  main > .phero{grid-column:1;grid-row:1}
+  main > #works{grid-column:2;grid-row:1;margin:30px 0 24px}
+  main > .panel + .panel{margin-top:18px}
+}
 </style>
 <link rel="stylesheet" href="/suite.css?v=20261205c">
 </head>
@@ -179,7 +189,7 @@ html::before{opacity:.3}
     <p class="partner-rules">No trade referral fees, no paid placement, and no partner gets a say over the contract, the fee, the limits or who can trade. Listing a partner isn't an endorsement of their other products.</p>
   </section>
 
-  <section class="panel">
+  <section class="panel" id="works">
     <div class="panel-h"><h2>Works with Chord</h2></div>
     <div class="listing" id="worksWith">
       <div class="wwc"><div><b>Peach</b> <span class="wwc-tag">Arc swap aggregator</span></div>

@@ -149,6 +149,29 @@ footer a{color:var(--muted)}
 }
 /* No strings backdrop here: forms, tables and long text read better on the plain background. */
 html::before{display:none}
+
+/* Wide screens (5 Dec 2026): the main view uses the full page width, form on the left and a side column on the
+   right, lined up with the header. The payer view stays a single narrow column. */
+.cside{display:grid;gap:14px;margin-top:18px}
+.cs-box{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px}
+.cs-box h3{font:600 22px/1.15 var(--serif);margin:0 0 12px}
+.cs-steps{list-style:none;margin:0;padding:0;counter-reset:s;display:grid;gap:12px}
+.cs-steps li{position:relative;padding-left:40px}
+.cs-steps li::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:rgba(217,180,90,.12);border:1px solid rgba(217,180,90,.4);color:var(--gold-2);font:600 13px Inter,sans-serif}
+.cs-steps b,.cs-list b,.cs-safe b{display:block;font-weight:600}
+.cs-steps span,.cs-list span,.cs-safe span{display:block;color:var(--muted);font-size:13.5px;line-height:1.5;margin-top:2px}
+.cs-list{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.cs-safe{background:rgba(47,143,108,.10);border-color:rgba(47,143,108,.35)}
+@media (min-width:1080px){
+  main{max-width:1320px;padding:28px 28px 40px}
+  body:has(#payView:not([hidden])) main{max-width:760px;padding:28px 16px 40px}
+  footer{max-width:1320px;padding:0 28px 40px}
+  #mainView{display:grid;grid-template-columns:minmax(0,1fr) 360px;column-gap:40px;align-items:start}
+  #mainView > *{grid-column:1}
+  #mainView > .cside{grid-column:2;grid-row:1 / span 12;position:sticky;top:90px;margin-top:6px}
+  #mainView .lede{max-width:680px}
+}
+@media print{.cside{display:none!important}}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Crescent","url":"https://chordotc.com/crescent/","applicationCategory":"FinanceApplication","operatingSystem":"Web","description":"Free payment links and invoices for USDC and EURC on Circle's Arc, with a live paid check and bank-transfer top-up. Funds go straight to your address.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"Chord OTC","url":"https://chordotc.com/"}}</script>
 <link rel="stylesheet" href="/suite.css?v=20261205c">
@@ -288,6 +311,30 @@ html::before{display:none}
       <p class="note">Making a link doesn't connect a wallet, sign anything or store your details. Everything is in the link itself.</p>
     </div>
     <div class="hint chord-card">Trading a larger amount, or swapping two tokens with someone? <a href="/">Chord OTC</a> swaps both sides wallet to wallet in one transaction, so neither of you has to go first. Payment links here are simpler: one payment, straight from the payer's wallet to yours.</div>
+
+
+    <!-- Wide screens: a side column next to the form; phones: it follows the form -->
+    <aside class="cside">
+      <div class="cs-box">
+        <h3>How it works</h3>
+        <ol class="cs-steps">
+          <li><b>Make a link</b><span>Your Arc address, the token and the amount. Turn it into an invoice if you like.</span></li>
+          <li><b>Share it</b><span>Send the link or show the QR code.</span></li>
+          <li><b>Get paid</b><span>It goes straight to your wallet, and this page shows it the moment it lands.</span></li>
+        </ol>
+      </div>
+      <div class="cs-box">
+        <h3>How people can pay you</h3>
+        <ul class="cs-list">
+          <li><b>On Arc</b><span>From any Arc wallet. Free.</span></li>
+          <li><b>From another chain</b><span>USDC on Ethereum, Base, Arbitrum, OP Mainnet, Polygon, Avalanche, Linea, Unichain or HyperEVM, through Circle's bridge. 0.10 USDC Crescent fee.</span></li>
+        </ul>
+      </div>
+      <div class="cs-box cs-safe">
+        <b>Nothing held, nothing stored</b>
+        <span>Crescent never holds the money or keeps your details: everything is in the link itself.</span>
+      </div>
+    </aside>
 
     <!-- Activity -->
     <div class="panel" id="actPanel" hidden>
