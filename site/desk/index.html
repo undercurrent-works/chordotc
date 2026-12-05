@@ -343,6 +343,15 @@ html::before{display:none}
   #offers tbody tr.sk-row{grid-column:1/-1;display:block;border:0;background:none}
 }
 @media (max-width:760px){ #offers tbody{padding:10px;gap:10px} }
+
+/* Offer filters and "show more" (only when there are more than four open offers / more than a page). */
+.ofilter{display:flex;flex-wrap:wrap;gap:8px 18px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.ofilter[hidden],.omore[hidden]{display:none}
+.ofg{display:flex;flex-wrap:wrap;gap:6px}
+.ofc{border:1px solid var(--line-2);background:transparent;color:var(--muted);border-radius:999px;padding:5px 12px;font:500 12.5px Inter,sans-serif;cursor:pointer}
+.ofc:hover{color:var(--text)}
+.ofc.on{border-color:rgba(217,180,90,.55);color:var(--gold-2);background:rgba(217,180,90,.08)}
+.omore{display:flex;justify-content:center;padding:12px 16px 16px}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://chordotc.com/#org","name":"Chord OTC","url":"https://chordotc.com/","logo":"https://chordotc.com/icon-512.png","email":"hello@chordotc.com","sameAs":["https://x.com/chordotc","https://github.com/undercurrent-works/chordotc"],"parentOrganization":{"@type":"Organization","name":"Undercurrent Works"}},{"@type":"WebSite","@id":"https://chordotc.com/#site","url":"https://chordotc.com/","name":"Chord OTC","publisher":{"@id":"https://chordotc.com/#org"}},{"@type":"WebApplication","name":"Chord OTC","url":"https://chordotc.com/","applicationCategory":"FinanceApplication","operatingSystem":"Web","description":"Non-custodial peer-to-peer OTC desk on Circle's Arc: trade USDC, EURC, WETH, cirBTC and other tokens at an exact price, settled wallet to wallet in one transaction.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@id":"https://chordotc.com/#org"}}]}</script>
 <style>.faq-q{font:600 15px/1.35 Inter,system-ui,sans-serif;margin:0 0 6px;color:var(--text)}</style>
@@ -400,12 +409,14 @@ html::before{display:none}
         <span class="spacer"></span>
         <button class="btn small ghost" id="refreshBtn">Refresh</button>
       </div>
+      <div class="ofilter" id="offersFilter" hidden></div>
       <div class="tbl-wrap">
         <table>
           <thead><tr><th>#</th><th>Side</th><th>Amount</th><th>For</th><th>Price</th><th>Maker</th><th>Expires</th><th></th></tr></thead>
           <tbody id="offersBody" aria-busy="true"><tr class="sk-row"><td colspan="8"><span class="sk" style="width:92%"></span></td></tr><tr class="sk-row"><td colspan="8"><span class="sk" style="width:78%"></span></td></tr><tr class="sk-row"><td colspan="8"><span class="sk" style="width:85%"></span></td></tr></tbody>
         </table>
       </div>
+      <div class="omore" id="offersMore" hidden><button class="btn small ghost" type="button" id="offersMoreBtn"></button></div>
     </section>
 
     <!-- my offers (older v2/v1 offers: logo menu, or /v2/ and /v1/) -->
@@ -961,15 +972,48 @@ function renderMarket() {
     (items.length ? `<span>market, USD</span>` : "");
 }
 
+// Many offers: filter by token and side, and show them a page at a time. A linked offer (#offer=N) always shows.
+const OF = { tok: "all", side: "all", shown: 12 };
+const OF_PAGE = 12;
+function renderOfferFilter(open) {
+  const box = $("offersFilter"); if (!box) return;
+  const syms = [...new Set(open.filter(o => !o.tok.bad).map(o => o.tok.symbol))].sort();
+  if (OF.tok !== "all" && !syms.includes(OF.tok)) OF.tok = "all";
+  box.hidden = open.length <= 4;
+  if (box.hidden) return;
+  const chip = (k, v, label) => `<button type="button" class="ofc${OF[k] === v ? " on" : ""}" data-of="${k}" data-v="${esc(v)}">${label}</button>`;
+  box.innerHTML = `<div class="ofg">${chip("tok", "all", "All tokens")}${syms.map(x => chip("tok", x, esc(x))).join("")}</div>` +
+    `<div class="ofg">${chip("side", "all", "Buy &amp; sell")}${chip("side", "buy", "Buy")}${chip("side", "sell", "Sell")}</div>`;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-of]");
+  if (b) { e.preventDefault(); OF[b.dataset.of] = b.dataset.v; OF.shown = OF_PAGE; renderOffers(); return; }
+  if (e.target.closest("#offersMoreBtn")) { OF.shown += OF_PAGE; renderOffers(); }
+});
 function renderOffers() {
   const open = offers.filter(isLive);
   $("stOpen").textContent = open.length; $("tabCount").textContent = open.length ? " " + open.length : "";
   if (!open.length) {
+    $("offersFilter").hidden = true; $("offersMore").hidden = true;
     $("offersBody").innerHTML = `<tr><td colspan="8" class="empty">${EMPTY_MARK}No open offers right now. <a href="#create" data-go="create">Create the first one →</a></td></tr>`;
     return;
   }
+  renderOfferFilter(open);
+  const focus = (location.hash.match(/offer=(\d+)/) || [])[1];
+  // "Buy" and "Sell" are from the taker's side, as in the table: Sell = the maker gives USDC.
+  const matches = open.filter(o => (OF.tok === "all" || (!o.tok.bad && o.tok.symbol === OF.tok)) && (OF.side === "all" || (OF.side === "sell") === !!o.makerGivesUsdc));
+  let list = matches.slice(0, OF.shown);
+  const f = focus && open.find(o => String(o.id) === focus);
+  if (f && !list.includes(f)) list = [f, ...list];
+  const more = matches.length - Math.min(matches.length, OF.shown);
+  $("offersMore").hidden = more <= 0;
+  if (more > 0) $("offersMoreBtn").textContent = `Show ${Math.min(more, OF_PAGE)} more (${more} left)`;
+  if (!list.length) {
+    $("offersBody").innerHTML = `<tr><td colspan="8" class="empty">No open offers match these filters. <a href="#" data-of="tok" data-v="all">Show all tokens</a></td></tr>`;
+    return;
+  }
   // Each row is built on its own: one odd offer can't blank the whole table or stop "My offers" (CHORD-07).
-  $("offersBody").innerHTML = open.map(o => { try {
+  $("offersBody").innerHTML = list.map(o => { try {
     if (o.tok.bad) return `<tr id="offer-${o.id}" class="stale"><td class="num faint">${o.id}</td><td colspan="6" class="faint">Offer in a token the desk can't read or doesn't support (${link("address/" + o.token, short(o.token))}). It can't be filled here.</td><td style="text-align:right">${sameAddr(o.maker, account) ? `<button class="btn small danger" data-cancel="${o.id}">Cancel</button>` : ""}</td></tr>`;
     const mine = sameAddr(o.maker, account);
     const priv = o.taker !== ZERO;
