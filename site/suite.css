@@ -33,7 +33,7 @@ body:has(#payView:not([hidden])) .stabs,body:has(#payView:not([hidden])) .sbotto
   .sbrandbtn img{width:28px;height:28px}
   .sbrandbtn span{font-size:21px}
   .stabs,header.suite .hide-sm{display:none!important}
-  .smenu{position:fixed;top:60px;left:12px;right:12px;width:auto}
+  .smenu{position:fixed;top:60px;left:12px;right:12px;width:auto;max-height:calc(100vh - 60px - 84px - env(safe-area-inset-bottom,0px));max-height:calc(100dvh - 60px - 84px - env(safe-area-inset-bottom,0px));overscroll-behavior:contain}
   .sbottom{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(11,12,12,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid rgba(217,180,90,.16);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
   .sbottom a{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0;font-size:11.5px;font-weight:500;letter-spacing:.02em;color:var(--faint,#8d887c);text-decoration:none!important}
   .sbottom a svg{width:21px;height:21px}
@@ -82,3 +82,17 @@ html body > footer p,html body > footer .legal{margin:0;font-size:12px;line-heig
   header.suite,html body .banner{padding-left:max(28px,calc((100% - var(--page,1320px)) / 2 + 28px));padding-right:max(28px,calc((100% - var(--page,1320px)) / 2 + 28px))}
 }
 @media print{.sbottom,.smenu{display:none!important}html body{background:#fff}html body::before{display:none}}
+
+/* Email icon in the logo menu (5 Dec 2026): mailto does nothing on a computer with no mail app set up, so the
+   icon opens this instead: the address to copy, Gmail, the mail app, or Telegram. Built by suite.js. */
+dialog.smail{border:1px solid var(--line-2,rgba(217,180,90,.28));border-radius:14px;background:var(--panel,#111311);color:var(--text,#ece6d6);padding:0;width:min(380px,calc(100vw - 32px));box-shadow:0 24px 70px rgba(0,0,0,.6)}
+dialog.smail::backdrop{background:rgba(4,6,5,.65);backdrop-filter:blur(2px)}
+.smail .sbx{padding:22px;position:relative}
+.smail h3{margin:0 0 14px;font:600 24px/1.1 var(--serif,Georgia,serif)}
+.smail .sad{display:flex;align-items:center;gap:8px;background:var(--panel-2,rgba(255,255,255,.04));border:1px solid var(--line,rgba(255,255,255,.1));border-radius:10px;padding:8px 8px 8px 12px;margin-bottom:12px}
+.smail .sad code{flex:1;font:13px var(--mono,ui-monospace,monospace);overflow-wrap:anywhere}
+.smail .sad button{border:1px solid var(--line-2,rgba(217,180,90,.28));background:transparent;color:var(--text,#ece6d6);border-radius:8px;padding:6px 10px;font:500 12.5px inherit;cursor:pointer}
+.smail a.so{display:block;text-align:center;margin-top:8px;padding:10px 14px;border-radius:9px;border:1px solid var(--line-2,rgba(217,180,90,.28));background:var(--panel-2,rgba(255,255,255,.04));color:var(--text,#ece6d6);text-decoration:none!important;font-weight:500}
+.smail a.so.main{background:var(--metal,#d9b45a);color:var(--gold-ink,#1a1406);border-color:transparent;font-weight:600}
+.smail .sx{position:absolute;top:10px;right:10px;width:32px;height:32px;border:0;background:transparent;color:var(--muted,#a8a290);font-size:22px;cursor:pointer}
+.smail .sh{margin:12px 0 0;text-align:center;font-size:11.5px;color:var(--faint,#8d887c)}

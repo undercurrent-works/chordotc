@@ -15,3 +15,38 @@
     if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   });
 })();
+
+// Email icon: a computer with no mail app set up does nothing on a mailto link, so open a small chooser instead.
+(function () {
+  var ADDR = "hello@chordotc.com", dlg = null;
+  function build() {
+    dlg = document.createElement("dialog");
+    dlg.className = "smail"; dlg.setAttribute("aria-label", "Email Chord");
+    dlg.innerHTML = '<div class="sbx"><button type="button" class="sx" aria-label="Close">&times;</button><h3>Email us</h3>' +
+      '<div class="sad"><code>' + ADDR + '</code><button type="button" class="scp">Copy</button></div>' +
+      '<a class="so main" target="_blank" rel="noopener" href="https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(ADDR) + '">Write in Gmail</a>' +
+      '<a class="so" href="mailto:' + ADDR + '">Use my email app</a>' +
+      '<a class="so" target="_blank" rel="noopener" href="https://t.me/undercurrentworks">Message on Telegram</a>' +
+      '<p class="sh">Based in Thailand (UTC+7).</p></div>';
+    document.body.appendChild(dlg);
+    var cp = dlg.querySelector(".scp");
+    cp.addEventListener("click", function () {
+      var done = function (t) { cp.textContent = t; };
+      if (navigator.clipboard) navigator.clipboard.writeText(ADDR).then(function () { done("Copied"); }, function () { sel(); });
+      else sel();
+      function sel() { var r = document.createRange(); r.selectNodeContents(dlg.querySelector("code")); var s = getSelection(); s.removeAllRanges(); s.addRange(r); done("Selected"); }
+    });
+    dlg.querySelector(".sx").addEventListener("click", function () { dlg.close(); });
+    dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
+    dlg.querySelectorAll("a.so").forEach(function (a) { a.addEventListener("click", function () { setTimeout(function () { dlg.close(); }, 300); }); });
+  }
+  document.querySelectorAll('.smsoc a[href^="mailto:"]').forEach(function (a) {
+    a.addEventListener("click", function (e) {
+      if (!window.HTMLDialogElement) return; // very old browser: let mailto try
+      e.preventDefault();
+      if (!dlg) build();
+      dlg.querySelector(".scp").textContent = "Copy";
+      dlg.showModal();
+    });
+  });
+})();
