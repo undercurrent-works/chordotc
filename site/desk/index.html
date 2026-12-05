@@ -475,7 +475,7 @@ html::before{display:none}
     <h3 id="topupTitle">Not enough USDC</h3>
     <p class="subj" id="topupNeed"></p>
     <div class="addr" id="topupQuote" hidden></div>
-    <a class="copt main" id="topupPeach" href="https://peach.ag/arc" target="_blank" rel="noopener">Get USDC on Peach &#8599;</a>
+    <a class="copt main" id="topupPeach" href="https://www.peach.ag/arc/swap" target="_blank" rel="noopener">Get USDC on Peach &#8599;</a>
     <p class="hint">Swap another token for USDC on Peach, then come back and press Fill again. Keep a little extra: gas on Arc is paid in USDC. Peach is an independent Arc swap aggregator; Chord doesn't route or touch the swap.</p>
   </div>
 </dialog>
@@ -1272,7 +1272,7 @@ async function doCreate() {
 // When a buyer is short on USDC but holds EURC, show Peach's estimate for swapping enough EURC, then link to Peach
 // with the swap pre-filled. Quote only: Chord ignores the calldata and never builds or sends the swap; the buyer
 // gets a fresh quote and confirms in their own wallet on Peach. Public endpoint, no key, 0 bps (agreed in #64).
-const PEACH = { app: "https://peach.ag/arc", quoteUrl: "https://api.peach.ag/arc/router/swap", eurc: "0xbEf5f6d51CB62b58e6A8f77868681825C6fe21c1" };
+const PEACH = { app: "https://www.peach.ag/arc/swap", quoteUrl: "https://api.peach.ag/arc/router/swap", eurc: "0xbEf5f6d51CB62b58e6A8f77868681825C6fe21c1" };
 const peachLink = (eurcUnits) => `https://www.peach.ag/arc/swap?sell=${PEACH.eurc}&buy=${CFG.usdc}${eurcUnits ? "&amount=" + ethers.formatUnits(eurcUnits, 6).replace(/\.0$/, "") : ""}`;
 const peachCache = new Map(); // amount -> { at, q }: at most one quote per amount every 30 seconds
 async function peachQuote(eurcUnits) {
