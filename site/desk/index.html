@@ -1181,11 +1181,13 @@ function parsed() {
     return { amountUsdc, amountToken, taker, expiresAt };
   } catch { return { err: "Check the amounts (too many decimals?)." }; }
 }
-// Testnet only: giving USDC → a link to Circle's USDC faucet; giving the test token → the CTT mint button.
+// Testnet only: giving USDC (or listed EURC) → a link to Circle's faucet, which has both; giving the test token → the CTT mint button.
 function updateFaucet() {
   const box = $("faucetBox"); if (!box) return;
   const isCtt = !!(CFG.testToken && formTok && sameAddr(formTok.addr, CFG.testToken));
-  const usdc = NET === "testnet" && mode === "usdc", ctt = isCtt && mode === "token";
+  const isEurc = !!(NET === "testnet" && formTok && /^eurc$/i.test(formTok.symbol || "") && isListed(formTok.addr));
+  const usdc = NET === "testnet" && (mode === "usdc" || (mode === "token" && isEurc)), ctt = isCtt && mode === "token";
+  $("usdcFaucet").innerHTML = `Get test ${mode === "token" && isEurc ? "EURC" : "USDC"} (Circle faucet) &#8599;`;
   $("usdcFaucet").style.display = usdc ? "" : "none";
   $("mintBtn").style.display = ctt ? "" : "none";
   box.style.display = usdc || ctt ? "" : "none";
