@@ -77,8 +77,8 @@ html main .panel-h h2{font:600 21px/1.1 var(--serif,"Cormorant Garamond",Georgia
 html body > footer{display:block;max-width:1320px;margin:0 auto;padding:22px 28px 34px;border-top:1px solid var(--line,#232624);color:var(--faint,#b5afa1);font:12px/1.55 Inter,system-ui,sans-serif;text-align:left}
 html body > footer p,html body > footer .legal{margin:0;font-size:12px;line-height:1.55}
 @media (max-width:760px){html body > footer{padding:18px 16px 26px}}
-/* Wide screens: header and notice bars line up with the 1320px page instead of running to the screen edges (29 Nov 2026). */
+/* Wide screens: header and notice bars line up with the page column (--page, 1320px unless a page sets its own) instead of running to the screen edges. */
 @media (min-width:761px){
-  header.suite,html body .banner{padding-left:max(28px,calc((100% - 1320px) / 2 + 28px));padding-right:max(28px,calc((100% - 1320px) / 2 + 28px))}
+  header.suite,html body .banner{padding-left:max(28px,calc((100% - var(--page,1320px)) / 2 + 28px));padding-right:max(28px,calc((100% - var(--page,1320px)) / 2 + 28px))}
 }
 @media print{.sbottom,.smenu{display:none!important}html body{background:#fff}html body::before{display:none}}
