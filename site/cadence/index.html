@@ -300,7 +300,7 @@ html::before{display:none}
         <tr><td><code>crescent_check_payment</code></td><td class="what">Whether that payment has arrived</td></tr>
         <tr><td><code>chord_offers</code></td><td class="what">Open <a href="../">Chord OTC</a> offers, newest first, with expiry and whether each can be filled now</td></tr>
         <tr><td><code>chord_offer</code></td><td class="what">One offer in detail, plus what a taker needs to approve first</td></tr>
-        <tr><td><code>chord_prepare</code></td><td class="what">Unsigned transactions to create, fill or cancel a Chord OTC offer, with a plain-English summary. Checks balance, approval, caps and pause first</td></tr>
+        <tr><td><code>chord_prepare</code></td><td class="what">Unsigned transactions to create, fill or cancel a Chord OTC offer, with a plain-English summary. Checks balance, approval, caps and pause first. Not offered to US/UK persons or in restricted countries: create and fill need the user's confirmation and are refused from those countries</td></tr>
         <tr><td><code>chord_token_check</code></td><td class="what">A code check of any Arc token: upgradeable, mint, pause, blocklist or tax powers, and live transfer tax</td></tr>
       </tbody>
     </table>
