@@ -229,6 +229,11 @@ dialog.contact{border:1px solid var(--line-2);border-radius:14px;background:var(
 #topupQuote{font-size:13px;line-height:1.45;color:var(--text)}
 dialog.contact::backdrop{background:rgba(4,6,5,.65);backdrop-filter:blur(2px)}
 .cbox{padding:22px;position:relative}
+.cbox label.attest{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.45;margin:4px 0 14px;cursor:pointer}
+.cbox label.attest input{margin-top:3px;accent-color:var(--gold);flex:none}
+.cbox button.copt{width:100%;font:inherit;cursor:pointer}
+.cbox button.copt:disabled{opacity:.45;cursor:not-allowed}
+.banner.bad{color:#f1b4a6;background:rgba(200,90,70,.12)}
 .cbox h3{margin:0 0 4px;font:600 24px/1.1 var(--serif)}
 .cbox .subj{margin:0 0 16px;font-size:12.5px;color:var(--muted)}
 .cbox .subj b{color:var(--gold-2);font-weight:500}
@@ -376,7 +381,8 @@ html::before{display:none}
   <button class="btn primary" id="connectBtn">Connect wallet</button>
 </header>
 <div class="banner" id="legacyBanner" hidden><strong>Previous contract (v2).</strong> Fill or cancel offers made before the upgrade here. New offers are made on <a href="/desk/">the main desk</a>. Offers from the original escrow are on the <a href="/v1/">v1 page</a>.</div>
-<div class="banner" id="banner"><strong>Beta.</strong> <span id="promoInline" hidden><strong>0% fees until 31 Dec.</strong> </span>Unaudited contracts, per-offer limits. Trade only what you can afford to lose. Not for US/UK persons. <a href="/try/">Practise on testnet</a> · <a href="/guides/otc-on-arc/">Guide</a></div>
+<div class="banner bad" id="regionBanner" hidden><strong>Not available in your region.</strong> Chord OTC isn't offered in the US, the UK, Cuba, Iran, North Korea or Syria, so creating and filling offers is switched off. You can still browse, and cancel any offers of your own. <a href="/how-it-works/#regions">Why</a></div>
+<div class="banner" id="banner"><strong>Beta.</strong> <span id="promoInline" hidden><strong>0% fees until 31 Dec.</strong> </span>Unaudited contracts, per-offer limits. Trade only what you can afford to lose. Not for US/UK persons (create and fill are switched off there). <a href="/try/">Practise on testnet</a> · <a href="/guides/otc-on-arc/">Guide</a></div>
 
 <main>
   <section class="deskbar">
@@ -498,6 +504,16 @@ html::before{display:none}
     <a class="copt main" id="topupPeach" href="https://www.peach.ag/arc/swap" target="_blank" rel="noopener">Get USDC on Peach &#8599;</a>
     <p class="hint">Swap another token for USDC on Peach, then come back and press Fill again. Keep a little extra: gas on Arc is paid in USDC. Peach is an independent Arc swap aggregator; Chord doesn't route or touch the swap.</p>
   </div>
+</dialog>
+<dialog class="contact" id="attestDlg" aria-labelledby="attestTitle">
+  <form class="cbox" method="dialog">
+    <button type="button" class="x" id="attestClose" aria-label="Close">&times;</button>
+    <h3 id="attestTitle">Before you trade</h3>
+    <p class="subj">Asked once for each wallet.</p>
+    <label class="attest"><input type="checkbox" id="attestBox"> <span>I'm not a US or UK person, I'm not in or ordinarily resident in the US, the UK, Cuba, Iran, North Korea or Syria, and I'm not using Chord OTC from any of them.</span></label>
+    <button type="submit" class="copt main" id="attestOk" value="ok" disabled>Confirm and continue</button>
+    <p class="hint">Chord OTC isn't offered in those places. Using a VPN to get around this breaks the <a href="/how-it-works/#regions">terms of use</a>.</p>
+  </form>
 </dialog>
 <dialog class="contact" id="contactDlg" aria-labelledby="contactTitle">
   <div class="cbox">
@@ -653,6 +669,49 @@ async function loadSanctions() {
 const isSanctioned = async (a) => !!a && (await loadSanctions()).has(String(a).toLowerCase());
 const SANCTION_MSG = "This wallet is on a sanctions list, so it can't use Chord OTC.";
 loadSanctions().then(() => { if (typeof renderOffers === "function" && offers.length) renderOffers(); });
+
+/* ---------- restricted regions (US, UK and the OFAC-embargoed countries): mainnet only ----------
+   The country comes from Cloudflare (/cdn-cgi/trace on this domain), so there's no extra service or tracking.
+   Blocked visitors can browse and cancel their own offers but not create or fill. Everyone else confirms once per
+   wallet that they're not a US/UK person or in a restricted country, which also covers travellers. A VPN or a
+   direct contract call can get around a website check; the terms say so, and that's the usual limit of this control. */
+const BLOCKED_REGIONS = { US: "the US", GB: "the UK", CU: "Cuba", IR: "Iran", KP: "North Korea", SY: "Syria" };
+const REGION = { country: null, blocked: false };
+const REGION_MSG = "Chord OTC isn't available in your region, so creating and filling offers is switched off.";
+async function loadRegion() {
+  if (NET !== "mainnet") return REGION;
+  try {
+    const t = await (await fetch("/cdn-cgi/trace", { cache: "no-store", signal: AbortSignal.timeout(5000) })).text();
+    const m = t.match(/^loc=([A-Z]{2})$/m);
+    if (m) { REGION.country = m[1]; REGION.blocked = !!BLOCKED_REGIONS[m[1]]; }
+  } catch {}
+  if (REGION.blocked) {
+    $("regionBanner").hidden = false;
+    if (typeof renderOffers === "function" && offers.length) renderOffers();
+    if (typeof updateSummary === "function") updateSummary();
+  }
+  return REGION;
+}
+const regionReady = loadRegion();
+const attestKey = (a) => "chordAttest:" + String(a).toLowerCase();
+function attested(a) { try { return localStorage.getItem(attestKey(a)) === "1"; } catch { return false; } }
+// true when this wallet may go ahead: not in a blocked region, and confirmed (asks if not yet).
+async function regionOk() {
+  if (NET !== "mainnet") return true;
+  await regionReady;
+  if (REGION.blocked) { toast(REGION_MSG, "bad"); return false; }
+  if (!account || attested(account)) return true;
+  const dlg = $("attestDlg"), box = $("attestBox");
+  box.checked = false; $("attestOk").disabled = true; dlg.returnValue = "";
+  dlg.showModal();
+  await new Promise((r) => dlg.addEventListener("close", r, { once: true }));
+  if (dlg.returnValue !== "ok" || !box.checked) return false;
+  try { localStorage.setItem(attestKey(account), "1"); } catch {}
+  return true;
+}
+$("attestBox").addEventListener("change", () => { $("attestOk").disabled = !$("attestBox").checked; });
+$("attestClose").addEventListener("click", () => $("attestDlg").close(""));
+$("attestDlg").addEventListener("click", (e) => { if (e.target === $("attestDlg")) $("attestDlg").close(""); });
 const tokenCache = new Map();
 
 /* ---------- helpers ---------- */
@@ -1020,6 +1079,7 @@ function renderOffers() {
     const forMe = priv && sameAddr(o.taker, account);
     let action;
     if (mine) action = `<button class="btn small ghost" data-copy="${o.id}" title="Copy a link to this offer">Copy link</button>`;
+    else if (REGION.blocked) action = `<span class="tag" title="Chord OTC isn't available in your region.">Not in your region</span>`;
     else if (SANCTIONED && SANCTIONED.has(o.maker.toLowerCase())) action = `<span class="tag" title="The maker's wallet is on a sanctions list.">Blocked</span>`;
     else if (o.ready === false) action = `<span class="tag" title="The maker no longer has the funds or approval for this offer, so a fill would fail. It comes back if they top up.">Not fillable</span>`;
     else if (priv && !forMe) action = `<span class="tag">Private</span>`;
@@ -1286,7 +1346,8 @@ function updateSummary() {
   if (mode === "usdc") { $("sumNetLabel").textContent = "You receive"; $("sumNet").textContent = fmt(p.amountToken, formTok.decimals) + " " + sym; }
   else { $("sumNetLabel").textContent = "You receive (after fee)"; $("sumNet").textContent = fmt(p.amountUsdc - fee, 6) + " USDC"; }
   $("createHint").textContent = account ? "" : "Connect a wallet to create an offer.";
-  $("approveBtn").disabled = $("createBtn").disabled = !account;
+  $("approveBtn").disabled = $("createBtn").disabled = !account || REGION.blocked;
+  if (REGION.blocked) $("createHint").textContent = "Not available in your region.";
 }
 function setMode(m) {
   mode = m;
@@ -1314,11 +1375,13 @@ async function approveForOffer(p) {
 }
 async function doApprove() {
   const p = parsed(); if (!p || p.err) return;
+  if (!(await regionOk())) return;
   if (await approveForOffer(p)) toast("Approval in place. Now create the offer.", "ok");
 }
 async function doCreate() {
   const p = parsed(); if (!p || p.err) return;
   if (await isSanctioned(account)) { toast(SANCTION_MSG, "bad"); return; }
+  if (!(await regionOk())) return;
   if (p.taker !== ZERO && await isSanctioned(p.taker)) { toast("That taker wallet is on a sanctions list, so an offer can't be made for it.", "bad"); return; }
   if (!(await approveForOffer(p))) return;
   const otc = new ethers.Contract(CFG.otc, OTC_ABI, signer);
@@ -1397,6 +1460,7 @@ $("topupDlg")?.addEventListener("click", (e) => { if (e.target === $("topupDlg")
 /* ---------- row actions ---------- */
 async function doFill(id) {
   const o = offers.find(x => x.id === id); if (!o) return;
+  if (NET === "mainnet" && (await regionReady).blocked) { toast(REGION_MSG, "bad"); return; }
   if (await isSanctioned(o.maker)) { toast("This offer's maker is on a sanctions list, so it can't be filled through Chord.", "bad"); return; }
   // Every unlisted token gets a confirm with its full address (Proovant CHORD-05).
   if (!isListed(o.token)) {
@@ -1410,6 +1474,7 @@ async function doFill(id) {
   }
   if (!signer) { await connect(); if (!signer) return; }
   if (await isSanctioned(account)) { toast(SANCTION_MSG, "bad"); return; }
+  if (!(await regionOk())) return;
   // You may have open offers of your own on the asset you'd pay with. The fill spends from the same approval, so
   // check them and approve this fill ON TOP of them, or the fill would leave one of yours unbacked (CHORD-02).
   const payUsdc = !o.makerGivesUsdc, payToken = payUsdc ? CFG.usdc : o.token, payAmt = payUsdc ? o.amountUsdc : o.amountToken;
