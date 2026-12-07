@@ -1,6 +1,6 @@
 # Chord OTC
 
-> Non-custodial peer-to-peer OTC desk on Circle's Arc network (mainnet, chain ID 5042). A maker names an exact price for a token against USDC; a taker fills it; both sides move wallet to wallet in one transaction. No order book, no slippage, and the contract never holds funds between trades. Fee-free until 31 December 2026, then a flat 0.25%. Not for US or UK persons. Mainnet beta: not independently audited, offers capped at about 1,000 USDC each.
+> Non-custodial peer-to-peer OTC desk on Circle's Arc network (mainnet, chain ID 5042). For WETH, cirBTC and Arc ecosystem tokens (plus stablecoins like EURC) against USDC, open to any wallet with no sign-up. A maker names an exact price; a taker fills it; both sides move wallet to wallet in one transaction. No order book, no slippage, and the contract never holds funds between trades. Fee-free until 31 December 2026, then a flat 0.25%. Not for US or UK persons. Mainnet beta: not independently audited, offers capped at about 1,000 USDC each.
 
 Built by Undercurrent Works. Contact: hello@chordotc.com · X: @chordotc
 
