@@ -94,6 +94,21 @@ dialog.contact::backdrop{background:rgba(4,6,5,.65);backdrop-filter:blur(2px)}
 .cbox a.copt.main{background:var(--metal);color:var(--gold-ink);border-color:transparent;font-weight:600}
 .cbox .x{position:absolute;top:10px;right:10px;width:32px;height:32px;border:0;background:transparent;color:var(--muted);font-size:22px;cursor:pointer}
 .cbox .hint{margin:12px 0 0;text-align:center;font-size:11.5px;color:var(--faint)}
+.tested.two{grid-template-columns:repeat(2,1fr)}
+.tested.two .check:nth-child(-n+2){border-top:0}
+.tested.two .check:not(:nth-child(3n+1)){border-left:0}
+.tested.two .check:nth-child(2){border-left:1px solid var(--line)}
+.spon-intro{color:var(--muted);font-size:14.5px;max-width:80ch}
+.tiers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:0 18px 18px}
+.tier{border:1px solid var(--line-2);border-radius:12px;padding:16px 18px;background:var(--panel-2);display:flex;flex-direction:column;gap:6px}
+.tier.anchor{border-color:rgba(217,180,90,.5);background:linear-gradient(160deg,rgba(217,180,90,.12),var(--panel-2))}
+.tier-h{display:flex;align-items:baseline;gap:10px}.tier-h b{font-size:17px}
+.tier .price{margin-left:auto;font:600 30px/1 var(--serif);color:var(--gold-2)}
+.tier .slots{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+.tier ul{margin:6px 0 12px;padding-left:18px;color:var(--text);font-size:13.5px}
+.tier ul li{margin:3px 0}
+.tier .btn{align-self:flex-start;margin-top:auto}
+@media (max-width:760px){.tiers{grid-template-columns:1fr}}
 @media (max-width:640px){.tested-sub{display:none}}
 /* collapsible sections: a one-line summary, full detail on click */
 .fold > summary{cursor:pointer;list-style:none;flex-wrap:wrap;row-gap:8px;border-bottom:0}
@@ -108,7 +123,7 @@ dialog.contact::backdrop{background:rgba(4,6,5,.65);backdrop-filter:blur(2px)}
 .pills span.w{color:var(--faint)}
 .fold[open] .pills{display:none}
 @media (max-width:640px){.pills{margin-left:0;order:5;width:100%}}
-@media (max-width:900px){.tested{grid-template-columns:1fr}.check{border-left:0!important;border-top:1px solid var(--line)!important}.check:first-child{border-top:0!important}}
+@media (max-width:900px){.tested,.tested.two{grid-template-columns:1fr}.check{border-left:0!important;border-top:1px solid var(--line)!important}.check:first-child{border-top:0!important}}
 footer{max-width:1320px;margin:0 auto;padding:22px 28px 34px;color:var(--faint);font-size:12px;display:flex;align-items:center;gap:18px;flex-wrap:wrap;border-top:1px solid var(--line)}
 footer img{width:22px;height:22px;opacity:.8}
 footer .legal{flex-basis:100%;font-size:11px;line-height:1.5}
@@ -160,18 +175,32 @@ html::before{opacity:.3}
   <section class="phero">
     <div class="eyebrow pt-eyebrow">Partners · Chord OTC</div>
     <h1 class="pt-title">Build with Chord, <em>credited</em>, never in control.</h1>
-    <p class="lede pt-lede">Chord is a peer-to-peer OTC desk on Circle's Arc that never holds funds. We're looking for an audit partner first, then wallets, apps and infrastructure on Arc that want to work with it.</p>
+    <p class="lede pt-lede">Chord is a peer-to-peer OTC desk on Circle's Arc that never holds funds. First, sponsors to fund an independent audit by Zealynx; then wallets, apps and infrastructure on Arc that want to work with it.</p>
+  </section>
+
+  <section class="panel" id="sponsor">
+    <div class="panel-h"><h2>Sponsor the audit</h2><span class="sub">Open call</span></div>
+    <div class="panel-b spon-intro">Zealynx has quoted a fixed $1,500 to audit ChordOTC v2.1, the live contract (about 255 lines that never hold funds). The audit lets us lift the 1,000 USDC beta cap on offers. Sponsors pay Zealynx directly; Chord never holds sponsor money.</div>
+    <div class="tiers">
+      <div class="tier anchor">
+        <div class="tier-h"><b>Anchor Sponsor</b><span class="price">$1,500</span></div>
+        <div class="slots">1 slot</div>
+        <ul><li>Named alone on the audit report, for good</li><li>Homepage credit on chordotc.com for 12 months</li><li>A featured co-announcement on X</li></ul>
+        <a href="mailto:hello@chordotc.com?subject=Chord%20audit:%20Anchor%20Sponsor" data-contact="Chord audit: Anchor Sponsor" class="btn primary small">Become the Anchor &rarr;</a>
+      </div>
+      <div class="tier">
+        <div class="tier-h"><b>Integration Partner</b><span class="price">$500</span></div>
+        <div class="slots">Up to 3 slots</div>
+        <ul><li>Named on the audit report, for good</li><li>Logo and link on chordotc.com for 12 months</li><li>A shout-out on X when the audit lands</li></ul>
+        <a href="mailto:hello@chordotc.com?subject=Chord%20audit:%20Integration%20Partner" data-contact="Chord audit: Integration Partner" class="btn small">Take a Partner slot &rarr;</a>
+      </div>
+    </div>
+    <p class="partner-rules">One Anchor <em>or</em> up to three Partners: an Anchor closes the Partner slots. Recognition only: no token, no share of fees, no returns, and no say over the contract. Sponsors are listed in their own Sponsors section; &ldquo;Works with Chord&rdquo; is only for real integrations. Site credits are renewable after 12 months.</p>
   </section>
 
   <section class="panel">
-    <div class="panel-h"><h2>Ways to partner</h2></div>
-    <div class="tested">
-      <div class="check">
-        <h4><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ecd08a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.6"/><path d="M15.6 14.2c2.6-.4 4.5 1.3 4.9 4.8"/></svg>Audit partner</h4>
-        <p>The main ask. An independent review of ChordOTC v2.1 (<span class="mono">ChordOTCv2.sol</span>, live on Arc mainnet since 24 Nov 2026): about 255 lines of code in one contract that never holds funds, with the tests, an internal review and two pre-audit scans ready. At a discount or for credit.</p>
-        <p>You get: an &ldquo;Audited by&rdquo; credit here and in the repo, your logo below, and a case study of a live non-custodial stablecoin desk on Arc mainnet.</p>
-        <a href="mailto:hello@chordotc.com?subject=Chord%20partner:%20audit" data-contact="Chord partner: audit" class="partner-btn">Get in touch &rarr;</a>
-      </div>
+    <div class="panel-h"><h2>Other ways to partner</h2></div>
+    <div class="tested two">
       <div class="check">
         <h4><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ecd08a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.6"/><path d="M15.6 14.2c2.6-.4 4.5 1.3 4.9 4.8"/></svg>Integration partner</h4>
         <p>Arc wallets, apps and dashboards that link to or embed Chord OTC or Crescent (wallet view and payment links).</p>
@@ -186,7 +215,7 @@ html::before{opacity:.3}
       </div>
     </div>
 
-    <p class="partner-rules">No trade referral fees, no paid placement, and no partner gets a say over the contract, the fee, the limits or who can trade. Listing a partner isn't an endorsement of their other products.</p>
+    <p class="partner-rules">No trade referral fees, and listings here can't be bought. No partner or sponsor gets a say over the contract, the fee, the limits or who can trade. Listing a partner isn't an endorsement of their other products.</p>
   </section>
 
   <section class="panel" id="works">
