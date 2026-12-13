@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cómo hacer una operación OTC en Arc (USDC, EURC, MXNB, WETH) · Chord OTC</title>
+<meta name="description" content="Paso a paso: crea o toma una operación OTC entre pares en la red Arc de Circle en unos cinco minutos. Precio exacto, sin deslizamiento y ambas partes liquidadas en una sola transacción.">
+<meta name="theme-color" content="#0a2a20">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Cómo hacer una operación OTC en Arc">
+<meta property="og:description" content="Crea o toma una operación OTC entre pares en la red Arc de Circle en unos cinco minutos. Precio exacto, sin deslizamiento, una sola transacción.">
+<meta property="og:image" content="https://chordotc.com/og-mainnet.png?v=2">
+<meta property="og:url" content="https://chordotc.com/es/guia/">
+<link rel="canonical" href="https://chordotc.com/es/guia/">
+<link rel="alternate" hreflang="en" href="https://chordotc.com/guides/otc-on-arc/">
+<link rel="alternate" hreflang="es" href="https://chordotc.com/es/guia/">
+<link rel="alternate" hreflang="pt" href="https://chordotc.com/pt/guia/">
+<link rel="alternate" hreflang="x-default" href="https://chordotc.com/guides/otc-on-arc/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@chordotc">
+<meta name="twitter:title" content="Cómo hacer una operación OTC en Arc">
+<meta name="twitter:image" content="https://chordotc.com/og-mainnet.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#090a0a; --panel:#111312; --line:#232624; --line-2:#2f3331;
+  --text:#f6f2e8; --muted:#cfc9ba; --faint:#b5afa1;
+  --gold:#d9b45a; --gold-2:#ecd08a; --gold-ink:#1b1406; --em-soft:rgba(47,143,108,.14);
+  --serif:"Cormorant Garamond",Georgia,serif;
+  --metal:linear-gradient(135deg,#f3dc9a 0%,#d9b45a 38%,#b48a35 62%,#e6c97d 100%);
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;color:var(--text);font:15px/1.6 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;
+  background:radial-gradient(1000px 560px at 10% -10%,rgba(29,107,80,.30),transparent 62%),radial-gradient(800px 500px at 100% 0%,rgba(168,125,44,.10),transparent 60%),var(--bg);background-attachment:fixed}
+a{color:var(--gold);text-decoration:none} a:hover{text-decoration:underline}
+header{display:flex;align-items:center;gap:12px;padding:12px 24px;border-bottom:1px solid rgba(217,180,90,.14)}
+.brand{display:flex;align-items:center;gap:10px;color:var(--text);text-decoration:none!important}
+.brand img{width:30px;height:30px}
+.brand span{font:600 23px/1 var(--serif)}
+.brand b{font-weight:600;background:var(--metal);-webkit-background-clip:text;background-clip:text;color:transparent}
+.spacer{flex:1}
+main{max-width:760px;margin:0 auto;padding:40px 16px 56px}
+.eyebrow{font-size:11.5px;letter-spacing:3px;text-transform:uppercase;color:var(--gold)}
+h1{font:500 44px/1.08 var(--serif);margin:10px 0 12px}
+h1 em{font-style:normal;background:var(--metal);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{color:var(--muted);margin:0 0 26px}
+.btn{display:inline-block;border-radius:10px;padding:11px 18px;font-weight:600;text-decoration:none!important}
+.btn.primary{background:var(--metal);color:var(--gold-ink)}
+.btn.ghost{border:1px solid var(--line-2);color:var(--text)}
+.ctas{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:34px}
+ol.steps{list-style:none;margin:0;padding:0;counter-reset:s;display:grid;gap:12px}
+ol.steps li{counter-increment:s;position:relative;padding:18px 20px 18px 66px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+ol.steps li::before{content:counter(s);position:absolute;left:20px;top:17px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+  font:600 14px Inter;color:var(--gold-ink);background:var(--metal)}
+ol.steps h3{margin:0 0 4px;font-size:16px}
+ol.steps p{margin:0;color:var(--muted);font-size:14px}
+ol.steps p + p{margin-top:6px}
+.note{margin-top:26px;padding:14px 18px;border-radius:12px;border:1px solid rgba(47,143,108,.4);background:var(--em-soft);color:var(--muted);font-size:14px}
+.note b{color:var(--text)}
+h2{font:500 28px/1.2 var(--serif);margin:40px 0 12px}
+dl{margin:0} dt{font-weight:600;margin-top:14px} dd{margin:2px 0 0;color:var(--muted);font-size:14px}
+footer{max-width:760px;margin:0 auto;padding:18px 16px 36px;border-top:1px solid var(--line);font-size:12.5px;color:var(--faint);display:flex;flex-wrap:wrap;gap:8px 18px}
+@media (max-width:560px){h1{font-size:34px} ol.steps li{padding-left:58px} ol.steps li::before{left:16px}}
+
+article p{color:var(--muted);margin:0 0 14px}
+article p strong,article li strong{color:var(--text)}
+article ul.plain{margin:0 0 14px;padding-left:20px;color:var(--muted)}
+article ul.plain li{margin:6px 0}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 30px;padding:0;list-style:none}
+.toc a{display:inline-block;border:1px solid var(--line-2);border-radius:999px;padding:5px 12px;font-size:13px;color:var(--muted)}
+.toc a:hover{border-color:var(--gold);color:var(--text);text-decoration:none}
+.meta{font-size:13px;color:var(--faint);margin:0 0 22px}
+h2{scroll-margin-top:16px}
+.small{font-size:13px;color:var(--faint)}
+/* Long-read page: keep the strings backdrop faint so body text stays easy to read. */
+html::before{opacity:.3}
+.langs{display:block;margin-bottom:8px}.langs b{color:var(--gold-2);font-weight:500}.langs a{color:var(--faint)}
+</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"How to do an OTC trade on Arc","description":"A step-by-step guide to peer-to-peer OTC trading on Circle's Arc network with Chord OTC: making an offer, filling one, private block trades, fees and limits.","datePublished":"2026-11-27","dateModified":"2026-11-27","author":{"@type":"Organization","name":"Chord OTC","url":"https://chordotc.com/"},"publisher":{"@type":"Organization","name":"Chord OTC","logo":{"@type":"ImageObject","url":"https://chordotc.com/icon-512.png"}},"mainEntityOfPage":"https://chordotc.com/guides/otc-on-arc/","image":"https://chordotc.com/og-mainnet.png?v=2"},{"@type":"HowTo","name":"Make an OTC offer on Arc with Chord OTC","totalTime":"PT5M","supply":[{"@type":"HowToSupply","name":"A browser wallet"},{"@type":"HowToSupply","name":"About 0.10 USDC on Arc for gas"}],"step":[{"@type":"HowToStep","name":"Connect","text":"Open chordotc.com and press Connect wallet. The site adds Arc (chain ID 5042) to your wallet."},{"@type":"HowToStep","name":"Choose a side","text":"In Create offer, choose I give USDC to buy a token or I give token to sell one."},{"@type":"HowToStep","name":"Set the terms","text":"Pick the token, enter what you give and what you want, and choose when the offer expires."},{"@type":"HowToStep","name":"Approve","text":"Press Approve so the contract can move your side only if the offer is filled. Nothing is transferred."},{"@type":"HowToStep","name":"Create the offer","text":"Press Create offer and confirm. Share the offer link with your counterparty."}]}]}</script>
+<link rel="stylesheet" href="/suite.css?v=20261205e">
+</head>
+<body>
+<header class="suite">
+  <div class="sbrand">
+    <button type="button" class="sbrandbtn" id="suiteBtn" aria-expanded="false" aria-haspopup="menu" aria-controls="suiteMenu" aria-label="Chord OTC menu"><img src="/logo.svg" alt=""><span>Chord <b>OTC</b></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+    <div class="smenu" id="suiteMenu" role="menu" hidden>
+      <div class="smgrp"><b>Mesa OTC</b><a href="/es/">¿Qué es Chord OTC?</a><a href="/desk/#offers">Ofertas abiertas</a><a href="/desk/#create">Crear una oferta</a><a href="/try/">Pruébalo gratis en testnet</a><a href="/es/guia/">Cómo operar OTC en Arc</a></div>
+      <div class="smgrp"><b>Confianza</b><a href="/how-it-works/">Cómo funciona</a><a href="/how-it-works/#tested">Cómo se prueba</a><a href="https://github.com/undercurrent-works/chordotc/blob/main/SECURITY_REVIEW.md" target="_blank" rel="noopener">Revisión de seguridad</a><a href="/how-it-works/#faq">Preguntas</a><a href="/partners/">Socios</a><a href="/roadmap/">Hoja de ruta</a></div>
+      <div class="smgrp"><b>Ofertas anteriores</b><a href="/v2/">Ofertas v2 (antes de la v2.1)</a><a href="/v1/">Ofertas v1 (el escrow original)</a></div>
+      <div class="smgrp"><b>Apps</b><a href="/crescent/">Crescent: enlaces de pago y facturas</a><a href="/cadence/">Cadence: datos de Arc para agentes de IA</a><a href="/riptide/" target="_blank" rel="noopener">Riptide: monitor del mercado de Arc</a></div>
+      <div class="smsoc"><a href="https://x.com/chordotc" target="_blank" rel="noopener" aria-label="Chord OTC on X"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a><a href="https://github.com/undercurrent-works/chordotc" target="_blank" rel="noopener" aria-label="Source on GitHub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4 1.5-4-2-6-2.5m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg></a><a href="mailto:hello@chordotc.com" aria-label="Email hello@chordotc.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg></a></div>
+    </div>
+  </div>
+  <nav class="stabs" aria-label="Chord apps"><a data-suite="home" href="/es/">Inicio</a><a data-suite="desk" href="/desk/">Mesa OTC</a><a data-suite="crescent" href="/crescent/">Crescent</a><a data-suite="cadence" href="/cadence/">Cadence</a><a data-suite="partners" href="/partners/">Socios</a></nav>
+  <span class="spacer"></span>
+  <a class="scta" href="/desk/">Abrir la mesa</a>
+</header>
+<main>
+<article>
+  <div class="eyebrow pt-eyebrow">Guía · Arc mainnet</div>
+  <h1 class="pt-title">Cómo hacer una operación OTC <em>en Arc</em></h1>
+  <p class="meta">Actualizada el 13 de diciembre de 2026 · unos 4 minutos de lectura</p>
+  <p class="lede pt-lede">Una operación OTC en Arc toma unos cinco minutos: una parte fija un precio exacto, la otra lo acepta, y ambas partes se liquidan de billetera a billetera en una sola transacción. Esta guía te lo explica paso a paso en <a href="/es/">Chord OTC</a>, una mesa entre pares en la red Arc de Circle.</p>
+  <ul class="toc">
+    <li><a href="#need">Qué necesitas</a></li><li><a href="#make">Crear una oferta</a></li><li><a href="#fill">Tomar una oferta</a></li><li><a href="#more">Ofertas privadas, comisiones, límites</a></li><li><a href="#testnet">Pruébalo en testnet</a></li><li><a href="#safety">Antes de operar</a></li>
+  </ul>
+
+  <p>OTC (<i>over the counter</i>, o extrabursátil) significa operar directamente con una contraparte a un precio acordado, en lugar de vender en un pool o en un libro de órdenes. Así es como las mesas mueven montos grandes sin deslizamiento: si acuerdas 1,000 EURC por 1,080 USDC, eso es exactamente lo que recibe cada parte, por poca liquidez que tengan los pools ese día.</p>
+  <p>Arc es ideal para esto. El gas se paga en USDC, las comisiones de red suelen ser una fracción de centavo, y en Chord hay stablecoins regionales como el peso mexicano (MXNB), el euro (EURC) y otras, además de WETH y cirBTC.</p>
+  <p class="small">La mesa en sí está en inglés. Abajo te indicamos el nombre de cada botón tal como aparece en pantalla.</p>
+
+  <h2 id="need">Qué necesitas</h2>
+  <p>Basta con una billetera de navegador y un poco de USDC en Arc mainnet.</p>
+  <ul class="plain">
+    <li><strong>Una billetera.</strong> MetaMask, Rabby o cualquier billetera de navegador. Al pulsar <b>Connect wallet</b> en la mesa, el sitio agrega Arc (chain ID 5042) a tu billetera por ti.</li>
+    <li><strong>USDC para el gas.</strong> Arc usa USDC como token de gas, así que guarda unos 0.10 USDC además de lo que vayas a operar.</li>
+    <li><strong>El activo que vas a dar.</strong> Si vendes un token por USDC, necesitas el token. Si compras, necesitas los USDC.</li>
+    <li><strong>¿Aún no tienes USDC en Arc?</strong> Tráelo desde otra red con CCTP, el puente oficial de Circle. Un <a href="/guides/usdc-any-chain/">enlace de Crescent incluso se puede pagar directamente desde Base, Ethereum o Arbitrum</a> (guía en inglés).</li>
+  </ul>
+
+  <h2 id="make">Crear una oferta</h2>
+  <p>Como creador de la oferta, tú pones el precio, y tu parte no sale de tu billetera hasta que alguien la toma.</p>
+  <ol class="steps">
+    <li><h3>Conecta</h3><p>Abre <a href="/desk/">la mesa</a> y pulsa <b>Connect wallet</b>.</p></li>
+    <li><h3>Elige un lado</h3><p>En <b>Create offer</b> (crear oferta), elige <b>I give USDC</b> (das USDC: compras un token) o <b>I give token</b> (das un token: lo vendes).</p></li>
+    <li><h3>Elige el token</h3><p>Los tokens listados incluyen EURC, GBPA, MXNB, QCAD, ZARU, KRW1, WETH, cirBTC, LINK, VIRTUAL, ARGUS y ARCUS. Cualquier otro ERC-20 se puede pegar por su dirección, y la mesa revisa su código primero.</p></li>
+    <li><h3>Define los montos</h3><p>Escribe lo que das y lo que quieres. El formulario muestra tu precio junto al precio de mercado actual, la comisión y exactamente lo que vas a recibir.</p></li>
+    <li><h3>Elige una caducidad</h3><p>1 hora, 24 horas, 7 días, 30 días o nunca (la cancelas tú).</p></li>
+    <li><h3>Aprueba</h3><p>Pulsa <b>1 · Approve</b>. Esto permite que el contrato mueva tu parte solo si la oferta se toma. No se transfiere nada.</p></li>
+    <li><h3>Crea la oferta</h3><p>Pulsa <b>2 · Create offer</b> y confirma. La oferta aparece en <b>Open offers</b> (ofertas abiertas), con un enlace que puedes compartir con tu contraparte.</p></li>
+  </ol>
+
+  <h2 id="fill">Tomar una oferta</h2>
+  <p>Como quien toma la oferta, pagas una parte y la otra llega en la misma transacción, o no se mueve nada.</p>
+  <ol class="steps">
+    <li><h3>Abre la oferta</h3><p>Elige una en <b>Open offers</b>, o abre el enlace que te envió el creador.</p></li>
+    <li><h3>Revísala</h3><p>Revisa el precio, la dirección del token y la caducidad. Si no conoces el token, lee la revisión de código que aparece a su lado.</p></li>
+    <li><h3>Aprueba</h3><p>Pulsa <b>Approve</b> para que el contrato pueda tomar tu parte de esta operación.</p></li>
+    <li><h3>Toma la oferta</h3><p>Pulsa <b>Fill</b> y confirma. Ambas partes se liquidan en una sola transacción: tú recibes la parte del creador, el creador recibe la tuya, y el comprobante queda en el <a href="https://explorer.arc.io" target="_blank" rel="noopener">explorador de Arc</a>.</p></li>
+  </ol>
+  <p style="margin-top:14px">Si el creador movió sus fondos o retiró su aprobación después de publicar, la mesa marca la oferta como no disponible, y un intento de tomarla simplemente falla sin quitarte nada.</p>
+
+  <h2 id="more">Ofertas privadas, cancelaciones, comisiones y límites</h2>
+  <ul class="plain">
+    <li><strong>Ofertas privadas.</strong> En <b>Options</b>, indica la dirección de una contraparte y solo esa billetera podrá tomarla. Es la forma de liquidar una operación ya pactada con una sola persona.</li>
+    <li><strong>Cancelar.</strong> Cancela una oferta abierta cuando quieras desde <b>My offers</b> (mis ofertas). Como tus fondos nunca salieron de tu billetera, no hay nada que retirar.</li>
+    <li><strong>Comisiones.</strong> Sin comisión hasta el 31 de diciembre de 2026; después, un 0.25% fijo sobre el lado en USDC. El gas se paga en USDC y suele ser una fracción de centavo.</li>
+    <li><strong>Límites.</strong> Chord está en beta en mainnet y aún no tiene una auditoría independiente, así que cada oferta tiene un tope de unos 1,000 USDC (1,000 EURC, 19,000 MXNB, 0.5 WETH y similares).</li>
+    <li><strong>Quién puede usarla.</strong> Cualquiera con una billetera en Arc, excepto personas de EE. UU. y del Reino Unido. No hay registro.</li>
+  </ul>
+
+  <h2 id="testnet">Pruébalo primero en testnet</h2>
+  <p>La <a href="/try/">mesa de testnet</a> funciona igual que la real, con tokens de prueba gratuitos, así que puedes hacer todos los pasos sin arriesgar nada.</p>
+  <ol class="steps">
+    <li><h3>Consigue tokens de prueba</h3><p>Obtén USDC de prueba gratis (y EURC o cirBTC si quieres vender) en <a href="https://faucet.circle.com" target="_blank" rel="noopener">faucet.circle.com</a>, eligiendo Arc Testnet.</p></li>
+    <li><h3>Conecta</h3><p>Abre <a href="/desk/?net=testnet">chordotc.com/desk/?net=testnet</a> y conecta tu billetera.</p></li>
+    <li><h3>Opera</h3><p>Toma una oferta abierta, o crea la tuya y tómala desde una segunda cuenta de tu billetera.</p></li>
+  </ol>
+
+  <h2 id="safety">Antes de operar en serio</h2>
+  <ul class="plain">
+    <li>Opera solo con personas que conozcas y confirma con ellas la dirección del token por otro medio. Un token falso puede copiar cualquier nombre.</li>
+    <li>Empieza con poco. Las transacciones en blockchain no se pueden revertir.</li>
+    <li>Lee cómo se prueba Chord: la <a href="https://github.com/undercurrent-works/chordotc/blob/main/SECURITY_REVIEW.md" target="_blank" rel="noopener">revisión de seguridad</a> (en inglés) cubre la revisión interna y los dos análisis previos a la auditoría, y el <a href="https://github.com/undercurrent-works/chordotc" target="_blank" rel="noopener">contrato y sus pruebas</a> son de código abierto.</li>
+  </ul>
+
+  <div class="ctas" style="margin-top:30px">
+    <a class="btn primary" href="/desk/">Abrir la mesa</a>
+    <a class="btn ghost" href="/try/">Pruébalo gratis en testnet</a>
+  </div>
+  <p class="small">Preguntas o comentarios: <a href="https://x.com/chordotc" target="_blank" rel="noopener">@chordotc</a> en X o <a href="mailto:hello@chordotc.com">hello@chordotc.com</a>. Nada de esto es asesoría financiera.</p>
+</article>
+</main>
+<footer>
+  <span class="legal"><span class="langs"><a href="/guides/otc-on-arc/" hreflang="en" lang="en">English</a> · <b>Español</b> · <a href="/pt/guia/" hreflang="pt" lang="pt">Português</a></span>Construido sobre Arc&trade;. Chord OTC es independiente y no está hecho ni respaldado por Circle. Arc es una marca de Circle Internet Group, Inc. y/o sus afiliadas.</span>
+</footer>
+<nav class="sbottom" aria-label="Chord apps"><a data-suite="home" href="/es/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5"/><path d="M6.5 10v9h11v-9"/></svg><span>Inicio</span></a><a data-suite="desk" href="/desk/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"/></svg><span>Mesa</span></a><a data-suite="crescent" href="/crescent/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 14.5A8 8 0 1 1 9.5 4.5a6.5 6.5 0 0 0 10 10Z"/></svg><span>Crescent</span></a><a data-suite="cadence" href="/cadence/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M6 19v-6M12 19V6M18 19v-9"/></svg><span>Cadence</span></a><a data-suite="partners" href="/partners/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.6"/><path d="M15.5 14.2c2.4-.4 4.4 1.1 5 4.8"/></svg><span>Socios</span></a></nav>
+<script src="/suite.js?v=20261213b" defer></script>
+</body>
+</html>

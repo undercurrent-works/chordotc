@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chord OTC · Negocie WETH, cirBTC e tokens da Arc por USDC, entre pares</title>
+<meta name="description" content="Negocie WETH, cirBTC e tokens da Arc por USDC na rede Arc da Circle, entre pares e pelo preço que você definir. Aberto a qualquer carteira, sem cadastro e sem slippage: o seu lado fica na sua carteira até as duas partes liquidarem em uma única transação.">
+<meta name="theme-color" content="#0a2a20">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:title" content="Chord OTC · OTC entre pares na Arc">
+<meta property="og:site_name" content="Chord OTC">
+<meta property="og:description" content="WETH, cirBTC e tokens da Arc por USDC, entre pares e pelo preço que você definir. Aberto a qualquer carteira, sem cadastro. O seu lado fica na sua carteira até as duas partes liquidarem.">
+<meta property="og:image" content="https://chordotc.com/og-mainnet.png?v=2">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://chordotc.com/pt/">
+<link rel="canonical" href="https://chordotc.com/pt/">
+<link rel="alternate" hreflang="en" href="https://chordotc.com/">
+<link rel="alternate" hreflang="es" href="https://chordotc.com/es/">
+<link rel="alternate" hreflang="pt" href="https://chordotc.com/pt/">
+<link rel="alternate" hreflang="x-default" href="https://chordotc.com/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@chordotc">
+<meta name="twitter:title" content="Chord OTC · OTC entre pares na Arc">
+<meta name="twitter:description" content="WETH, cirBTC e tokens da Arc por USDC, entre pares e pelo preço que você definir. Aberto a qualquer carteira, sem cadastro. O seu lado fica na sua carteira até as duas partes liquidarem.">
+<meta name="twitter:image" content="https://chordotc.com/og-mainnet.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--page:1320px}
+:root{
+  --bg:#090a0a; --panel:#111312; --panel-2:#171a19; --line:#232624; --line-2:#2f3331;
+  --text:#f6f2e8; --muted:#cfc9ba; --faint:#b5afa1;
+  --gold:#d9b45a; --gold-2:#ecd08a; --gold-3:#a87d2c; --gold-ink:#1b1406; --gold-soft:rgba(217,180,90,.11);
+  --em:#1d6b50; --em-2:#2f8f6c; --em-deep:#0a2a20; --em-soft:rgba(47,143,108,.14);
+  --ok:#57c094; --ok-soft:rgba(87,192,148,.13); --bad:#e07a6a; --bad-soft:rgba(224,122,106,.12);
+  --radius:12px;
+  --serif:"Cormorant Garamond",Georgia,"Times New Roman",serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --metal:linear-gradient(135deg,#f3dc9a 0%,#d9b45a 38%,#b48a35 62%,#e6c97d 100%);
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0}
+a{color:var(--gold);text-decoration:none} a:hover{text-decoration:underline}
+main{max-width:1320px;margin:0 auto;padding:0 28px 56px}
+/* The strings photo sits behind the opening only and fades out; the rest of the page is plain so it reads easily. */
+html::before{display:none}
+/* The full-width opening is measured against 100vw, which includes the scrollbar; clip it so the page never scrolls sideways. */
+html,body{overflow-x:clip}
+.top{position:relative;margin:0 calc(50% - 50vw);padding:0 calc(50vw - 50%);
+  background:linear-gradient(180deg,rgba(9,10,10,.35) 0%,rgba(9,10,10,.25) 45%,rgba(9,10,10,.75) 82%,var(--bg) 100%),radial-gradient(50% 85% at 24% 50%,rgba(9,10,10,.88),rgba(9,10,10,.5) 55%,transparent 80%),url("/chord-backdrop.webp") 50% 62%/cover no-repeat}
+@media (max-width:700px){.top{background:linear-gradient(180deg,rgba(9,10,10,.55) 0%,rgba(9,10,10,.45) 45%,rgba(9,10,10,.8) 82%,var(--bg) 100%),url("/chord-backdrop-sm.webp") 30% 70%/cover no-repeat}}
+.hero{padding:72px 0 56px;max-width:720px}
+.eyebrow{font:500 12px/1 Inter,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);display:flex;align-items:center;gap:12px}
+.eyebrow::before{content:"";width:40px;height:1px;background:var(--gold);opacity:.7}
+.hero h1{font:500 56px/1.05 var(--serif);margin:18px 0 18px;letter-spacing:.2px}
+.hero h1 em{font-style:normal;background:var(--metal);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{font-size:18px;line-height:1.6;color:var(--muted);margin:0 0 28px;max-width:560px}
+.cta{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.b{display:inline-flex;align-items:center;justify-content:center;padding:13px 22px;border-radius:11px;font:600 15px/1 Inter,sans-serif;text-decoration:none!important;border:1px solid var(--line-2);color:var(--text);background:rgba(17,19,18,.85)}
+.b.gold{background:var(--metal);color:var(--gold-ink);border-color:transparent;box-shadow:0 1px 0 rgba(255,255,255,.3) inset,0 10px 26px -12px rgba(217,180,90,.7)}
+.b:hover{filter:brightness(1.07)}
+.note{margin-top:18px;font-size:13.5px;color:var(--faint)}
+.note b{color:var(--gold-2);font-weight:500}
+/* Words over the photo get a soft shadow so they stay readable on a phone. */
+.hero{text-shadow:0 1px 2px rgba(0,0,0,.6),0 2px 18px rgba(0,0,0,.75)}
+.hero .b,.hero h1 em{text-shadow:none}
+section.blk{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:34px 36px;margin:0 0 20px}
+.blk h2{font:500 30px/1.15 var(--serif);margin:0 0 6px}
+.blk .sub{color:var(--muted);margin:0 0 24px;font-size:15.5px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;counter-reset:s;list-style:none;margin:0;padding:0}
+.steps li{background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:20px 20px 18px}
+.steps li::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--gold-soft);color:var(--gold-2);font:600 14px Inter,sans-serif;margin-bottom:12px}
+.steps h3,.why h3,.apps h3{font:600 16px/1.3 Inter,sans-serif;margin:0 0 6px;color:var(--text)}
+.steps p,.why p,.apps p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.55}
+.why{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.why svg{width:26px;height:26px;color:var(--gold);margin-bottom:10px}
+.toks{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.toks span{border:1px solid var(--line-2);border-radius:999px;padding:6px 13px;font:500 13px var(--mono);color:var(--text);background:var(--panel-2)}
+.toks .more{color:var(--faint);font-family:Inter,sans-serif;border-style:dashed}
+.apps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.apps a{display:block;background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:20px;text-decoration:none!important;transition:border-color .15s}
+.apps a:hover{border-color:rgba(217,180,90,.45)}
+.apps .go{display:inline-block;margin-top:12px;color:var(--gold);font-weight:600;font-size:14px}
+.trust{display:flex;flex-wrap:wrap;gap:10px 22px;font-size:14.5px}
+.beta{font-size:13.5px;color:var(--faint);line-height:1.6;margin:22px 0 0}
+.final{text-align:center}
+.final .cta{justify-content:center}
+footer{max-width:1320px;margin:0 auto;padding:22px 28px 40px;border-top:1px solid var(--line);font-size:12.5px;color:var(--faint)}
+@media (max-width:860px){.steps,.why,.apps{grid-template-columns:1fr}}
+@media (max-width:760px){
+  main{padding:0 16px 40px}
+  .hero{padding:36px 0 34px}
+  .hero h1{font-size:40px}
+  .hero p{font-size:16.5px;margin-bottom:22px;color:var(--text)}
+  .note{font-size:14px;color:var(--muted)}
+  .cta .b{flex:1}
+  section.blk{padding:24px 18px;border-radius:14px;margin-bottom:14px}
+  .blk h2{font-size:26px}
+  .blk .sub{font-size:15px;margin-bottom:18px}
+  .why{gap:18px}
+  footer{padding:20px 16px 30px}
+}
+.langs{display:block;margin-bottom:8px}.langs b{color:var(--gold-2);font-weight:500}.langs a{color:var(--faint)}
+</style>
+<link rel="stylesheet" href="/suite.css?v=20261205e">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://chordotc.com/#org","name":"Chord OTC","url":"https://chordotc.com/","logo":"https://chordotc.com/icon-512.png","email":"hello@chordotc.com","sameAs":["https://x.com/chordotc","https://github.com/undercurrent-works/chordotc"],"parentOrganization":{"@type":"Organization","name":"Undercurrent Works"}},{"@type":"WebSite","@id":"https://chordotc.com/#site","url":"https://chordotc.com/","name":"Chord OTC","publisher":{"@id":"https://chordotc.com/#org"}},{"@type":"WebApplication","name":"Chord OTC","url":"https://chordotc.com/","applicationCategory":"FinanceApplication","operatingSystem":"Web","description":"Non-custodial peer-to-peer OTC desk on Circle's Arc: trade USDC, EURC, WETH, cirBTC and other tokens at an exact price, settled wallet to wallet in one transaction.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@id":"https://chordotc.com/#org"}}]}</script>
+</head>
+<body>
+<header class="suite">
+  <div class="sbrand">
+    <button type="button" class="sbrandbtn" id="suiteBtn" aria-expanded="false" aria-haspopup="menu" aria-controls="suiteMenu" aria-label="Chord OTC menu"><img src="/logo.svg" alt=""><span>Chord <b>OTC</b></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+    <div class="smenu" id="suiteMenu" role="menu" hidden>
+      <div class="smgrp"><b>Mesa OTC</b><a href="/pt/">O que é a Chord OTC?</a><a href="/desk/#offers">Ofertas abertas</a><a href="/desk/#create">Criar uma oferta</a><a href="/try/">Teste grátis na testnet</a><a href="/pt/guia/">Como negociar OTC na Arc</a></div>
+      <div class="smgrp"><b>Confiança</b><a href="/how-it-works/">Como funciona</a><a href="/how-it-works/#tested">Como é testado</a><a href="https://github.com/undercurrent-works/chordotc/blob/main/SECURITY_REVIEW.md" target="_blank" rel="noopener">Revisão de segurança</a><a href="/how-it-works/#faq">Perguntas</a><a href="/partners/">Parceiros</a><a href="/roadmap/">Roadmap</a></div>
+      <div class="smgrp"><b>Ofertas antigas</b><a href="/v2/">Ofertas v2 (antes da v2.1)</a><a href="/v1/">Ofertas v1 (o escrow original)</a></div>
+      <div class="smgrp"><b>Apps</b><a href="/crescent/">Crescent: links de pagamento e faturas</a><a href="/cadence/">Cadence: dados da Arc para agentes de IA</a><a href="/riptide/" target="_blank" rel="noopener">Riptide: monitor do mercado da Arc</a></div>
+      <div class="smsoc"><a href="https://x.com/chordotc" target="_blank" rel="noopener" aria-label="Chord OTC on X"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a><a href="https://github.com/undercurrent-works/chordotc" target="_blank" rel="noopener" aria-label="Source on GitHub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4 1.5-4-2-6-2.5m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg></a><a href="mailto:hello@chordotc.com" aria-label="Email hello@chordotc.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg></a></div>
+    </div>
+  </div>
+  <nav class="stabs" aria-label="Chord apps"><a data-suite="home" href="/pt/">Início</a><a data-suite="desk" href="/desk/">Mesa OTC</a><a data-suite="crescent" href="/crescent/" class="crescent-link">Crescent</a><a data-suite="cadence" href="/cadence/">Cadence</a><a data-suite="partners" href="/partners/">Parceiros</a></nav>
+  <span class="spacer"></span>
+  <a class="scta" href="/desk/">Abrir a mesa</a>
+</header>
+
+<main>
+  <div class="top"><section class="hero">
+    <div class="eyebrow">OTC entre pares na Arc</div>
+    <h1>Negocie pelo preço <em>que você definir</em>. De carteira para carteira.</h1>
+    <p>Troque WETH, cirBTC e tokens da Arc por USDC exatamente pelo seu preço. Publique uma oferta, qualquer pessoa pode aceitá-la e as duas partes liquidam em uma única transação. Sem cadastro, sem slippage, e ninguém guarda os seus fundos, nem mesmo a Chord.</p>
+    <div class="cta">
+      <a class="b gold" href="/desk/">Abrir a mesa</a>
+      <a class="b" href="/pt/guia/">Como funciona</a>
+    </div>
+    <div class="note"><span id="feeNote"><b>Taxa de 0%</b> até 31 de dezembro de 2026</span> · Primeira vez? <a href="/try/">Pratique grátis na testnet</a></div>
+  </section></div>
+
+  <section class="blk">
+    <h2>Como funciona uma negociação</h2>
+    <p class="sub">Cerca de cinco minutos, do início ao fim.</p>
+    <ol class="steps">
+      <li><h3>Defina seu preço</h3><p>Escolha um token, quanto você dá e o que quer em troca. O seu lado fica na sua carteira.</p></li>
+      <li><h3>Alguém aceita</h3><p>Qualquer pessoa pode aceitar sua oferta, ou você pode torná-la privada para que só uma carteira possa.</p></li>
+      <li><h3>Liquidado de uma vez</h3><p>As duas partes passam de carteira para carteira em uma única transação. Exatamente os valores combinados.</p></li>
+    </ol>
+  </section>
+
+  <section class="blk">
+    <h2>Por que negociar OTC</h2>
+    <p class="sub">Para as negociações que um pool lida mal.</p>
+    <div class="why">
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/></svg><h3>Negociações grandes, mesmo preço</h3><p>Um bloco que moveria o preço de um pool é negociado exatamente pelo valor combinado.</p></div>
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.6"/><path d="M15.5 14.2c2.4-.4 4.4 1.1 5 4.8"/></svg><h3>Acordos já fechados</h3><p>Liquide com alguém que você conhece, sem que nenhum dos dois precise ir primeiro.</p></div>
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg><h3>Suas chaves, seus fundos</h3><p>Sem depósitos e sem custódia. O contrato só move fundos quando as duas partes liquidam.</p></div>
+    </div>
+  </section>
+
+  <section class="blk">
+    <h2>O que você pode negociar</h2>
+    <p class="sub">Toda oferta é cotada em USDC, a moeda nativa da Arc. Aberto a qualquer carteira: sem cadastro e sem lista de aprovação.</p>
+    <div class="toks"><span>WETH</span><span>cirBTC</span><span>LINK</span><span>VIRTUAL</span><span>ARGUS</span><span>ARCUS</span><span>EURC</span><span>GBPA</span><span>MXNB</span><span>QCAD</span><span>ZARU</span><span>KRW1</span><span class="more">ou qualquer token pelo endereço</span></div>
+  </section>
+
+  <section class="blk">
+    <h2>Mais da Chord</h2>
+    <p class="sub">Pequenas ferramentas para a Arc, de uso gratuito.</p>
+    <div class="apps">
+      <a href="/crescent/"><h3>Crescent</h3><p>Links de pagamento e faturas em USDC. Seu cliente pode pagar a partir de outra rede.</p><span class="go">Abrir Crescent →</span></a>
+      <a href="/cadence/"><h3>Cadence</h3><p>Dados da Arc ao vivo para assistentes de IA como o Claude: saldos, cotações e verificação de tokens.</p><span class="go">Configurar Cadence →</span></a>
+      <a href="/riptide/" target="_blank" rel="noopener"><h3>Riptide</h3><p>Monitora os pools da Arc em busca de diferenças de preço, quedas bruscas e liquidez retirada.</p><span class="go">Abrir Riptide ↗</span></a>
+    </div>
+  </section>
+
+  <section class="blk final">
+    <h2>Quando você quiser</h2>
+    <p class="sub">Conecte uma carteira na mesa. Não precisa de cadastro.</p>
+    <div class="cta"><a class="b gold" href="/desk/">Abrir a mesa</a><a class="b" href="/pt/guia/">O guia</a></div>
+    <div class="trust" style="justify-content:center;margin-top:22px"><a href="/how-it-works/#tested">Como é testado</a><a href="https://github.com/undercurrent-works/chordotc/blob/main/SECURITY_REVIEW.md" target="_blank" rel="noopener">Revisão de segurança</a><a href="https://explorer.arc.io/address/0xcDAA3E1A661B59f7eA9d8804c971C12D2A0dE5c4" target="_blank" rel="noopener">Contrato ↗</a><a href="/partners/">Parceiros</a><a href="/roadmap/">Roadmap</a></div>
+    <p class="beta">Beta: os contratos ainda não foram auditados e há limites por oferta. Negocie apenas o que você pode se dar ao luxo de perder. Não disponível para pessoas dos EUA nem do Reino Unido.</p>
+  </section>
+</main>
+
+<footer><span class="langs"><a href="/" hreflang="en" lang="en">English</a> · <a href="/es/" hreflang="es" lang="es">Español</a> · <b>Português</b></span>Construído na Arc&trade;. A Chord OTC é independente e não é feita nem endossada pela Circle. Arc é uma marca da Circle Internet Group, Inc. e/ou de suas afiliadas.</footer>
+<nav class="sbottom" aria-label="Chord apps"><a data-suite="home" href="/pt/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5"/><path d="M6.5 10v9h11v-9"/></svg><span>Início</span></a><a data-suite="desk" href="/desk/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"/></svg><span>Mesa</span></a><a data-suite="crescent" href="/crescent/" class="crescent-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 14.5A8 8 0 1 1 9.5 4.5a6.5 6.5 0 0 0 10 10Z"/></svg><span>Crescent</span></a><a data-suite="cadence" href="/cadence/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M6 19v-6M12 19V6M18 19v-9"/></svg><span>Cadence</span></a><a data-suite="partners" href="/partners/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.6"/><path d="M15.5 14.2c2.4-.4 4.4 1.1 5 4.8"/></svg><span>Parceiros</span></a></nav>
+<script>
+/* After the beta offer ends, say the normal fee instead. */
+if (Date.now() >= Date.UTC(2027, 0, 1)) document.getElementById("feeNote").innerHTML = "Taxa fixa de <b>0,25%</b> sobre o lado em USDC";
+</script>
+<script src="/suite.js?v=20261213b" defer></script>
+</body>
+</html>
