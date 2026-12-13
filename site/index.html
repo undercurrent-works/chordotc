@@ -115,6 +115,16 @@ footer{max-width:1320px;margin:0 auto;padding:22px 28px 40px;border-top:1px soli
   footer{padding:20px 16px 30px}
 }
 .langs{display:block;margin-bottom:8px}.langs b{color:var(--gold-2);font-weight:500}.langs a{color:var(--faint)}
+.glance{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.glance div{background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:16px 16px 14px;min-width:0}
+.glance b{display:block;font:600 34px/1 var(--serif);color:var(--gold-2)}
+.glance span{display:block;margin-top:6px;font-size:13.5px;color:var(--text)}
+.glance small{display:block;margin-top:6px;font-size:12px;color:var(--faint);line-height:1.45}
+.glance small a{color:var(--gold)}
+.glance.trades{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:12px}
+.gnote{margin:10px 0 0;font-size:12px;color:var(--faint)}
+@media (max-width:1100px){.glance{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:620px){.glance,.glance.trades{grid-template-columns:repeat(2,minmax(0,1fr))}.glance b{font-size:28px}.glance > div:last-child:nth-child(odd){grid-column:1 / -1}}
 </style>
 <link rel="stylesheet" href="/suite.css?v=20261205e">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://chordotc.com/#org","name":"Chord OTC","url":"https://chordotc.com/","logo":"https://chordotc.com/icon-512.png","email":"hello@chordotc.com","sameAs":["https://x.com/chordotc","https://github.com/undercurrent-works/chordotc"],"parentOrganization":{"@type":"Organization","name":"Undercurrent Works"}},{"@type":"WebSite","@id":"https://chordotc.com/#site","url":"https://chordotc.com/","name":"Chord OTC","publisher":{"@id":"https://chordotc.com/#org"}},{"@type":"WebApplication","name":"Chord OTC","url":"https://chordotc.com/","applicationCategory":"FinanceApplication","operatingSystem":"Web","description":"Non-custodial peer-to-peer OTC desk on Circle's Arc: trade USDC, EURC, WETH, cirBTC and other tokens at an exact price, settled wallet to wallet in one transaction.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@id":"https://chordotc.com/#org"}}]}</script>
@@ -174,6 +184,26 @@ footer{max-width:1320px;margin:0 auto;padding:22px 28px 40px;border-top:1px soli
     <div class="toks"><span>WETH</span><span>cirBTC</span><span>LINK</span><span>VIRTUAL</span><span>ARGUS</span><span>ARCUS</span><span>EURC</span><span>GBPA</span><span>MXNB</span><span>QCAD</span><span>ZARU</span><span>KRW1</span><span class="more">or any token by address</span></div>
   </section>
 
+  <section class="blk" id="glance">
+    <h2>Chord at a glance</h2>
+    <p class="sub">Read live from Arc each time you load this page.</p>
+    <div class="glance">
+      <div><b id="gDays">&ndash;</b><span>days on Arc mainnet</span><small>Live since 14 Oct 2026</small></div>
+      <div><b>6</b><span>currencies against USDC</span><small>EURC, GBPA, MXNB, QCAD, ZARU, KRW1, plus 6 more tokens</small></div>
+      <div><b id="gOpen">&ndash;</b><span>open offers right now</span><small><a href="/desk/#offers">See them on the desk</a></small></div>
+      <div><b id="gHeld">&ndash;</b><span>USDC held by the contract</span><small>Funds stay in your wallet until a trade settles</small></div>
+      <div><b>3</b><span>security reviews done</span><small>In-house, Olympix and Proovant. <a href="/partners/#sponsor">Independent audit next</a></small></div>
+    </div>
+    <div id="gTrades" hidden>
+      <div class="glance trades">
+        <div><b id="gFills">&ndash;</b><span>trades filled</span></div>
+        <div><b id="gVol">&ndash;</b><span>USDC traded</span></div>
+        <div><b id="gWal">&ndash;</b><span>wallets trading</span></div>
+      </div>
+      <p class="gnote">Trades between other wallets only; our own test wallets are left out.</p>
+    </div>
+  </section>
+
   <section class="blk">
     <h2>More from Chord</h2>
     <p class="sub">Small tools for Arc, free to use.</p>
@@ -198,6 +228,30 @@ footer{max-width:1320px;margin:0 auto;padding:22px 28px 40px;border-top:1px soli
 <script>
 /* After the beta offer ends, say the normal fee instead. */
 if (Date.now() >= Date.UTC(2027, 0, 1)) document.getElementById("feeNote").innerHTML = "Flat <b>0.25%</b> fee on the USDC side";
+</script>
+<script>
+/* Chord at a glance: everything read live; a tile keeps its dash if a read fails. */
+(function () {
+  var CHORD = "0xcDAA3E1A661B59f7eA9d8804c971C12D2A0dE5c4", USDC = "0x3600000000000000000000000000000000000000";
+  /* Our own wallets (deployer, test taker, Safe) never count as usage. */
+  var OURS = ["0xBE7ee8E66082d81Ec9Ae5C4E30D29A44eDaB3AE7", "0x5667383e4739f300eC387C172E4AF3F52dF88B8B", "0xc3FC2A5D1E7e2F5d597bE891e4BC36F117D9d4B6"];
+  var SHOW_TRADES_FROM = 5; /* trade numbers appear once other wallets have filled this many */
+  var nf = new Intl.NumberFormat("en-GB");
+  var set = function (id, v) { var el = document.getElementById(id); if (el) el.textContent = v; };
+  set("gDays", nf.format(Math.max(1, Math.floor((Date.now() - Date.UTC(2026, 9, 14)) / 864e5))));
+  fetch("https://rpc.mainnet.arc.io", { method: "POST", headers: { "content-type": "application/json" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_call", params: [{ to: USDC, data: "0x70a08231" + CHORD.slice(2).toLowerCase().padStart(64, "0") }, "latest"] }) })
+    .then(function (r) { return r.json(); }).then(function (j) { if (j.result) set("gHeld", nf.format(Number(BigInt(j.result)) / 1e6)); }).catch(function () {});
+  fetch("https://mcp.chordotc.com/mcp", { method: "POST", headers: { "content-type": "application/json", accept: "application/json, text/event-stream" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "chord_offers", arguments: { limit: 20 } } }) })
+    .then(function (r) { return r.json(); }).then(function (j) { var s = j.result && j.result.structuredContent; if (s && s.open_offers) set("gOpen", nf.format(s.open_offers.length)); }).catch(function () {});
+  fetch("https://mcp.chordotc.com/stats?exclude=" + OURS.join(","))
+    .then(function (r) { return r.json(); }).then(function (j) {
+      var t = j.totals; if (!t || t.fills < SHOW_TRADES_FROM) return;
+      set("gFills", nf.format(t.fills)); set("gVol", nf.format(Math.round(t.volume_usdc))); set("gWal", nf.format(t.wallets));
+      document.getElementById("gTrades").hidden = false;
+    }).catch(function () {});
+})();
 </script>
 <script src="/suite.js?v=20261213b" defer></script>
 </body>
