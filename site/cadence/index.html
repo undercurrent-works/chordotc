@@ -77,6 +77,11 @@ section > p.sub{color:var(--muted);margin:0 0 18px;max-width:62ch}
 .ask small{display:block;margin-top:10px;color:var(--muted);font-size:13px}
 .ask small code,td code{color:var(--gold-2);font-size:12.5px}
 
+.agentsetup{background:var(--panel);border:1px solid rgba(217,180,90,.28);border-radius:var(--radius);padding:18px;margin:0 0 12px;display:grid;gap:14px}
+.agentsetup h3{margin:0 0 4px;font:600 22px/1.15 var(--serif)}
+.agentsetup p{margin:0;color:var(--muted);font-size:14.5px;max-width:70ch}
+.agentsetup pre{white-space:pre-wrap}
+@media (min-width:1080px){.agentsetup{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:center}}
 .steps{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
 .step{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;min-width:0}
 .step h3{font:600 15px Inter,sans-serif;margin:0 0 6px}
@@ -253,7 +258,11 @@ html::before{display:none}
 
   <section id="connect">
     <h2>Connect it</h2>
-    <p class="sub">One URL, no account. Pick your app.</p>
+    <p class="sub">One URL, no account. Paste one prompt into your agent, or pick your app below.</p>
+    <div class="agentsetup">
+      <div class="ash"><h3>Let your agent set it up</h3><p>For Claude Code, Codex, Cursor and other agents that can change their own settings. It connects Cadence and reads the <a href="/cadence/SKILL.md">skill file</a>, which tells the agent which tool to use and the safety rules: no keys, you sign every trade.</p></div>
+      <div class="codebox"><pre id="prompt">Connect the Cadence MCP server to yourself: https://mcp.chordotc.com/mcp (streamable HTTP, no API key). Use your client's own way of adding an MCP server, then list its tools to check it works. Then read https://chordotc.com/cadence/SKILL.md and follow it whenever I ask about Arc.</pre><button class="copy" data-copy="#prompt" type="button">Copy</button></div>
+    </div>
     <div class="steps">
       <div class="step">
         <h3>Claude (web, desktop or phone)</h3>
