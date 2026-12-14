@@ -623,6 +623,8 @@ const NETS = {
       "0xe205b4e7ac03e3f7b2060c3edf2171aa7126c0d5": "ZARU",
       "0x303dbb88ba14626c7a927e983b73267c575315f7": "KRW1"
     },
+    // Arc-only tokens (no exchange listing): Fill at market reads the spot price of their main Uniswap v3 USDC pool.
+    poolRefs: { "0xece5ca8bf9220718e5727754026757512212cb3c": { v3: "0x6a3bacaa6493734c1ac221ebf42cf530a96c1e02", dec: 18, label: "Uniswap v3 1% pool" } },
     // Listed stablecoins (Dec 2026): shown as their own group in the token picks and the market rates.
     stables: ["0xbef5f6d51cb62b58e6a8f77868681825c6fe21c1", "0xbbe6aab0ed76e90aea0d1cd978ec231c8adcdf8b", "0xf197ffc28c23e0309b5559e7a166f2c6164c80aa",
       "0xd70c2fa4232e054b373efaea98e4138511c2a309", "0xe205b4e7ac03e3f7b2060c3edf2171aa7126c0d5", "0x303dbb88ba14626c7a927e983b73267c575315f7"],
@@ -1050,9 +1052,27 @@ async function loadPools() {
   }
 }
 const poolFor = addr => { const m = addr && pools[addr.toLowerCase()]; return m && Date.now() - m.at < 15 * 60e3 ? m : null; };
+// Spot price of an Arc-only token's main Uniswap v3 USDC pool (Dec 2026), for Fill at market. Display only.
+const spot = {};
+async function loadSpot() {
+  const V3 = ["function slot0() view returns (uint160,int24,uint16,uint16,uint16,uint8,bool)", "function token0() view returns (address)"];
+  await Promise.all(Object.entries(CFG.poolRefs || {}).map(async ([addr, r]) => {
+    try {
+      const pool = new ethers.Contract(r.v3, V3, readProvider);
+      const [s0, t0] = await Promise.all([pool.slot0(), pool.token0()]);
+      const q = Number(s0[0]) / 2 ** 96, raw = q * q; // token1 per token0, in base units
+      const px = sameAddr(t0, addr) ? raw * 10 ** (r.dec - 6) : 1 / (raw * 10 ** (6 - r.dec));
+      if (px > 0 && isFinite(px)) spot[addr] = { px, label: r.label, at: Date.now() };
+    } catch (e) { /* no rate: Fill stays hidden for this token */ }
+  }));
+}
+// Rate for Fill at market: the exchange mid price, or for Arc-only tokens (ARGUS) the Uniswap pool spot price.
+const fillRate = addr => { const m = mktFor(addr); if (m) return { px: m.px, pool: false };
+  const sp = addr && spot[addr.toLowerCase()]; return sp && Date.now() - sp.at < 15 * 60e3 ? { px: sp.px, pool: true, label: sp.label } : null; };
 async function loadMarket() {
   ripRows = fetch(RIPTIDE, { signal: AbortSignal.timeout(6000) }).then(r => r.json()).then(j => j.rows || []).catch(() => []);
   loadPools().then(() => updateSummary()).catch(() => {});
+  loadSpot().then(() => updateSummary()).catch(() => {});
   await Promise.all(Object.entries(REFS).map(async ([addr, r]) => {
     for (const [src, f, arg] of [["Coinbase", tickCb, r.cb], ["Binance", tickBn, r.bn], ["Riptide", tickRip, r.rip], ["ECB daily rate", tickFx, r.fx]]) {
       if (!arg) continue;
@@ -1361,9 +1381,9 @@ function updateSummary() {
     : `<span class="tk tk-tok" aria-hidden="true">${esc(String(t).slice(0, 1).toUpperCase())}</span>${esc(t)}`;
   $("giveUnit").innerHTML = badge(mode === "usdc" ? "USDC" : sym);
   $("wantUnit").innerHTML = badge(mode === "usdc" ? sym : "USDC");
-  const fm = formTok && mktFor($("tokenIn").value.trim());
+  const fm = formTok && fillRate($("tokenIn").value.trim());
   $("mktFill").hidden = !fm;
-  if (fm) $("fillRate").innerHTML = `Market rate: 1 ${esc(formTok.symbol)} = <b>${pxFmt(fm.px)}</b> USDC`;
+  if (fm) $("fillRate").innerHTML = `${fm.pool ? "Arc pool rate" : "Market rate"}: 1 ${esc(formTok.symbol)} = <b>${pxFmt(fm.px)}</b> USDC${fm.pool ? ` <small title="Spot price of the ${esc(fm.label)} on Arc">(${esc(fm.label)})</small>` : ""}`;
   const p = parsed();
   if (!p || p.err) {
     ["sumPrice", "sumFee", "sumNet"].forEach(id => $(id).textContent = "–");
@@ -1599,9 +1619,9 @@ function fillAt(px) {
   $("fillNote").textContent = "";
   updateSummary();
 }
-$("fillMkt").onclick = () => { const m = formTok && mktFor($("tokenIn").value.trim()); if (m) fillAt(m.px); };
+$("fillMkt").onclick = () => { const m = formTok && fillRate($("tokenIn").value.trim()); if (m) fillAt(m.px); };
 document.querySelectorAll(".mktfill [data-nudge]").forEach(b => b.onclick = () => {
-  const m = formTok && mktFor($("tokenIn").value.trim()); if (!m) return;
+  const m = formTok && fillRate($("tokenIn").value.trim()); if (!m) return;
   const p = parsed();
   const now = p && !p.err ? offerPx(p.amountUsdc, p.amountToken, formTok.decimals) : m.px;
   fillAt(now * (1 + Number(b.dataset.nudge) / 100));
