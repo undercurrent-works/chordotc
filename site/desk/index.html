@@ -1038,7 +1038,7 @@ async function loadMarket() {
   renderMarket(); renderOffers(); updateSummary();
 }
 const mktFor = addr => { const m = addr && mkt[addr.toLowerCase()]; return m && Date.now() - m.at < 10 * 60e3 ? m : null; };
-const pxFmt = v => v >= 1000 ? v.toLocaleString("en-US", { maximumFractionDigits: 0 }) : v.toPrecision(4); // under 1,000: always 4 significant figures (7.317, 0.2664, 0.05033)
+const pxFmt = v => v >= 1000 ? v.toLocaleString("en-US", { maximumFractionDigits: 0 }) : v.toPrecision(4).replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, ""); // under 1,000: 4 significant figures, no trailing zeros (7.317, 1.29, 0.0503)
 function offerPx(amountUsdc, amountToken, dec) { return Number(ethers.formatUnits(amountUsdc, 6)) / Number(ethers.formatUnits(amountToken, dec)); }
 function vsMarket(px, addr) {
   const m = mktFor(addr); if (!m || !(px > 0)) return null;
