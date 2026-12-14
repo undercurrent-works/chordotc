@@ -271,6 +271,15 @@ footer .legal{flex-basis:100%;font-size:11px;line-height:1.5}
 .picks{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
 .picks button{font:inherit;font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid var(--line-2);background:transparent;color:var(--faint);cursor:pointer}
 .picks button:hover,.picks button.on{color:var(--gold);border-color:var(--gold)}
+/* Fill at market (Dec 2026): fills the other amount from the live rate, then nudge the price ±1%. */
+.mktfill{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 2px}
+.mktfill[hidden]{display:none}
+.mktfill button{font:inherit;font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid var(--line-2);background:transparent;color:var(--muted);cursor:pointer}
+.mktfill button:hover{color:var(--gold);border-color:var(--gold)}
+.mktfill button.main{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 55%,transparent)}
+.mktfill small{color:var(--faint);font-size:11.5px}
+#mktStrip span[data-addr]{cursor:pointer}
+#mktStrip span[data-addr]:hover b,#mktStrip span[data-addr]:focus-visible b{color:var(--gold)}
 .xlink{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:9px;border:1px solid var(--line-2);color:var(--faint)}
 .xlink:hover{color:var(--gold);border-color:var(--gold)}
 .toast.ok{border-left-color:var(--ok)} .toast.bad{border-left-color:var(--bad)}
@@ -460,6 +469,7 @@ html::before{display:none}
 
         <label for="wantIn" id="wantLabel">You want</label>
         <div class="field"><input id="wantIn" inputmode="decimal" placeholder="0.0"><span class="unit" id="wantUnit"><span class="tk tk-tok" aria-hidden="true">T</span>TOKEN</span></div>
+        <div class="mktfill" id="mktFill" hidden><button type="button" class="main" id="fillMkt">Fill at market</button><button type="button" data-nudge="-1">&minus;1%</button><button type="button" data-nudge="1">+1%</button><small id="fillNote"></small></div>
 
         <details>
           <summary>Options</summary>
@@ -1048,10 +1058,10 @@ const pctStr = p => Math.abs(p) < 0.05 ? "at market" : (p > 0 ? "+" : "−") + M
 function renderMarket() {
   const el = $("mktStrip"); if (!el) return;
   const names = CFG.listed || {};
-  const items = Object.keys(REFS).map(a => [names[a], mktFor(a)]).filter(([n, m]) => n && m);
+  const items = Object.keys(REFS).map(a => [names[a], mktFor(a), a]).filter(([n, m]) => n && m);
   el.hidden = !items.length;
   el.innerHTML = (items.length ? `<div class="mkh">Market rates <small>USD, mid price</small></div>` : "") +
-    items.map(([n, m]) => `<span title="Mid price from ${m.src}, in USD">${esc(n)} <b>${pxFmt(m.px)}</b></span>`).join("");
+    items.map(([n, m, a]) => `<span role="button" tabindex="0" data-addr="${a}" title="${esc(n)}: mid price from ${m.src}, in USD. Tap to make an offer.">${esc(n)} <b>${pxFmt(m.px)}</b></span>`).join("");
 }
 
 // Many offers: filter by token and side, and show them a page at a time. A linked offer (#offer=N) always shows.
@@ -1335,6 +1345,7 @@ function updateSummary() {
     : `<span class="tk tk-tok" aria-hidden="true">${esc(String(t).slice(0, 1).toUpperCase())}</span>${esc(t)}`;
   $("giveUnit").innerHTML = badge(mode === "usdc" ? "USDC" : sym);
   $("wantUnit").innerHTML = badge(mode === "usdc" ? sym : "USDC");
+  $("mktFill").hidden = !(formTok && mktFor($("tokenIn").value.trim()));
   const p = parsed();
   if (!p || p.err) {
     ["sumPrice", "sumFee", "sumNet"].forEach(id => $(id).textContent = "–");
@@ -1548,6 +1559,46 @@ $("createBtn").onclick = doCreate;
 $("mintBtn").onclick = doMint;
 $("tokenIn").addEventListener("input", async () => { await readForm(); updateSummary(); });
 ["giveIn", "wantIn", "takerIn", "expiryIn"].forEach(id => $(id).addEventListener("input", updateSummary));
+// Fill at market: from whichever amount is typed (the "give" box if both), work out the other one at a price
+// in USDC per token. The ±1% buttons move the price from what the two boxes say now.
+function amtStr(v, dec) {
+  if (!(v > 0) || !isFinite(v)) return "";
+  let d = v >= 1000 ? 2 : v >= 1 ? 4 : 3 - Math.floor(Math.log10(v)) + 3;
+  d = Math.max(0, Math.min(d, dec));
+  return v.toFixed(d).replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "");
+}
+function fillAt(px) {
+  const g = Number($("giveIn").value.replace(/,/g, "")), w = Number($("wantIn").value.replace(/,/g, ""));
+  const fromGive = g > 0 || !(w > 0);
+  if (!(g > 0) && !(w > 0)) { $("fillNote").textContent = "Type one amount first."; return; }
+  const usdcDec = 2, tokDec = formTok.decimals;
+  // mode "usdc": give USDC, want token.  mode "token": give token, want USDC.
+  if (mode === "usdc") {
+    if (fromGive) $("wantIn").value = amtStr(g / px, tokDec); else $("giveIn").value = amtStr(w * px, usdcDec);
+  } else {
+    if (fromGive) $("wantIn").value = amtStr(g * px, usdcDec); else $("giveIn").value = amtStr(w / px, tokDec);
+  }
+  $("fillNote").textContent = "";
+  updateSummary();
+}
+$("fillMkt").onclick = () => { const m = formTok && mktFor($("tokenIn").value.trim()); if (m) fillAt(m.px); };
+document.querySelectorAll(".mktfill [data-nudge]").forEach(b => b.onclick = () => {
+  const m = formTok && mktFor($("tokenIn").value.trim()); if (!m) return;
+  const p = parsed();
+  const now = p && !p.err ? offerPx(p.amountUsdc, p.amountToken, formTok.decimals) : m.px;
+  fillAt(now * (1 + Number(b.dataset.nudge) / 100));
+});
+// Tap a market rate: open Create with that token picked.
+function rateTap(e) {
+  const r = e.target.closest("#mktStrip [data-addr]"); if (!r) return;
+  if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+  e.preventDefault();
+  $("tokenIn").value = ethers.getAddress(r.dataset.addr);
+  $("tokenIn").dispatchEvent(new Event("input"));
+  setTab("create");
+  $("create").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+$("mktStrip").addEventListener("click", rateTap); $("mktStrip").addEventListener("keydown", rateTap);
 $("contractLink2").href = CFG.explorer + "/address/" + CFG.otc;
 // guilloché-style engraving behind the hero (banknote security-print feel)
 (() => {
