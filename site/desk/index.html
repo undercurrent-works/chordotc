@@ -315,7 +315,7 @@ html::before{display:none}
   .db-stats span{font-size:17px}
   /* Market prices: a tidy three-across grid on phones rather than a strip you have to swipe. */
   #mktStrip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 10px;margin-bottom:12px;padding:10px 12px}
-  #mktStrip span{white-space:nowrap;display:flex;justify-content:space-between;gap:6px}
+  #mktStrip span{white-space:nowrap;display:flex;justify-content:space-between;gap:4px;font-size:12.5px;min-width:0}
   #mktStrip span:last-child{grid-column:span 2;justify-content:flex-end;font-size:11px}
   #mktStrip[hidden]{display:none}
   .dtabs{display:flex;gap:4px;position:sticky;top:64px;z-index:15;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px;margin:0 0 12px}
@@ -607,8 +607,9 @@ const NETS = {
       "0xbbe6aab0ed76e90aea0d1cd978ec231c8adcdf8b": { cb: "USDC-GBP", inv: true },
       "0xf197ffc28c23e0309b5559e7a166f2c6164c80aa": { bn: "USDTMXN", inv: true },
       "0xd70c2fa4232e054b373efaea98e4138511c2a309": { cb: "USDC-CAD", inv: true },
-      "0xe205b4e7ac03e3f7b2060c3edf2171aa7126c0d5": { bn: "USDTZAR", inv: true }
-      // KRW1: no Coinbase or Binance KRW market to quote, so no reference price is shown
+      "0xe205b4e7ac03e3f7b2060c3edf2171aa7126c0d5": { bn: "USDTZAR", inv: true },
+      // KRW1: no Coinbase or Binance KRW market, so it uses the European Central Bank's daily won rate (via Frankfurter).
+      "0x303dbb88ba14626c7a927e983b73267c575315f7": { fx: "KRW", inv: true }
     },
     // Full names, shown on hover and under the address field (ARGUS and ARCUS differ by one letter).
     names: {
@@ -991,6 +992,12 @@ async function tickBn(sym) {
   const j = await r.json(); const b = Number(j.bidPrice), a = Number(j.askPrice);
   if (!(b > 0 && a > 0)) throw new Error("no quote"); return (b + a) / 2;
 }
+// Daily central-bank rate (ECB, via Frankfurter): units of ccy per US dollar. Used only where no exchange quotes it.
+async function tickFx(ccy) {
+  const r = await fetch(`https://api.frankfurter.dev/v1/latest?base=USD&symbols=${ccy}`, { signal: AbortSignal.timeout(5000) });
+  const v = Number((await r.json()).rates?.[ccy]);
+  if (!(v > 0)) throw new Error("no quote"); return v;
+}
 let ripRows = null;
 async function tickRip(id) {
   if (!ripRows) ripRows = fetch(RIPTIDE, { signal: AbortSignal.timeout(6000) }).then(r => r.json()).then(j => j.rows || []).catch(() => []);
@@ -1016,7 +1023,7 @@ async function loadMarket() {
   ripRows = fetch(RIPTIDE, { signal: AbortSignal.timeout(6000) }).then(r => r.json()).then(j => j.rows || []).catch(() => []);
   loadPools().then(() => updateSummary()).catch(() => {});
   await Promise.all(Object.entries(REFS).map(async ([addr, r]) => {
-    for (const [src, f, arg] of [["Coinbase", tickCb, r.cb], ["Binance", tickBn, r.bn], ["Riptide", tickRip, r.rip]]) {
+    for (const [src, f, arg] of [["Coinbase", tickCb, r.cb], ["Binance", tickBn, r.bn], ["Riptide", tickRip, r.rip], ["ECB daily rate", tickFx, r.fx]]) {
       if (!arg) continue;
       try { const v = await f(arg); mkt[addr] = { px: r.inv ? 1 / v : v, src, at: Date.now() }; return; } catch (e) { /* next source */ }
     }
@@ -1024,7 +1031,7 @@ async function loadMarket() {
   renderMarket(); renderOffers(); updateSummary();
 }
 const mktFor = addr => { const m = addr && mkt[addr.toLowerCase()]; return m && Date.now() - m.at < 10 * 60e3 ? m : null; };
-const pxFmt = v => v >= 1000 ? v.toLocaleString("en-US", { maximumFractionDigits: 0 }) : v >= 10 ? v.toFixed(2) : v >= 1 ? v.toFixed(4) : v.toPrecision(4);
+const pxFmt = v => v >= 1000 ? v.toLocaleString("en-US", { maximumFractionDigits: 0 }) : v >= 10 ? v.toFixed(2) : v >= 1 ? v.toFixed(4) : v.toPrecision(v < 0.01 ? 3 : 4);
 function offerPx(amountUsdc, amountToken, dec) { return Number(ethers.formatUnits(amountUsdc, 6)) / Number(ethers.formatUnits(amountToken, dec)); }
 function vsMarket(px, addr) {
   const m = mktFor(addr); if (!m || !(px > 0)) return null;
