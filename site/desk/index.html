@@ -447,6 +447,7 @@ html::before{display:none}
     <section class="panel" id="mine" data-pane="mine">
       <div class="panel-h"><h2>My offers</h2><span class="spacer"></span><span class="sub"><a href="/v2/">Older offers</a></span></div>
       <div id="myOffers"><div class="empty">Connect a wallet to see your offers.</div></div>
+      <div id="chordApprovals"></div>
     </section>
 
     </div>
@@ -575,6 +576,7 @@ html::before{display:none}
 <script src="/suite.js?v=20261213b" defer></script>
 
 <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
+<script src="/approvals.js?v=1"></script>
 <script>
 (() => {
 "use strict";
@@ -1666,6 +1668,18 @@ loadSnap();
 pollNet(); setInterval(pollNet, 15000);
 loadOffers(); setInterval(loadOffers, 30000);
 if (Object.keys(REFS).length) { loadMarket(); setInterval(loadMarket, 60000); }
+// Your approvals (Dec 2026): allowances left open to any Chord contract, with one-tap revoke (approvals.js).
+if (window.ChordApprovals) {
+  const live = CFG.otc, spenders = [{ address: live, label: "Chord OTC" + (V21 ? " v2.1" : LEGACY_V2 ? " v2" : ""),
+    note: "This may cover your open offers. Revoking it means they can't be filled, so cancel any you no longer want first." }];
+  if (NET === "mainnet") {
+    if (!sameAddr(NETS.mainnet.otc, live)) spenders.push({ address: NETS.mainnet.otc, label: "Chord OTC v2 (retired)",
+      note: "Open v2 offers still use this. Cancel them on the older offers page first if you want them gone." });
+    spenders.push({ address: "0x112a05D335c36881887568Ce924CcaEB0c52F097", label: "Chord OTC v1 (retired)" });
+  }
+  const tokens = [{ address: CFG.usdc, symbol: "USDC" }].concat(Object.entries(CFG.listed || {}).map(([a, sym]) => ({ address: a, symbol: sym })));
+  ChordApprovals.mount($("chordApprovals"), { ethers, getReadProvider: () => readProvider, getSigner: () => signer, getAccount: () => account, tokens, spenders });
+}
 })();
 </script>
 </body>
