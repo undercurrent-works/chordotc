@@ -536,7 +536,7 @@ html::before{display:none}
     <button type="button" class="x" id="attestClose" aria-label="Close">&times;</button>
     <h3 id="attestTitle">Before you trade</h3>
     <p class="subj">Asked once for each wallet.</p>
-    <label class="attest"><input type="checkbox" id="attestBox"> <span>I'm not a US or UK person, I'm not in or ordinarily resident in the US, the UK, Cuba, Iran, North Korea or Syria, and I'm not using Chord OTC from any of them.</span></label>
+    <label class="attest"><input type="checkbox" id="attestBox"> <span>I'm not a US or UK person, I'm not in or ordinarily resident in the US, the UK, mainland China, Cuba, Iran, North Korea or Syria, and I'm not using Chord OTC from any of them.</span></label>
     <button type="submit" class="copt main" id="attestOk" value="ok" disabled>Confirm and continue</button>
     <p class="hint">Chord OTC isn't offered in those places. Using a VPN to get around this breaks the <a href="/how-it-works/#regions">terms of use</a>.</p>
   </form>
@@ -715,7 +715,7 @@ loadSanctions().then(() => { if (typeof renderOffers === "function" && offers.le
    Blocked visitors can browse and cancel their own offers but not create or fill. Everyone else confirms once per
    wallet that they're not a US/UK person or in a restricted country, which also covers travellers. A VPN or a
    direct contract call can get around a website check; the terms say so, and that's the usual limit of this control. */
-const BLOCKED_REGIONS = { US: "the US", GB: "the UK", CU: "Cuba", IR: "Iran", KP: "North Korea", SY: "Syria" };
+const BLOCKED_REGIONS = { US: "the US", GB: "the UK", CN: "mainland China", CU: "Cuba", IR: "Iran", KP: "North Korea", SY: "Syria" };
 const REGION = { country: null, blocked: false };
 const REGION_MSG = "Chord OTC isn't available in your region, so creating and filling offers is switched off.";
 async function loadRegion() {
