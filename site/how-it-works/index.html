@@ -72,6 +72,7 @@ a{color:var(--gold);text-decoration:none} a:hover{text-decoration:underline}
 .check{padding:18px 18px 20px;border-top:1px solid var(--line);display:flex;flex-direction:column}
 .check:nth-child(-n+3){border-top:0}
 .check:not(:nth-child(3n+1)){border-left:1px solid var(--line)}
+.tested .check.warn{grid-column:1/-1}
 .check h4{margin:0 0 4px;font:600 16px var(--serif);display:flex;align-items:center;gap:8px}
 .check h4 svg{flex:none}
 .check p{margin:0 0 12px;font-size:12.5px;color:var(--muted)}
@@ -212,6 +213,11 @@ html::before{opacity:.3}
         <h4><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ecd08a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Reviews and pre-audit scan</h4>
         <p>An in-house line-by-line review with Slither, an Olympix pre-audit scan and an outside report from Proovant. Every finding is written up in the open; the contract fixes went live in v2.1.</p>
         <a href="https://github.com/undercurrent-works/chordotc/blob/main/SECURITY_REVIEW.md" target="_blank" rel="noopener">Read the review ↗</a>
+      </div>
+      <div class="check">
+        <h4><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ecd08a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Post-quantum ready</h4>
+        <p>Your connection to chordotc.com uses post-quantum encryption (X25519MLKEM768, through Cloudflare) in browsers that support it. The contract checks no signatures: every action is a normal call from your own wallet, so it doesn't depend on today's signature method.</p>
+        <a href="/cdn-cgi/trace" target="_blank" rel="noopener">Check your connection (kex=) ↗</a>
       </div>
       <div class="check warn">
         <h4><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#a29d90" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/></svg>Not yet audited</h4>
