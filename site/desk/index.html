@@ -406,7 +406,7 @@ html::before{display:none}
   <button class="btn primary" id="connectBtn">Connect wallet</button>
 </header>
 <div class="banner" id="legacyBanner" hidden><strong>Previous contract (v2).</strong> Fill or cancel offers made before the upgrade here. New offers are made on <a href="/desk/">the main desk</a>. Offers from the original escrow are on the <a href="/v1/">v1 page</a>.</div>
-<div class="banner bad" id="regionBanner" hidden><strong>Not available in your region.</strong> Chord OTC isn't offered in the US, the UK, Cuba, Iran, North Korea or Syria, so creating and filling offers is switched off. You can still browse, and cancel any offers of your own. <a href="/how-it-works/#regions">Why</a></div>
+<div class="banner bad" id="regionBanner" hidden><strong>Not available in your region.</strong> Chord OTC isn't offered in the US, the UK, mainland China, Cuba, Iran, North Korea or Syria, so creating and filling offers is switched off. You can still browse, and cancel any offers of your own. <a href="/how-it-works/#regions">Why</a></div>
 <div class="banner" id="banner"><strong>Beta.</strong> <span id="promoInline" hidden><strong>0% fees until 31 Dec.</strong> </span>Unaudited contracts, per-offer limits. Trade only what you can afford to lose. Not for US/UK persons (create and fill are switched off there). <a href="/try/">Practise on testnet</a> · <a href="/guides/otc-on-arc/">Guide</a></div>
 
 <main>
@@ -536,7 +536,7 @@ html::before{display:none}
     <button type="button" class="x" id="attestClose" aria-label="Close">&times;</button>
     <h3 id="attestTitle">Before you trade</h3>
     <p class="subj">Asked once for each wallet.</p>
-    <label class="attest"><input type="checkbox" id="attestBox"> <span>I'm not a US or UK person, I'm not in or ordinarily resident in the US, the UK, Cuba, Iran, North Korea or Syria, and I'm not using Chord OTC from any of them.</span></label>
+    <label class="attest"><input type="checkbox" id="attestBox"> <span>I'm not a US or UK person, I'm not in or ordinarily resident in the US, the UK, mainland China, Cuba, Iran, North Korea or Syria, and I'm not using Chord OTC from any of them.</span></label>
     <button type="submit" class="copt main" id="attestOk" value="ok" disabled>Confirm and continue</button>
     <p class="hint">Chord OTC isn't offered in those places. Using a VPN to get around this breaks the <a href="/how-it-works/#regions">terms of use</a>.</p>
   </form>
@@ -715,7 +715,7 @@ loadSanctions().then(() => { if (typeof renderOffers === "function" && offers.le
    Blocked visitors can browse and cancel their own offers but not create or fill. Everyone else confirms once per
    wallet that they're not a US/UK person or in a restricted country, which also covers travellers. A VPN or a
    direct contract call can get around a website check; the terms say so, and that's the usual limit of this control. */
-const BLOCKED_REGIONS = { US: "the US", GB: "the UK", CU: "Cuba", IR: "Iran", KP: "North Korea", SY: "Syria" };
+const BLOCKED_REGIONS = { US: "the US", GB: "the UK", CN: "mainland China", CU: "Cuba", IR: "Iran", KP: "North Korea", SY: "Syria" };
 const REGION = { country: null, blocked: false };
 const REGION_MSG = "Chord OTC isn't available in your region, so creating and filling offers is switched off.";
 async function loadRegion() {
