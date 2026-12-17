@@ -8,7 +8,7 @@
 | Owner and fee wallet: ChordOTC Treasury Safe (2 of 2) | `0xc3FC2A5D1E7e2F5d597bE891e4BC36F117D9d4B6` |
 | Deployer | `0xBE7ee8E66082d81Ec9Ae5C4E30D29A44eDaB3AE7` |
 
-- **Beta caps per offer (since 8 Nov 2026):** 1,000 USDC, 1,000 EURC, 0.5 WETH, 0.02 cirBTC, 80 LINK, 1,500 VIRTUAL, 135,000 ARGUS, 20,000,000 ARCUS.
+- **Beta caps per offer (since 17 Dec 2026):** 5,000 USDC, 5,000 EURC, 1 XAUm, 0.5 WETH, 0.02 cirBTC, 80 LINK, 1,500 VIRTUAL, 135,000 ARGUS, 20,000,000 ARCUS.
 - **Fee:** 0.25%.
 - **Ownership:** accepted by the Safe on 14 Oct 2026 (Safe transaction nonce 0).
 
@@ -36,7 +36,7 @@ Network: **Arc mainnet**.
 | ARGUS (Argus) | `0xeCe5cA8bf9220718E5727754026757512212cb3c` | 18 |
 | ARCUS (Arcus Network) | `0xB7C934FF18730c24e6113BB4bC5A68feEf16fD29` | 18 |
 
-XAUm (Matrixdock's tokenized gold, on Arc since 23 Sep 2026) was added on 17 Dec 2026: checked on chain (name "Matrixdock Gold", symbol XAUM, 18 decimals, an upgradeable issuer contract like EURC). Its market rate uses PAXG on Coinbase/Binance, which is also one troy ounce of gold. No XAUm cap is set; offers are still limited by the 1,000 USDC cap on the USDC leg, about 0.27 XAUm at $3,700 gold.
+XAUm (Matrixdock's tokenized gold, on Arc since 23 Sep 2026) was added on 17 Dec 2026: checked on chain (name "Matrixdock Gold", symbol XAUM, 18 decimals, an upgradeable issuer contract like EURC). Its market rate uses PAXG on Coinbase/Binance, which is also one troy ounce of gold. Its cap is 1 XAUm per offer (set 17 Dec 2026, below).
 
 LINK, VIRTUAL, ARGUS and ARCUS were added to the site's listed tokens on 21 Oct 2026. Each is the explorer's admin-verified entry for that name; Arc has several look-alike contracts using the same names, so always go by address. ARGUS and ARCUS are Argus launchpad tokens with a buy/sell tax on their pools. Recent wallet-to-wallet transfers showed no tax, so escrow transfers should work. If a tax ever applied to a plain transfer, ChordOTC's balance check would reject the offer rather than settle short.
 
@@ -95,6 +95,16 @@ Raised 10× on 8 Nov 2026, as one Safe batch (Transaction Builder, Safe nonce 2,
 | VIRTUAL | 1,500 VIRTUAL | `1500000000000000000000` |
 | ARGUS | 135,000 ARGUS | `135000000000000000000000` |
 | ARCUS | 20,000,000 ARCUS | `20000000000000000000000000` |
+
+Raised on 17 Dec 2026 for gold (XAUm) offers, as one Safe batch on the v2.1 contract (`0xcDAA3E1A661B59f7eA9d8804c971C12D2A0dE5c4`), signed by both owners:
+
+| Asset | Cap | Value entered |
+|---|---|---|
+| USDC | 5,000 USDC | `5000000000` |
+| EURC | 5,000 EURC | `5000000000` |
+| XAUm | 1 XAUm | `1000000000000000000` |
+
+Safe transaction: `0x5cfbc91e09e84fadd4a055badadb7f5d62f60443e18a963efa36584054d41316`.
 
 Tip from that run: in Transaction Builder the contract box at the top stays **Chord OTC** for every row; only `token` and `newCap` change. Pasting a token into the top box makes the row call the token instead (Safe asks about a proxy ABI when that happens, which is the giveaway).
 
