@@ -32,8 +32,11 @@ Network: **Arc mainnet**.
 | cirBTC | `0x171A4217b86A807A64eB94757Db6849fb4bDbAA0` | 8 |
 | LINK (Chainlink) | `0x76a443768A5e3B8d1AED0105FC250877841Deb40` | 18 |
 | VIRTUAL (Virtuals Protocol) | `0x8C4252c87081c88c6Ad57d6dD97E1cAFebF842B7` | 18 |
+| XAUm (Matrixdock Gold, 1 troy ounce) | `0x178b01f61cbEa1D2A5581fE1621be607835ec349` | 18 |
 | ARGUS (Argus) | `0xeCe5cA8bf9220718E5727754026757512212cb3c` | 18 |
 | ARCUS (Arcus Network) | `0xB7C934FF18730c24e6113BB4bC5A68feEf16fD29` | 18 |
+
+XAUm (Matrixdock's tokenized gold, on Arc since 23 Sep 2026) was added on 17 Dec 2026: checked on chain (name "Matrixdock Gold", symbol XAUM, 18 decimals, an upgradeable issuer contract like EURC). Its market rate uses PAXG on Coinbase/Binance, which is also one troy ounce of gold. No XAUm cap is set; offers are still limited by the 1,000 USDC cap on the USDC leg, about 0.27 XAUm at $3,700 gold.
 
 LINK, VIRTUAL, ARGUS and ARCUS were added to the site's listed tokens on 21 Oct 2026. Each is the explorer's admin-verified entry for that name; Arc has several look-alike contracts using the same names, so always go by address. ARGUS and ARCUS are Argus launchpad tokens with a buy/sell tax on their pools. Recent wallet-to-wallet transfers showed no tax, so escrow transfers should work. If a tax ever applied to a plain transfer, ChordOTC's balance check would reject the offer rather than settle short.
 
