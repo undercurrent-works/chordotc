@@ -323,10 +323,12 @@ html::before{display:none}
         <div class="qr" id="gQr"></div>
         <div class="status" id="gStatus"><span class="dot"></span><span id="gStatusText">Watching for the payment…</span></div>
         <p class="note">Keep this page open to see the payment arrive, or open the link later: it checks the chain each time. It matches the first transfer of exactly this token and amount (tag included) to your address after the link was made, and shows who it came from.</p>
+        <p class="note" style="margin-top:6px">Saved in this browser. See all your links and invoices, and which are paid, in <a href="#activity" id="seeAll">Activity</a>.</p>
         <div class="hint" id="chordHint" hidden>Swapping EURC and USDC with someone you know? <a href="/" target="_blank" rel="noopener">Chord OTC</a> settles both sides wallet to wallet in one transaction.</div>
       </div>
-      <p class="note">Making a link doesn't connect a wallet, sign anything or store your details. Everything is in the link itself.</p>
+      <p class="note">Making a link doesn't connect a wallet or sign anything. Everything is in the link itself; your links are also remembered in this browser only, so you can track them under Activity. Nothing is sent anywhere.</p>
     </div>
+    <div class="hint chord-card">Use an AI assistant? With <a href="/cadence/">Cadence</a>, Claude and other assistants can make Crescent invoices for you and check which are paid. Nothing is signed for you.</div>
     <div class="hint chord-card">Trading a larger amount, or swapping two tokens with someone? <a href="/">Chord OTC</a> swaps both sides wallet to wallet in one transaction, so neither of you has to go first. Payment links here are simpler: one payment, straight from the payer's wallet to yours.</div>
 
 
@@ -704,6 +706,12 @@ $("makeBtn").onclick = async () => {
   $("getResult").style.display = "block";
   if (stopGetWatch) stopGetWatch();
   stopGetWatch = watchPayment($("gStatus"), $("gStatusText"), token, to, asked, block).stop;
+};
+$("seeAll").onclick = (e) => {
+  e.preventDefault();
+  let to = ""; try { to = ethers.getAddress($("gTo").value.trim()); } catch {}
+  showTab("act");
+  if (to) { $("aAddr").value = to; lookUp(to); }
 };
 $("copyLink").onclick = () => navigator.clipboard.writeText($("gLink").value).then(() => { $("copyLink").textContent = "Copied"; setTimeout(() => $("copyLink").textContent = "Copy", 1500); });
 
