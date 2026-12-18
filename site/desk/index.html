@@ -246,7 +246,8 @@ dialog.contact::backdrop{background:rgba(4,6,5,.65);backdrop-filter:blur(2px)}
 /* Counter-offers (Dec 2026) */
 .cbox button.copt{display:block;text-align:center;margin-top:8px;padding:10px 14px;border-radius:9px;border:1px solid var(--line-2);background:var(--panel-2);color:var(--text)}
 .cbox button.copt.main{background:var(--metal);color:var(--gold-ink);border-color:transparent;font-weight:600}
-#counterDlg{width:min(440px,calc(100vw - 32px))}
+#counterDlg,#askDlg{width:min(440px,calc(100vw - 32px))}
+.asktext{white-space:pre-line;font-size:14px;line-height:1.55;color:var(--text);margin:10px 0 14px;max-height:55vh;overflow:auto}
 .cprice{margin:10px 0 0;font-size:13px;color:var(--muted)}
 .forme{border:1px solid rgba(217,180,90,.35);border-radius:12px;margin:0 0 14px;background:rgba(217,180,90,.05)}
 .forme h3{margin:0;padding:12px 14px 4px;font:600 17px var(--serif);color:var(--gold-2)}
@@ -565,6 +566,15 @@ html::before{display:none}
 <footer>
   <span class="legal">Built on Arc&trade;. Chord OTC is independent and not made or endorsed by Circle. Arc is a trademark of Circle Internet Group, Inc. and/or its affiliates.</span>
 </footer>
+<dialog class="contact" id="askDlg" aria-labelledby="askTitle">
+  <div class="cbox">
+    <button type="button" class="x" id="askX" aria-label="Close">&times;</button>
+    <h3 id="askTitle"></h3>
+    <p class="asktext" id="askText"></p>
+    <button type="button" class="copt main" id="askOk"></button>
+    <button type="button" class="copt" id="askNo"></button>
+  </div>
+</dialog>
 <dialog class="contact" id="counterDlg" aria-labelledby="counterTitle">
   <div class="cbox">
     <button type="button" class="x" id="counterClose" aria-label="Close">&times;</button>
@@ -1251,6 +1261,19 @@ function renderMine() {
   } catch (e) { return `<div class="list-item"><span class="mono faint">#${o.id}</span><span class="grow faint">This offer couldn't be shown.</span>${o.status === 1 ? `<button class="btn small danger" data-cancel="${o.id}">Cancel</button>` : ""}</div>`; } }).join("") : (forMe.length ? "" : `<div class="empty">You have no offers yet.</div>`));
 }
 
+/* ---------- confirm box (Dec 2026) ---------- */
+// Replaces the browser's own confirm(), which cuts long messages off in a small box. Resolves "ok", "no", or
+// null when closed with × or Escape (treated as "don't do it").
+function ask(text, { title = "Please check", ok = "OK", no = "Cancel" } = {}) {
+  const d = $("askDlg");
+  $("askTitle").textContent = title; $("askText").textContent = text; $("askOk").textContent = ok; $("askNo").textContent = no;
+  return new Promise((res) => {
+    let v = null; const done = (x) => { v = x; d.close(); };
+    $("askOk").onclick = () => done("ok"); $("askNo").onclick = () => done("no"); $("askX").onclick = () => done(null);
+    d.addEventListener("close", () => res(v), { once: true });
+    d.showModal(); $("askNo").focus();
+  });
+}
 /* ---------- counter-offers (Dec 2026) ---------- */
 // Site-only, no contract change: a counter-offer is an ordinary private offer (v2.1's taker field) from you to the
 // offer's maker, at your price, valid for 15 to 60 minutes. You give what they wanted and want what they gave. The
@@ -1339,7 +1362,10 @@ async function acceptCounter(id) {
   const c = offers.find(x => x.id === id); if (!c) return;
   if (!signer) { await connect(); if (!signer) return; }
   const mine = countered(c);
-  if (mine.length && window.confirm(`This answers your open offer${mine.length > 1 ? "s" : ""} ${mine.map(o => "#" + o.id).join(", ")}, which use${mine.length > 1 ? "" : "s"} the same funds.\n\nOK: cancel ${mine.length > 1 ? "them" : "it"} first, then accept (two transactions).\nCancel: accept only, and keep ${mine.length > 1 ? "them" : "it"} open (you'll need enough to back both).`)) {
+  let choice = mine.length ? await ask(`This answers your open offer${mine.length > 1 ? "s" : ""} ${mine.map(o => "#" + o.id).join(", ")}, which use${mine.length > 1 ? "" : "s"} the same funds.\n\nCancel ${mine.length > 1 ? "them" : "it"} first, then accept (two transactions). Or accept only and keep ${mine.length > 1 ? "them" : "it"} open; you'll need enough to back both.`,
+    { title: "Accept counter-offer", ok: `Cancel ${mine.map(o => "#" + o.id).join(", ")}, then accept`, no: "Accept only" }) : "no";
+  if (!choice) return;
+  if (choice === "ok") {
     for (const o of mine) { if (!(await send("Cancel #" + o.id, () => new ethers.Contract(CFG.otc, OTC_ABI, signer).cancelOffer(o.id)))) return; myExtra = myExtra.filter(x => x.id !== o.id); }
     await loadOffers();
   }
@@ -1625,8 +1651,9 @@ async function approveForOffer(p) {
   if (giveUsdc && account) {
     const bal = await new ethers.Contract(CFG.usdc, ERC20_ABI, readProvider).balanceOf(account).catch(() => null);
     const RESERVE = 100000n; // 0.10 USDC
-    if (bal !== null && bal >= g.need && bal - g.need < RESERVE && !window.confirm(
-      `After this offer only ${fmt(bal - g.need, 6)} USDC of your balance is left free. On Arc, gas is paid in USDC from the same balance, so your next transaction would leave this offer short and not fillable. If that happens, anyone can make it fillable again at your price by sending you the difference.\n\nKeep at least 0.10 USDC spare (lower the amount a little), and cancel offers you no longer want rather than moving the funds.\n\nCreate it anyway?`)) return false;
+    if (bal !== null && bal >= g.need && bal - g.need < RESERVE && (await ask(
+      `After this offer only ${fmt(bal - g.need, 6)} USDC of your balance is left free. On Arc, gas is paid in USDC from the same balance, so your next transaction would leave this offer short and not fillable. If that happens, anyone can make it fillable again at your price by sending you the difference.\n\nKeep at least 0.10 USDC spare (lower the amount a little), and cancel offers you no longer want rather than moving the funds.`,
+      { title: "Keep a little USDC spare", ok: "Create it anyway", no: "Go back and lower the amount" })) !== "ok") return false;
   }
   const label = (giveUsdc ? "USDC" : formTok.symbol) + (g.count ? ` (this offer + ${g.count} open)` : "");
   return mode === "usdc" ? approveIfNeeded(CFG.usdc, g.need, label) : approveIfNeeded(formTok.addr, g.need, label);
@@ -1731,7 +1758,7 @@ async function doFill(id) {
     if (r && !r.clean) lines.push("Its code shows:\n" + r.flags.map((f) => "• " + f.text).join("\n"));
     else if (!r) lines.push("Its code couldn't be checked just now.");
     lines.push("Anyone can create a token with any name. Only fill if you know this exact contract.");
-    if (!window.confirm(`${o.tok.symbol} is not a listed token.\n\n${lines.join("\n\n")}\n\nToken contract: ${o.token}\n\nFill anyway?`)) return;
+    if ((await ask(`${lines.join("\n\n")}\n\nToken contract: ${o.token}`, { title: `${o.tok.symbol} is not a listed token`, ok: "Fill anyway", no: "Don't fill" })) !== "ok") return;
   }
   if (!signer) { await connect(); if (!signer) return; }
   if (await isSanctioned(account)) { toast(SANCTION_MSG, "bad"); return; }
@@ -1753,7 +1780,7 @@ async function doFill(id) {
       toast(`You need ${fmt(g.need, payUsdc ? 6 : o.tok.decimals)} ${payLabel} for this fill plus your own ${g.count} open offer${g.count > 1 ? "s" : ""} on it. Top up, or cancel ${g.count > 1 ? "them" : "it"} in "My offers" first.`, "bad");
       return;
     }
-    if (bal !== null && bal < g.need && !window.confirm(`After this fill you won't hold enough ${payLabel} to back your own ${g.count} open offer${g.count > 1 ? "s" : ""} on it. ${g.count > 1 ? "They" : "It"} will stop being fillable until you top up, and topping up later would make ${g.count > 1 ? "them" : "it"} fillable again at the old price.\n\nFill anyway? (You can cancel your offers in "My offers".)`)) return;
+    if (bal !== null && bal < g.need && (await ask(`After this fill you won't hold enough ${payLabel} to back your own ${g.count} open offer${g.count > 1 ? "s" : ""} on it. ${g.count > 1 ? "They" : "It"} will stop being fillable until you top up, and topping up later would make ${g.count > 1 ? "them" : "it"} fillable again at the old price.\n\nYou can cancel your offers in "My offers".`, { title: "Your own offers would be short", ok: "Fill anyway", no: "Don't fill" })) !== "ok") return;
   }
   const ok = await approveIfNeeded(payToken, g.need, payLabel + (g.count ? ` (this fill + ${g.count} of your open offers)` : ""));
   if (!ok) return;
