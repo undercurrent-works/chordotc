@@ -136,3 +136,16 @@ Tip from that run: in Transaction Builder the contract box at the top stays **Ch
 
 - An independent audit.
 - Re-run `test/test_chordotc.py` and `test/test_invariants.py` on any contract change.
+
+## Post-quantum key record (18 Dec 2026)
+
+Both Safe owners registered an ML-DSA-65 public key in Circle's PQ Registry on Arc
+(`0x878231F41DA08c3F5dE43a3dD552634262De2BD8`, `register(bytes32 scheme, bytes payload)`, scheme
+`0x0000000000000000000000000000000000000000010000000000000000020008`). Keys made offline with
+`benjiprojects1404-services/pq-keytool`; the private keys are kept offline. A dated record only: it doesn't
+protect funds by itself and isn't proof of ownership.
+
+| Owner | Wallet | Transaction |
+|---|---|---|
+| 1 (Chord_Deployer) | `0xBE7ee8E66082d81Ec9Ae5C4E30D29A44eDaB3AE7` | `0xf26c67a8923cbf11a63e817508b39bf13e70441a5579ef6cf2e00f2a5f490250` |
+| 2 (Chord_Trezor) | `0xd0FCF19b227f03caDfd6F05aE97DC5b8282052B7` | `0x970a7d9a58358ebf395b862d9f4a3a13a7bbdc38763655c1f5760273c9754438` |
