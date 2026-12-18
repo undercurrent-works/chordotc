@@ -105,6 +105,23 @@ td.num{text-align:right;font-variant-numeric:tabular-nums} th.num{text-align:rig
 .in{color:var(--ok)} .out{color:var(--bad)}
 .tag{display:inline-block;padding:1px 7px;border-radius:999px;font-size:11px;background:var(--gold-soft);color:var(--gold-2);border:1px solid rgba(217,180,90,.3);margin-left:4px}
 .tablewrap{overflow-x:auto}
+/* invoice matching (Dec 2026) */
+.st{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11.5px;border:1px solid var(--line-2);color:var(--muted);white-space:nowrap}
+.st.paid{color:var(--ok);background:var(--ok-soft);border-color:rgba(87,192,148,.4)}
+.st.overdue,.st.part{color:var(--bad);background:var(--bad-soft);border-color:rgba(224,122,106,.4)}
+.st.unpaid{color:var(--gold-2);background:var(--gold-soft);border-color:rgba(217,180,90,.35)}
+td .sub{display:block;color:var(--faint);font-size:11.5px;margin-top:2px}
+button.x{background:none;border:0;color:var(--faint);cursor:pointer;font-size:16px;line-height:1;padding:2px 6px}
+button.x:hover{color:var(--bad)}
+.addlink{display:flex;gap:8px;margin-top:10px}.addlink input{flex:1;min-width:0}
+@media (max-width:560px){
+  #invWrap table,#invWrap tbody,#invWrap tr,#invWrap td{display:block}#invWrap thead{display:none}
+  #invWrap tr{position:relative;padding:10px 34px 10px 0;border-bottom:1px solid var(--line)}
+  #invWrap td{border:0;padding:2px 0}#invWrap td.num{text-align:left}
+  #invWrap td[data-l]::before{content:attr(data-l) " ";color:var(--faint);font-size:12px}
+  #invWrap td:last-child{position:absolute;top:6px;right:0}
+  #invWrap td .sub{display:inline;margin-left:6px}
+}
 footer{max-width:760px;margin:0 auto;padding:0 16px 40px;color:var(--faint);font-size:12px;line-height:1.6}
 footer a{color:var(--muted)}
 [hidden]{display:none!important}
@@ -347,17 +364,25 @@ html::before{display:none}
       <div id="actOut" hidden>
         <h3 style="font:600 22px var(--serif);margin:18px 0 6px">Balances</h3>
         <div class="tablewrap"><table><thead><tr><th>Token</th><th class="num">Balance</th></tr></thead><tbody id="balBody"></tbody></table></div>
+        <div id="invBox">
+          <h3 style="font:600 22px var(--serif);margin:22px 0 4px">Your links and invoices</h3>
+          <p class="note" id="invNote" style="margin-top:0"></p>
+          <div class="tablewrap" id="invWrap"><table><thead><tr><th>Invoice or link</th><th>Due</th><th class="num">Amount</th><th>Status</th><th>Paid</th><th></th></tr></thead><tbody id="invBody"></tbody></table></div>
+          <div class="addlink"><input id="addLinkIn" placeholder="Add a Crescent link made elsewhere (another browser, or an AI agent)" autocomplete="off" spellcheck="false" aria-label="Crescent link to add"><button class="btn small" id="addLinkBtn" type="button">Add</button></div>
+          <div class="err" id="addLinkErr"></div>
+        </div>
         <div class="row" style="margin:22px 0 6px">
           <h3 style="font:600 22px var(--serif);margin:0">Recent transfers</h3>
           <span class="spacer"></span>
           <button class="btn small" id="reqBtn">Request a payment to this address</button>
-          <button class="btn small" id="csvBtn" disabled>Download CSV</button>
+          <select id="csvMonth" aria-label="Statement month" style="padding:7px 8px;border-radius:9px;background:var(--panel-2,#141716);color:inherit;border:1px solid var(--line-2)"><option value="">All shown</option></select>
+          <button class="btn small" id="csvBtn" disabled>Download statement (CSV)</button>
         </div>
         <p class="note" id="rangeNote" style="margin-top:0"></p>
         <div class="tablewrap"><table><thead><tr><th>Time</th><th>Token</th><th class="num">Amount</th><th>Counterparty</th><th>Tx</th></tr></thead><tbody id="txBody"></tbody></table></div>
         <div class="row" style="margin-top:12px"><button class="btn small" id="olderBtn" hidden>Load older</button></div>
       </div>
-      <p class="note">Read-only: nothing is connected, signed or stored. Only the eleven tokens listed on Chord OTC are shown, matched by contract address. Arc has look-alike tokens with the same names, so always check the address.</p>
+      <p class="note">Read-only: nothing is connected or signed. Links you make here are remembered in this browser only, so you can see which are paid; nothing is sent anywhere. Only the tokens listed on Chord OTC are shown, matched by contract address. Arc has look-alike tokens with the same names, so always check the address.</p>
     </div>
   </section>
 </main>
@@ -397,6 +422,7 @@ const rp = new ethers.JsonRpcProvider(CFG.rpc, CFG.chainId, { staticNetwork: tru
 const $ = id => document.getElementById(id);
 const short = a => a.slice(0, 6) + "…" + a.slice(-4);
 const topicAddr = a => ethers.zeroPadValue(a, 32);
+const sameAddr = (a, b) => !!a && !!b && a.toLowerCase() === b.toLowerCase();
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const fmt = (v, dec) => { if (v > 0n && v < 10n ** BigInt(Math.max(0, dec - 6))) return "<0.000001"; const s = ethers.formatUnits(v, dec); const [i, f = ""] = s.split("."); const ff = f.replace(/0+$/, "").slice(0, 6); return Number(i).toLocaleString("en-GB") + (ff ? "." + ff : ""); };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -657,6 +683,7 @@ $("makeBtn").onclick = async () => {
     p.set("d", new Date().toISOString().slice(0, 10));
   }
   const url = location.origin + location.pathname + "?" + p.toString();
+  rememberLink(url);
   $("gLink").value = url; $("openLink").href = url;
   const qr = qrcode(0, "M"); qr.addData(url); qr.make();
   $("gQr").innerHTML = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
@@ -929,6 +956,91 @@ async function setupBuy(q, token, amount, isPaid) {
   window.addEventListener("beforeunload", () => { if (widget) widget.close(); });
 }
 
+// ---- Your links (Dec 2026): remembered in this browser only, matched to incoming payments ----
+// Each link made here (or pasted in) is kept as what it asks for: amount + tag, token, recipient, the block it was
+// made at, and its invoice details. Looking up the recipient's activity marks each one paid (an incoming transfer of
+// exactly the asked amount, at or after its block), unpaid, overdue, or "check by hand" when a transfer that looks
+// like a part payment, an overpayment or a payment without the tag arrived instead.
+const LINKS_KEY = "crescent.myLinks";
+function loadLinks() { try { const a = JSON.parse(localStorage.getItem(LINKS_KEY) || "[]"); return Array.isArray(a) ? a : []; } catch { return []; } }
+function saveLinks(a) { try { localStorage.setItem(LINKS_KEY, JSON.stringify(a.slice(-200))); } catch {} }
+function readLink(url) {
+  let u; try { u = new URL(url, location.href); } catch { return null; }
+  if (!(u.hostname === "chordotc.com" || u.hostname === location.hostname) || !/\/crescent\/?$/.test(u.pathname)) return null;
+  const q = u.searchParams;
+  try {
+    const to = ethers.getAddress(q.get("to")), token = BY_SYM[(q.get("t") || "").toLowerCase()];
+    if (!token) return null;
+    const base = ethers.parseUnits(q.get("a") || "0", token.dec), tg = q.get("tg") ? parseInt(q.get("tg"), 10) : 0;
+    if (base <= 0n || !(tg >= 0 && tg <= 99)) return null;
+    return { url: u.href, to, sym: token.sym, base: base.toString(), asked: (base + BigInt(tg) * 10n ** BigInt(token.dec - 6)).toString(),
+      block: parseInt(q.get("b") || "0", 10) || 0, inv: (q.get("inv") || "").slice(0, 24), bt: (q.get("bt") || "").slice(0, 80),
+      due: /^\d{4}-\d{2}-\d{2}$/.test(q.get("due") || "") ? q.get("due") : "", note: (q.get("n") || "").slice(0, 120),
+      made: /^\d{4}-\d{2}-\d{2}$/.test(q.get("d") || "") ? q.get("d") : new Date().toISOString().slice(0, 10) };
+  } catch { return null; }
+}
+function rememberLink(url) { const r = readLink(url); if (!r) return false; saveLinks([...loadLinks().filter(x => x.url !== r.url), r]); return true; }
+const linkName = L => L.inv ? "Invoice " + L.inv : L.note || "Payment link";
+// rows: the address's transfers as loaded; oldest: the oldest block loaded; complete: every transfer is loaded.
+function matchLinks(links, rows, oldest, complete) {
+  const today = new Date().toISOString().slice(0, 10), used = new Set();
+  const ins = rows.filter(r => r.dir === "in").sort((a, b) => a.block - b.block || a.idx - b.idx);
+  const res = links.slice().sort((a, b) => a.block - b.block).map(L => {
+    const asked = BigInt(L.asked);
+    const hit = ins.find(r => !used.has(r) && r.sym === L.sym && r.raw === asked && r.block >= L.block);
+    if (hit) { used.add(hit); return { L, status: "paid", row: hit }; }
+    if (!complete && L.block < oldest) return { L, status: "older" };
+    return { L, status: L.due && L.due < today ? "overdue" : "unpaid" };
+  });
+  for (const m of res) {
+    if (m.status !== "unpaid" && m.status !== "overdue") continue;
+    const base = BigInt(m.L.base), asked = BigInt(m.L.asked);
+    const near = ins.find(r => !used.has(r) && r.sym === m.L.sym && r.block >= m.L.block && r.raw * 2n >= base && r.raw <= base * 2n);
+    if (near) { used.add(near); m.row = near; m.kind = near.raw < base ? "part payment" : near.raw > asked ? "overpayment" : "paid without the tag"; m.status = "check"; }
+  }
+  return { res, other: ins.filter(r => !used.has(r)) };
+}
+function renderInvoices() {
+  const s = actState; if (!s) return;
+  const links = loadLinks().filter(L => sameAddr(L.to, s.addr));
+  const complete = s.mode === "api" ? !s.next : s.from === 0;
+  const oldest = s.rows.length ? Math.min(...s.rows.map(r => r.block)) : (s.mode === "rpc" ? s.from : Infinity);
+  const { res, other } = matchLinks(links, s.rows, oldest, complete);
+  s.match = res;
+  for (const r of s.rows) r.match = "";
+  for (const m of res) if (m.row) m.row.match = linkName(m.L) + (m.status === "check" ? " (" + m.kind + ")" : "");
+  $("invWrap").hidden = !links.length;
+  const n = { paid: 0, unpaid: 0, overdue: 0, check: 0, older: 0 }; res.forEach(m => n[m.status]++);
+  $("invNote").textContent = !links.length
+    ? "Links you make in Crescent on this browser show here, marked paid when the payment arrives. Add one made elsewhere below."
+    : `${n.paid} paid · ${n.unpaid} unpaid${n.overdue ? ` · ${n.overdue} overdue` : ""}${n.check ? ` · ${n.check} to check by hand` : ""}${n.older ? ` · ${n.older} older than the transfers loaded (press Load older)` : ""}. ${other.length} other incoming ${other.length === 1 ? "payment" : "payments"} not matched to a link.`;
+  const label = { paid: "Paid", unpaid: "Unpaid", overdue: "Overdue", check: "Check", older: "Not checked yet" };
+  $("invBody").innerHTML = res.slice().reverse().map(m => {
+    const L = m.L, tok = BY_SYM[L.sym.toLowerCase()];
+    const paid = m.row ? `${m.row.time ? m.row.time.toLocaleDateString("en-GB") : "#" + m.row.block} · <a class="mono" href="${CFG.explorer}/tx/${m.row.hash}" target="_blank" rel="noopener">${short(m.row.cp)}</a>${m.status === "check" ? `<span class="sub">${esc(m.kind)}: ${fmt(m.row.raw, tok.dec)} ${esc(L.sym)}</span>` : ""}` : "–";
+    return `<tr><td><a href="${esc(L.url)}" target="_blank" rel="noopener">${esc(linkName(L))}</a>${L.bt ? `<span class="sub">${esc(L.bt)}</span>` : ""}<span class="sub">made ${esc(L.made)}</span></td>
+      <td data-l="Due">${L.due ? esc(L.due) : "–"}</td><td class="num" data-l="Amount">${fmt(BigInt(L.asked), tok.dec)} ${esc(L.sym)}</td>
+      <td><span class="st ${m.status === "check" ? "part" : m.status}">${label[m.status]}</span></td><td data-l="Paid">${paid}</td>
+      <td><button class="x" type="button" data-forget="${esc(L.url)}" title="Remove from this list" aria-label="Remove ${esc(linkName(L))} from this list">×</button></td></tr>`;
+  }).join("");
+  const months = [...new Set(s.rows.filter(r => r.time).map(r => r.time.toISOString().slice(0, 7)))].sort().reverse();
+  const sel = $("csvMonth"), keep = sel.value;
+  sel.innerHTML = `<option value="">All shown</option>` + months.map(m => `<option value="${m}">${new Date(m + "-01T00:00:00Z").toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" })}</option>`).join("");
+  if (months.includes(keep)) sel.value = keep;
+}
+$("invBody").addEventListener("click", e => {
+  const b = e.target.closest("[data-forget]"); if (!b) return;
+  saveLinks(loadLinks().filter(L => L.url !== b.dataset.forget)); renderInvoices(); setRows(actState.rows);
+});
+$("addLinkBtn").onclick = () => {
+  const v = $("addLinkIn").value.trim(); $("addLinkErr").textContent = "";
+  if (!rememberLink(v)) { $("addLinkErr").textContent = "That isn't a complete Crescent payment link."; return; }
+  $("addLinkIn").value = "";
+  const r = readLink(v);
+  if (actState && !sameAddr(r.to, actState.addr)) $("addLinkErr").textContent = `Saved. It pays ${short(r.to)}: look up that address to see it.`;
+  if (actState) { renderInvoices(); setRows(actState.rows); }
+};
+
 // ---- Activity ----
 let actState = null;
 function setRows(rows) {
@@ -940,7 +1052,7 @@ function setRows(rows) {
     tr.innerHTML = `<td>${r.time ? r.time.toLocaleString("en-GB", { dateStyle: "short", timeStyle: "short" }) : "#" + r.block}</td>
       <td>${r.sym}</td>
       <td class="num ${r.dir}">${r.dir === "in" ? "+" : "−"}${r.amt}</td>
-      <td><a class="mono" href="${CFG.explorer}/address/${r.cp}" target="_blank" rel="noopener">${short(r.cp)}</a>${isChord ? '<span class="tag">Chord OTC v1</span>' : ""}</td>
+      <td><a class="mono" href="${CFG.explorer}/address/${r.cp}" target="_blank" rel="noopener">${short(r.cp)}</a>${isChord ? '<span class="tag">Chord OTC v1</span>' : ""}${r.match ? `<span class="tag">${esc(r.match)}</span>` : ""}</td>
       <td><a class="mono" href="${CFG.explorer}/tx/${r.hash}" target="_blank" rel="noopener">${r.hash.slice(0, 10)}…</a></td>`;
     body.append(tr);
   }
@@ -1019,6 +1131,7 @@ async function lookUp(addrIn) {
 function renderAct() {
   const s = actState;
   s.rows.sort((a, b) => b.block - a.block || b.idx - a.idx);
+  renderInvoices();
   setRows(s.rows);
   if (s.mode === "api") {
     const n = s.rows.length, w = n === 1 ? "transfer" : "transfers";
@@ -1051,10 +1164,23 @@ $("aAddr").addEventListener("keydown", e => { if (e.key === "Enter") lookUp($("a
 $("reqBtn").onclick = () => { if (!actState) return; $("gTo").value = actState.addr; showTab("get"); history.replaceState(null, "", location.pathname); $("gAmt").focus(); };
 $("csvBtn").onclick = () => {
   const s = actState; if (!s) return;
-  const lines = [["time_utc", "block", "direction", "token", "amount", "counterparty", "tx_hash"].join(",")];
-  for (const r of s.rows) lines.push([r.time ? r.time.toISOString() : "", r.block, r.dir, r.sym, r.exact, r.cp, r.hash].join(","));
+  const month = $("csvMonth").value, inMonth = d => !month || (d && d.slice(0, 7) === month);
+  const cell = v => /[",\n]/.test(String(v)) ? '"' + String(v).replace(/"/g, '""') + '"' : String(v);
+  const lines = [["date_utc", "type", "token", "amount", "counterparty", "invoice_or_link", "bill_to", "due", "status", "tx_hash", "block"].join(",")];
+  const byRow = new Map((s.match || []).filter(m => m.row).map(m => [m.row, m]));
+  for (const r of s.rows.slice().reverse()) {
+    const d = r.time ? r.time.toISOString() : "";
+    if (!inMonth(d)) continue;
+    const m = byRow.get(r);
+    lines.push([d, r.dir === "in" ? "payment in" : "payment out", r.sym, r.exact, r.cp, m ? linkName(m.L) : "", m ? m.L.bt : "", m ? m.L.due : "", m ? (m.status === "check" ? m.kind : "paid") : "", r.hash, r.block].map(cell).join(","));
+  }
+  for (const m of s.match || []) {
+    if (m.status === "paid" || m.status === "check" || !inMonth(m.L.made)) continue;
+    const tok = BY_SYM[m.L.sym.toLowerCase()];
+    lines.push([m.L.made, "invoice open", m.L.sym, ethers.formatUnits(BigInt(m.L.asked), tok.dec), "", linkName(m.L), m.L.bt, m.L.due, m.status, "", m.L.block].map(cell).join(","));
+  }
   const blob = new Blob([lines.join("\n")], { type: "text/csv" });
-  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `arc-activity-${s.addr.slice(0, 8)}.csv`; a.click();
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `crescent-statement-${s.addr.slice(0, 8)}${month ? "-" + month : ""}.csv`; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
 

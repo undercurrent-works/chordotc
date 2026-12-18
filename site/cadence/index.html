@@ -250,7 +250,7 @@ html::before{display:none}
       <div class="ask"><q>What's in wallet 0x…? Any EURC?</q><small><code>arc_balances</code> · USDC, EURC, GBPA, MXNB, QCAD, ZARU, KRW1, WETH, cirBTC and more</small></div>
       <div class="ask"><q>What would $1,000 of cirBTC cost on Arc right now?</q><small><code>arc_quote</code> · real Uniswap v3 quote with pool fee and slippage</small></div>
       <div class="ask"><q>Any rug alarms on Arc today?</q><small><code>riptide_rug_alarms</code> · sudden price drops and pulled liquidity</small></div>
-      <div class="ask"><q>Make me a link to get paid 25 USDC.</q><small><code>crescent_payment_link</code> · then <code>crescent_check_payment</code> to see it arrive</small></div>
+      <div class="ask"><q>Invoice Acme 3 hours of design at 60 USDC, due 31 January.</q><small><code>crescent_payment_link</code> · then <code>crescent_check_payment</code> to see which invoices are paid</small></div>
       <div class="ask"><q>What's open on Chord OTC?</q><small><code>chord_offers</code> · price, expiry, and whether it can be filled right now</small></div>
       <div class="ask"><q>Set up an offer to sell 50 EURC for 54 USDC.</q><small><code>chord_prepare</code> · unsigned transactions you review and sign in your own wallet</small></div>
     </div>
@@ -305,8 +305,8 @@ html::before{display:none}
         <tr><td><code>arc_quote</code></td><td class="what">A real Uniswap v3 quote on Arc (buy or sell), with pool fee and slippage</td></tr>
         <tr><td><code>riptide_latest</code></td><td class="what">Riptide's latest price-gap check, after fees</td></tr>
         <tr><td><code>riptide_rug_alarms</code></td><td class="what">Riptide's rug alarms: sudden price drops and liquidity pulled from pools</td></tr>
-        <tr><td><code>crescent_payment_link</code></td><td class="what">A <a href="../crescent/">Crescent</a> link that lets anyone pay an exact amount straight to an address</td></tr>
-        <tr><td><code>crescent_check_payment</code></td><td class="what">Whether that payment has arrived</td></tr>
+        <tr><td><code>crescent_payment_link</code></td><td class="what">A <a href="../crescent/">Crescent</a> payment link or invoice (line items, due date) that anyone can pay straight to an address</td></tr>
+        <tr><td><code>crescent_check_payment</code></td><td class="what">Which of up to 20 links or invoices are paid, unpaid or overdue, with part payments and overpayments flagged</td></tr>
         <tr><td><code>chord_offers</code></td><td class="what">Open <a href="../">Chord OTC</a> offers, newest first, with expiry and whether each can be filled now</td></tr>
         <tr><td><code>chord_offer</code></td><td class="what">One offer in detail, plus what a taker needs to approve first</td></tr>
         <tr><td><code>chord_prepare</code></td><td class="what">Unsigned transactions to create, fill or cancel a Chord OTC offer, with a plain-English summary. Checks balance, approval, caps and pause first. Not offered to US/UK persons or in restricted countries: create and fill need the user's confirmation and are refused from those countries</td></tr>
