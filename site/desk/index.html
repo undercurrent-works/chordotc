@@ -243,6 +243,15 @@ dialog.contact::backdrop{background:rgba(4,6,5,.65);backdrop-filter:blur(2px)}
 .cbox label.attest{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.45;margin:4px 0 14px;cursor:pointer}
 .cbox label.attest input{margin-top:3px;accent-color:var(--gold);flex:none}
 .cbox button.copt{width:100%;font:inherit;cursor:pointer}
+/* Counter-offers (Dec 2026) */
+.cbox button.copt{display:block;text-align:center;margin-top:8px;padding:10px 14px;border-radius:9px;border:1px solid var(--line-2);background:var(--panel-2);color:var(--text)}
+.cbox button.copt.main{background:var(--metal);color:var(--gold-ink);border-color:transparent;font-weight:600}
+#counterDlg{width:min(440px,calc(100vw - 32px))}
+.cprice{margin:10px 0 0;font-size:13px;color:var(--muted)}
+.forme{border:1px solid rgba(217,180,90,.35);border-radius:12px;margin:0 0 14px;background:rgba(217,180,90,.05)}
+.forme h3{margin:0;padding:12px 14px 4px;font:600 17px var(--serif);color:var(--gold-2)}
+.forme .hint2{padding:0 14px 8px;font-size:12px;color:var(--faint);margin:0}
+.dtabs .n.hot{color:var(--gold-2);font-weight:600}
 .cbox button.copt:disabled{opacity:.45;cursor:not-allowed}
 .banner.bad{color:#f1b4a6;background:rgba(200,90,70,.12)}
 .cbox h3{margin:0 0 4px;font:600 24px/1.1 var(--serif)}
@@ -463,7 +472,7 @@ html::before{display:none}
   <nav class="dtabs" aria-label="Desk sections">
     <button type="button" data-go="offers">Offers<span class="n" id="tabCount"></span></button>
     <button type="button" data-go="create">Create</button>
-    <button type="button" data-go="mine">My offers</button>
+    <button type="button" data-go="mine">My offers<span class="n hot" id="mineCount"></span></button>
   </nav>
 
   <div class="grid">
@@ -556,6 +565,22 @@ html::before{display:none}
 <footer>
   <span class="legal">Built on Arc&trade;. Chord OTC is independent and not made or endorsed by Circle. Arc is a trademark of Circle Internet Group, Inc. and/or its affiliates.</span>
 </footer>
+<dialog class="contact" id="counterDlg" aria-labelledby="counterTitle">
+  <div class="cbox">
+    <button type="button" class="x" id="counterClose" aria-label="Close">&times;</button>
+    <h3 id="counterTitle">Counter-offer</h3>
+    <p class="subj" id="counterTheirs"></p>
+    <label for="cGive">You give</label>
+    <div class="field"><input id="cGive" inputmode="decimal" autocomplete="off"><span class="unit" id="cGiveUnit"></span></div>
+    <label for="cWant">You want</label>
+    <div class="field"><input id="cWant" inputmode="decimal" autocomplete="off"><span class="unit" id="cWantUnit"></span></div>
+    <p class="cprice" id="cPrice"></p>
+    <label for="cExp">Valid for</label>
+    <div class="field"><select id="cExp"><option value="900">15 minutes</option><option value="1800" selected>30 minutes</option><option value="3600">1 hour</option></select></div>
+    <button type="button" class="copt main" id="cSend" style="margin-top:16px">Send counter-offer</button>
+    <p class="hint">Only this maker can accept it. Like any offer, it's backed by your own wallet, so you need to hold what you give. If it isn't accepted in time, it simply expires. Send the maker the link you get afterwards.</p>
+  </div>
+</dialog>
 <dialog class="contact" id="topupDlg" aria-labelledby="topupTitle">
   <div class="cbox">
     <button type="button" class="x" id="topupClose" aria-label="Close">&times;</button>
@@ -1177,7 +1202,8 @@ function renderOffers() {
     else if (SANCTIONED && SANCTIONED.has(o.maker.toLowerCase())) action = `<span class="tag" title="The maker's wallet is on a sanctions list.">Blocked</span>`;
     else if (o.ready === false) action = `<span class="tag" title="The maker no longer has the funds or approval for this offer, so a fill would fail. It comes back if they top up.">Not fillable</span>`;
     else if (priv && !forMe) action = `<span class="tag">Private</span>`;
-    else action = `<button class="btn small primary" data-fill="${o.id}">Fill</button>`;
+    else if (forMe) action = `<button class="btn small primary" data-accept="${o.id}">Accept</button>`;
+    else action = `<button class="btn small primary" data-fill="${o.id}">Fill</button> <button class="btn small ghost" data-counter="${o.id}" title="Propose your own price to this maker">Counter</button>`;
     // Side from the taker's point of view
     const side = o.makerGivesUsdc
       ? `<span class="side sell">Sell ${esc(o.tok.symbol)}</span>`
@@ -1207,7 +1233,10 @@ function renderMine() {
   // all open offers (including ones older than the desk table reads), then the 20 newest closed ones (CHORD-01)
   const all = [...inTable, ...extra].sort((a, b) => b.id - a.id);
   const mine = [...all.filter(o => o.status === 1), ...all.filter(o => o.status !== 1).slice(0, 20)];
-  $("myOffers").innerHTML = mine.length ? mine.map(o => { try {
+  const forMe = forMeOffers();
+  $("mineCount").textContent = forMe.length ? " " + forMe.length : "";
+  const forHtml = forMe.length ? `<div class="forme"><h3>Offers for you (${forMe.length})</h3><p class="hint2">Counter-offers and private offers only you can accept. They expire on their own if you don't.</p>${forMe.map(forMeRow).join("")}</div>` : "";
+  $("myOffers").innerHTML = forHtml + (mine.length ? mine.map(o => { try {
     const live = o.status === 1;
     if (o.tok.bad) return `<div class="list-item"><span class="mono faint">#${o.id}</span><span class="grow">Offer in an unsupported token ${link("address/" + o.token, short(o.token))}</span>${live ? `<button class="btn small danger" data-cancel="${o.id}">Cancel</button>` : ""}</div>`;
     const gives = o.makerGivesUsdc ? `${fmt(o.amountUsdc, 6)} USDC` : `${fmt(o.amountToken, o.tok.decimals)} ${esc(o.tok.symbol)}`;
@@ -1218,7 +1247,99 @@ function renderMine() {
       <span class="grow">${gives} <span class="faint">for</span> ${wants}<br><span class="faint" style="font-size:12px">${st}</span></span>
       ${live ? `<button class="btn small ghost" data-copy="${o.id}">Link</button> <button class="btn small danger" data-cancel="${o.id}">Cancel</button>` : ""}
     </div>`;
-  } catch (e) { return `<div class="list-item"><span class="mono faint">#${o.id}</span><span class="grow faint">This offer couldn't be shown.</span>${o.status === 1 ? `<button class="btn small danger" data-cancel="${o.id}">Cancel</button>` : ""}</div>`; } }).join("") : `<div class="empty">You have no offers yet.</div>`;
+  } catch (e) { return `<div class="list-item"><span class="mono faint">#${o.id}</span><span class="grow faint">This offer couldn't be shown.</span>${o.status === 1 ? `<button class="btn small danger" data-cancel="${o.id}">Cancel</button>` : ""}</div>`; } }).join("") : (forMe.length ? "" : `<div class="empty">You have no offers yet.</div>`));
+}
+
+/* ---------- counter-offers (Dec 2026) ---------- */
+// Site-only, no contract change: a counter-offer is an ordinary private offer (v2.1's taker field) from you to the
+// offer's maker, at your price, valid for 15 to 60 minutes. You give what they wanted and want what they gave. The
+// maker accepts by filling it, which can't happen without your funds being there (it's backed like any offer).
+function forMeOffers() { return account ? offers.filter(o => isLive(o) && !o.tok.bad && o.taker !== ZERO && sameAddr(o.taker, account) && !sameAddr(o.maker, account)) : []; }
+// Your own live offers this one answers: same token, and you'd pay with the asset your offer gives.
+function countered(c) { return offers.concat(myExtra).filter(o => isLive(o) && sameAddr(o.maker, account) && sameAddr(o.token, c.token) && o.makerGivesUsdc === !c.makerGivesUsdc); }
+function forMeRow(o) { try {
+  const d = o.tok.decimals, sym = esc(o.tok.symbol);
+  const gives = o.makerGivesUsdc ? `${fmt(o.amountUsdc, 6)} USDC` : `${fmt(o.amountToken, d)} ${sym}`;
+  const wants = o.makerGivesUsdc ? `${fmt(o.amountToken, d)} ${sym}` : `${fmt(o.amountUsdc, 6)} USDC`;
+  const mineTo = countered(o)[0];
+  let vs = "";
+  if (mineTo) {
+    const diff = (offerPx(o.amountUsdc, o.amountToken, d) / offerPx(mineTo.amountUsdc, mineTo.amountToken, d) - 1) * 100;
+    vs = ` · counter to your #${mineTo.id}, ${Math.abs(diff) < 0.05 ? "same price" : (diff > 0 ? "+" : "−") + Math.abs(diff).toFixed(Math.abs(diff) < 10 ? 1 : 0) + "% vs your price"}`;
+  }
+  return `<div class="list-item"><span class="mono faint">#${o.id}</span>
+    <span class="grow">${short(o.maker)} gives ${gives} <span class="faint">for</span> ${wants}<br><span class="faint" style="font-size:12px">${priceStr(o.amountUsdc, o.amountToken, d)} USDC per ${sym}${vs} · expires in ${expiryStr(o.expiresAt)}</span></span>
+    <button class="btn small primary" data-accept="${o.id}">Accept</button></div>`;
+} catch { return ""; } }
+let counterOf = null;
+function openCounter(id) {
+  const o = offers.find(x => x.id === id); if (!o || o.tok.bad || !isLive(o)) return;
+  counterOf = o;
+  const d = o.tok.decimals, sym = o.tok.symbol, youGiveUsdc = !o.makerGivesUsdc;
+  const theirGive = o.makerGivesUsdc ? `${fmt(o.amountUsdc, 6)} USDC` : `${fmt(o.amountToken, d)} ${esc(sym)}`;
+  const theirWant = o.makerGivesUsdc ? `${fmt(o.amountToken, d)} ${esc(sym)}` : `${fmt(o.amountUsdc, 6)} USDC`;
+  $("counterTitle").textContent = `Counter-offer to #${id}`;
+  $("counterTheirs").innerHTML = `${short(o.maker)} offers <b>${theirGive}</b> for <b>${theirWant}</b> (${priceStr(o.amountUsdc, o.amountToken, d)} USDC per ${esc(sym)}). Change the amounts to your price.`;
+  $("cGiveUnit").textContent = youGiveUsdc ? "USDC" : sym; $("cWantUnit").textContent = youGiveUsdc ? sym : "USDC";
+  $("cGive").value = youGiveUsdc ? ethers.formatUnits(o.amountUsdc, 6) : ethers.formatUnits(o.amountToken, d);
+  $("cWant").value = youGiveUsdc ? ethers.formatUnits(o.amountToken, d) : ethers.formatUnits(o.amountUsdc, 6);
+  counterPx(); $("counterDlg").showModal();
+}
+function counterAmounts() {
+  const o = counterOf; if (!o) return null;
+  const youGiveUsdc = !o.makerGivesUsdc;
+  try {
+    const g = $("cGive").value.trim().replace(/,/g, ""), w = $("cWant").value.trim().replace(/,/g, "");
+    const amountUsdc = ethers.parseUnits(youGiveUsdc ? g : w, 6), amountToken = ethers.parseUnits(youGiveUsdc ? w : g, o.tok.decimals);
+    return amountUsdc > 0n && amountToken > 0n ? { amountUsdc, amountToken, youGiveUsdc } : null;
+  } catch { return null; }
+}
+function counterPx() {
+  const o = counterOf, a = counterAmounts();
+  if (!o || !a) { $("cPrice").textContent = "Enter both amounts."; $("cSend").disabled = true; return; }
+  const d = o.tok.decimals, diff = (offerPx(a.amountUsdc, a.amountToken, d) / offerPx(o.amountUsdc, o.amountToken, d) - 1) * 100;
+  $("cPrice").textContent = `Your price: ${priceStr(a.amountUsdc, a.amountToken, d)} USDC per ${o.tok.symbol} (${Math.abs(diff) < 0.05 ? "the same as theirs" : (diff > 0 ? "+" : "−") + Math.abs(diff).toFixed(Math.abs(diff) < 10 ? 1 : 0) + "% vs theirs"})`;
+  $("cSend").disabled = false;
+}
+async function sendCounter() {
+  const o = counterOf, a = counterAmounts(); if (!o || !a) return;
+  if (!signer) { await connect(); if (!signer) return; }
+  if (sameAddr(o.maker, account)) { toast("That's your own offer.", "bad"); return; }
+  if (await isSanctioned(account)) { toast(SANCTION_MSG, "bad"); return; }
+  if (!(await regionOk())) return;
+  if (await isSanctioned(o.maker)) { toast("This maker's wallet is on a sanctions list, so a counter-offer can't be made for it.", "bad"); return; }
+  const giveTok = a.youGiveUsdc ? CFG.usdc : o.token, giveAmt = a.youGiveUsdc ? a.amountUsdc : a.amountToken;
+  const label = a.youGiveUsdc ? "USDC" : o.tok.symbol, dec = a.youGiveUsdc ? 6 : o.tok.decimals;
+  $("counterDlg").close();
+  const g = await commitmentGuard(a.youGiveUsdc, o.token, giveAmt, label); if (!g) return;
+  const bal = await new ethers.Contract(giveTok, ERC20_ABI, readProvider).balanceOf(account).catch(() => null);
+  if (bal !== null && bal < g.need) {
+    toast(`A counter-offer is backed by your wallet like any offer. You need ${fmt(g.need, dec)} ${label}${g.count ? ` (this plus your ${g.count} open offer${g.count > 1 ? "s" : ""} on it)` : ""}; you hold ${fmt(bal, dec)}.`, "bad"); return;
+  }
+  if (!(await approveIfNeeded(giveTok, g.need, label + (g.count ? ` (this counter + ${g.count} open)` : "")))) return;
+  const expiresAt = BigInt(Math.floor(Date.now() / 1000) + Number($("cExp").value));
+  const otc = new ethers.Contract(CFG.otc, OTC_ABI, signer);
+  const fn = a.youGiveUsdc ? "createOfferGivingUsdc" : "createOfferGivingToken";
+  const args = [o.token, a.amountToken, a.amountUsdc, o.maker, expiresAt, ...(V21 ? [Number(feeBps)] : [])];
+  const rc = await send("Counter-offer", () => otc[fn](...args));
+  if (rc) {
+    let newId = 0;
+    for (const lg of rc.logs) { try { const ev = otc.interface.parseLog(lg); if (ev && ev.name === "OfferCreated") newId = Number(ev.args.id); } catch {} }
+    await loadOffers();
+    if (newId) copyLink(newId, ` (counter-offer: send it to ${short(o.maker)}; it shows under their "My offers")`);
+  }
+}
+// Accepting fills the counter-offer. If it answers one of your own open offers, that offer uses the same funds,
+// so offer to cancel it first (two transactions) rather than leave it competing for them.
+async function acceptCounter(id) {
+  const c = offers.find(x => x.id === id); if (!c) return;
+  if (!signer) { await connect(); if (!signer) return; }
+  const mine = countered(c);
+  if (mine.length && window.confirm(`This answers your open offer${mine.length > 1 ? "s" : ""} ${mine.map(o => "#" + o.id).join(", ")}, which use${mine.length > 1 ? "" : "s"} the same funds.\n\nOK: cancel ${mine.length > 1 ? "them" : "it"} first, then accept (two transactions).\nCancel: accept only, and keep ${mine.length > 1 ? "them" : "it"} open (you'll need enough to back both).`)) {
+    for (const o of mine) { if (!(await send("Cancel #" + o.id, () => new ethers.Contract(CFG.otc, OTC_ABI, signer).cancelOffer(o.id)))) return; myExtra = myExtra.filter(x => x.id !== o.id); }
+    await loadOffers();
+  }
+  return doFill(id);
 }
 
 /* ---------- wallet ---------- */
@@ -1588,6 +1709,9 @@ function showTopup(need, bal, offerToken) {
   }).catch(() => {});
 }
 $("topupClose")?.addEventListener("click", () => $("topupDlg").close());
+$("counterClose").addEventListener("click", () => $("counterDlg").close());
+["cGive", "cWant"].forEach(id => $(id).addEventListener("input", counterPx));
+$("cSend").addEventListener("click", sendCounter);
 $("topupDlg")?.addEventListener("click", (e) => { if (e.target === $("topupDlg")) $("topupDlg").close(); });
 
 /* ---------- row actions ---------- */
@@ -1648,6 +1772,8 @@ document.addEventListener("click", e => {
   if (t.dataset.fill) doFill(Number(t.dataset.fill));
   else if (t.dataset.cancel) doCancel(Number(t.dataset.cancel));
   else if (t.dataset.copy) copyLink(Number(t.dataset.copy));
+  else if (t.dataset.counter) openCounter(Number(t.dataset.counter));
+  else if (t.dataset.accept) acceptCounter(Number(t.dataset.accept));
 });
 $("connectBtn").onclick = connect;
 $("refreshBtn").onclick = loadOffers;
