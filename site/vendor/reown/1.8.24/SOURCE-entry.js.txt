@@ -1,0 +1,39 @@
+// Chord OTC: WalletConnect through Reown AppKit 1.8.24, wallets only (no email or social logins, no swaps,
+// on-ramp or analytics). Built and self-hosted by Chord; loaded only when someone picks WalletConnect.
+import { createAppKit } from "@reown/appkit";
+import { EthersAdapter } from "@reown/appkit-adapter-ethers";
+import { defineChain } from "@reown/appkit/networks";
+
+let kit = null;
+export function init(cfg) {
+  if (kit) return kit;
+  const arc = defineChain({
+    id: cfg.chainId, caipNetworkId: "eip155:" + cfg.chainId, chainNamespace: "eip155", name: cfg.name,
+    nativeCurrency: { name: "USDC", symbol: "USDC", decimals: 18 },
+    rpcUrls: { default: { http: [cfg.rpc] } },
+    blockExplorers: { default: { name: "Arc explorer", url: cfg.explorer } },
+  });
+  kit = createAppKit({
+    adapters: [new EthersAdapter()], networks: [arc], defaultNetwork: arc, projectId: cfg.projectId,
+    metadata: { name: "Chord OTC", description: "Peer-to-peer OTC on Arc", url: location.origin, icons: [location.origin + "/icon-192.png"] },
+    features: { email: false, socials: false, emailShowWallets: false, analytics: false, swaps: false, onramp: false, send: false, history: false, connectMethodsOrder: ["wallet"], legalCheckbox: false },
+    enableWalletGuide: false, allowUnsupportedChain: false,
+    themeMode: "dark", themeVariables: { "--w3m-accent": "#d9b45a", "--w3m-border-radius-master": "2px", "--w3m-font-family": "Inter, system-ui, sans-serif" },
+  });
+  return kit;
+}
+// Opens the wallet list and resolves with an EIP-1193 provider once a wallet is connected (null if closed).
+export function connect(cfg) {
+  const k = init(cfg);
+  return new Promise((resolve) => {
+    let done = false;
+    const finish = (v) => { if (!done) { done = true; unsubA(); unsubS(); resolve(v); } };
+    const unsubA = k.subscribeAccount((a) => { if (a && a.isConnected && a.address) { const p = k.getWalletProvider(); if (p) finish(p); } });
+    const unsubS = k.subscribeState((s) => { if (s && s.open === false && !k.getIsConnectedState()) setTimeout(() => finish(null), 300); });
+    if (k.getIsConnectedState() && k.getWalletProvider()) return finish(k.getWalletProvider());
+    k.open({ view: "Connect" });
+  });
+}
+export async function disconnect() { if (kit) await kit.disconnect(); }
+export function onAccount(fn) { return kit ? kit.subscribeAccount(fn) : () => {}; }
+export function openAccount() { if (kit) kit.open({ view: "Account" }); }

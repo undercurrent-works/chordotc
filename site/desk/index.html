@@ -52,7 +52,8 @@ body{margin:0;min-height:100vh;color:var(--text);font:14px/1.55 Inter,system-ui,
 /* fine grain texture */
 body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.07;mix-blend-mode:overlay;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-body > *{position:relative;z-index:1}
+body > *:not(w3m-modal){position:relative;z-index:1}
+html body > w3m-modal{position:fixed!important;z-index:2147483000!important} /* WalletConnect sits above everything (suite.css may be cached with the old rule) */
 button,input,select{font:inherit;color:inherit}
 a{color:var(--gold);text-decoration:none} a:hover{text-decoration:underline}
 .mono{font-family:var(--mono);font-size:12.5px}
@@ -75,6 +76,13 @@ header{display:flex;align-items:center;gap:14px;padding:12px 28px;border-bottom:
 .btn:disabled{opacity:.42;cursor:not-allowed}
 .btn.primary{background:var(--metal);color:var(--gold-ink);border-color:transparent;font-weight:600;box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 6px 18px -8px rgba(217,180,90,.55)}
 .btn.primary:hover:not(:disabled){filter:brightness(1.06);transform:translateY(-1px)}
+/* Wallet choice (Dec 2026): browser wallet or WalletConnect, shown on computers that have a browser wallet. */
+.cwrap{position:relative;display:inline-block}
+.wmenu[hidden]{display:none}
+.wmenu{position:absolute;right:0;top:calc(100% + 8px);z-index:60;width:300px;background:var(--panel-2);border:1px solid var(--line-2);border-radius:12px;padding:6px;box-shadow:0 18px 40px -12px rgba(0,0,0,.7);display:flex;flex-direction:column;gap:4px}
+.wmenu button{display:block;width:100%;text-align:left;background:transparent;border:1px solid transparent;border-radius:9px;padding:10px 12px;color:inherit;cursor:pointer;font:inherit}
+.wmenu button:hover,.wmenu button:focus-visible{border-color:var(--line-2);background:rgba(255,255,255,.03)}
+.wmenu b{display:block;font-weight:600}.wmenu small{display:block;color:var(--faint);font-size:12.5px;margin-top:2px}
 .btn.small{padding:5px 11px;font-size:12.5px}
 .btn.ghost{background:transparent}
 .btn.danger{color:var(--bad);border-color:rgba(224,122,106,.35);background:transparent}
@@ -426,7 +434,11 @@ html::before{display:none}
   <span class="spacer"></span>
   <a class="chip em hide-sm" id="netName" href="#">Arc</a>
   <span class="chip hide-sm" id="netChip"><span class="dot" id="netDot"></span><span id="netText">Connecting…</span></span>
-  <button class="btn primary" id="connectBtn">Connect wallet</button>
+  <span class="cwrap" id="connectWrap"><button class="btn primary" id="connectBtn" aria-haspopup="true" aria-expanded="false">Connect wallet</button>
+    <span class="wmenu" id="walletMenu" role="menu" hidden>
+      <button type="button" role="menuitem" id="wmBrowser"><b>Browser wallet</b><small>MetaMask, Rabby and other extensions</small></button>
+      <button type="button" role="menuitem" id="wmWC"><b>WalletConnect</b><small>Scan with a phone wallet, or pick from 300+ wallets</small></button>
+    </span></span>
 </header>
 <div class="banner" id="legacyBanner" hidden><strong>Previous contract (v2).</strong> Fill or cancel offers made before the upgrade here. New offers are made on <a href="/desk/">the main desk</a>. Offers from the original escrow are on the <a href="/v1/">v1 page</a>.</div>
 <div class="banner bad" id="regionBanner" hidden><strong>Not available in your region.</strong> Chord OTC isn't offered in the US, the UK, mainland China, Cuba, Iran, North Korea or Syria, so creating and filling offers is switched off. You can still browse, and cancel any offers of your own. <a href="/how-it-works/#regions">Why</a></div>
@@ -1210,8 +1222,18 @@ function renderMine() {
 }
 
 /* ---------- wallet ---------- */
+// Two ways in (Dec 2026): a browser wallet (MetaMask, Rabby, a wallet app's own browser...) or WalletConnect for
+// phone wallets and anything else, through Reown AppKit 1.8.24 (wallets only: no email or social logins). AppKit is
+// built and hosted by Chord under /vendor/reown/ and only loads when someone picks WalletConnect.
+const WC_PROJECT = "a57d847f2fd41042d1b5f98e7c820191"; // Reown project id: a public client id, locked to chordotc.com
+let EP = null, viaWC = false, wcMod = null; // EP: the EIP-1193 provider in use
+const wcCfg = () => ({ chainId: CFG.chainId, name: CFG.name, rpc: CFG.rpc, explorer: CFG.explorer, projectId: WC_PROJECT });
+async function loadWC() {
+  if (!wcMod) { toast("Loading WalletConnect…", ""); wcMod = await import("/vendor/reown/1.8.24/appkit.js"); }
+  return wcMod;
+}
 async function ensureChain() {
-  const eth = window.ethereum;
+  const eth = EP || window.ethereum;
   const cur = await eth.request({ method: "eth_chainId" });
   if (parseInt(cur, 16) === CFG.chainId) return;
   try {
@@ -1225,34 +1247,60 @@ async function ensureChain() {
   }
 }
 const IS_MOBILE = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
-async function connect() {
-  if (!window.ethereum) {
-    // Phones: a normal mobile browser has no wallet. Reopen this exact page inside the MetaMask app's browser
-    // (installs MetaMask first if needed). Wallet apps with their own browser (Trust, Coinbase, Rabby...) work directly.
-    if (IS_MOBILE) {
-      toast("Opening this page in the MetaMask app…", "ok");
-      location.href = "https://metamask.app.link/dapp/" + location.host + location.pathname + location.search + location.hash;
-      return;
-    }
-    toast("No browser wallet found. Install MetaMask to trade.", "bad"); return;
-  }
+function disconnected() {
+  signer = null; account = null;
+  document.querySelectorAll(".crescent-link").forEach((a) => { a.href = "crescent/"; });
+  $("connectBtn").textContent = "Connect wallet";
+  renderOffers(); renderMine();
+}
+function watch(p) {
+  if (!p || p.__chordWatched) return; p.__chordWatched = true;
+  p.on?.("accountsChanged", (accs) => { if (p !== EP) return; if (!accs || !accs.length) return disconnected(); signer = null; account = null; useProvider(p, viaWC); });
+  p.on?.("chainChanged", () => { if (p === EP && !viaWC) location.reload(); });
+  p.on?.("disconnect", () => { if (p === EP && viaWC) { EP = null; viaWC = false; disconnected(); } });
+}
+async function useProvider(p, wc) {
+  EP = p; viaWC = wc; watch(p);
+  await ensureChain();
+  const bp = new ethers.BrowserProvider(EP);
+  signer = await bp.getSigner();
+  account = await signer.getAddress();
+  $("connectBtn").textContent = short(account);
+  if (await isSanctioned(account)) toast(SANCTION_MSG, "bad");
+  document.querySelectorAll(".crescent-link").forEach((a) => { a.href = "crescent/#activity=" + account; });
+  $("createHint").textContent = "";
+  renderOffers(); renderMine(); await readForm(); updateSummary();
+}
+async function connectBrowser() {
+  try { await window.ethereum.request({ method: "eth_requestAccounts" }); await useProvider(window.ethereum, false); }
+  catch (e) { toast(errMsg(e), "bad"); }
+}
+async function connectWC() {
   try {
-    await window.ethereum.request({ method: "eth_requestAccounts" });
-    await ensureChain();
-    const bp = new ethers.BrowserProvider(window.ethereum);
-    signer = await bp.getSigner();
-    account = await signer.getAddress();
-    $("connectBtn").textContent = short(account);
-    if (await isSanctioned(account)) toast(SANCTION_MSG, "bad");
-    document.querySelectorAll(".crescent-link").forEach((a) => { a.href = "crescent/#activity=" + account; });
-    $("createHint").textContent = "";
-    renderOffers(); renderMine(); await readForm(); updateSummary();
+    const m = await loadWC();
+    const p = await m.connect(wcCfg());
+    if (!p) return;
+    await useProvider(p, true);
   } catch (e) { toast(errMsg(e), "bad"); }
 }
-if (window.ethereum) {
-  window.ethereum.on?.("accountsChanged", () => { signer = null; account = null; document.querySelectorAll(".crescent-link").forEach((a) => { a.href = "crescent/"; }); $("connectBtn").textContent = "Connect wallet"; connect(); });
-  window.ethereum.on?.("chainChanged", () => location.reload());
+function walletMenu(open) {
+  const m = $("walletMenu"); if (!m) return;
+  m.hidden = !open; $("connectBtn").setAttribute("aria-expanded", String(open));
 }
+async function connect() {
+  // Already connected through WalletConnect: show its account panel (switch wallet or disconnect there).
+  if (account && viaWC && wcMod) { wcMod.openAccount(); return; }
+  // No browser wallet (a normal phone browser, or a desktop without an extension): straight to WalletConnect.
+  if (!window.ethereum) return connectWC();
+  // A wallet app's own browser on a phone: use it directly. On a computer, offer both.
+  if (IS_MOBILE || account) return connectBrowser();
+  walletMenu($("walletMenu").hidden);
+}
+$("wmBrowser").onclick = () => { walletMenu(false); connectBrowser(); };
+$("wmWC").onclick = () => { walletMenu(false); connectWC(); };
+document.addEventListener("click", (e) => { if (!e.target.closest("#connectWrap")) walletMenu(false); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") walletMenu(false); });
+if (window.ethereum) watch(window.ethereum);
 
 async function send(label, fn) {
   if (!signer) { await connect(); if (!signer) return null; }
