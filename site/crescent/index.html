@@ -370,6 +370,18 @@ html::before{display:none}
           <div class="tablewrap" id="invWrap"><table><thead><tr><th>Invoice or link</th><th>Due</th><th class="num">Amount</th><th>Status</th><th>Paid</th><th></th></tr></thead><tbody id="invBody"></tbody></table></div>
           <div class="addlink"><input id="addLinkIn" placeholder="Add a Crescent link made elsewhere (another browser, or an AI agent)" autocomplete="off" spellcheck="false" aria-label="Crescent link to add"><button class="btn small" id="addLinkBtn" type="button">Add</button></div>
           <div class="err" id="addLinkErr"></div>
+          <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:4px">
+            <button class="btn small" id="syncBtn" type="button">Copy to another device</button>
+            <button class="btn small" id="exportBtn" type="button">Export file</button>
+            <button class="btn small" id="importBtn" type="button">Import file</button>
+            <input type="file" id="importFile" accept=".json,application/json" hidden>
+          </div>
+          <div id="syncBox" hidden style="margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:14px">
+            <p class="note" style="margin:0 0 10px">Scan with your phone's camera, or send yourself this link and open it on the other device. It carries your saved links (every address), nothing else.</p>
+            <div id="syncQr" style="max-width:240px;background:#fff;padding:8px;border-radius:8px"></div>
+            <div class="linkbox" style="margin-top:10px"><input id="syncLink" readonly aria-label="Link that copies your saved links"><button class="btn small" id="syncCopy" type="button">Copy</button></div>
+          </div>
+          <div class="note" id="syncMsg" style="margin-top:6px"></div>
         </div>
         <div class="row" style="margin:22px 0 6px">
           <h3 style="font:600 22px var(--serif);margin:0">Recent transfers</h3>
@@ -1041,6 +1053,56 @@ $("addLinkBtn").onclick = () => {
   if (actState) { renderInvoices(); setRows(actState.rows); }
 };
 
+// ---- Copy saved links between devices (Dec 2026): a file, or a link/QR code, no server ----
+// The list is only the links themselves, deflated and base64url'd into #links=… so it never reaches a server
+// (a URL fragment isn't sent with the request).
+const bytesB64u = (u8) => { let s = ""; for (let i = 0; i < u8.length; i += 8192) s += String.fromCharCode(...u8.subarray(i, i + 8192)); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
+const b64uBytes = (str) => Uint8Array.from(atob(str.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+async function packLinks(urls) {
+  const raw = new TextEncoder().encode(JSON.stringify(urls));
+  return bytesB64u(new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer()));
+}
+async function unpackLinks(str) {
+  const text = await new Response(new Blob([b64uBytes(str)]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text();
+  const a = JSON.parse(text); return Array.isArray(a) ? a.filter((x) => typeof x === "string").slice(0, 200) : [];
+}
+function importLinks(urls) {
+  let added = 0;
+  const known = new Set(loadLinks().map((L) => L.url));
+  for (const u of urls) { const r = readLink(u); if (r && !known.has(r.url)) { rememberLink(u); known.add(r.url); added++; } }
+  return added;
+}
+function syncMsg(t) { $("syncMsg").textContent = t; }
+$("syncBtn").onclick = async () => {
+  const urls = loadLinks().map((L) => L.url);
+  if (!urls.length) { syncMsg("No saved links yet."); return; }
+  try {
+    const link = location.origin + location.pathname + "#links=" + await packLinks(urls);
+    $("syncLink").value = link; $("syncBox").hidden = false;
+    if (link.length <= 2300) { const qr = qrcode(0, "L"); qr.addData(link); qr.make(); $("syncQr").innerHTML = qr.createSvgTag({ cellSize: 3, margin: 2, scalable: true }); $("syncQr").hidden = false; }
+    else { $("syncQr").hidden = true; syncMsg("Too many links for a QR code: copy the link instead, or use Export file."); }
+  } catch { syncMsg("This browser can't pack the list; use Export file instead."); }
+};
+$("syncCopy").onclick = () => navigator.clipboard.writeText($("syncLink").value).then(() => { $("syncCopy").textContent = "Copied"; setTimeout(() => $("syncCopy").textContent = "Copy", 1500); });
+$("exportBtn").onclick = () => {
+  const urls = loadLinks().map((L) => L.url);
+  if (!urls.length) { syncMsg("No saved links yet."); return; }
+  const blob = new Blob([JSON.stringify({ app: "crescent", v: 1, saved: new Date().toISOString(), links: urls }, null, 2)], { type: "application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `crescent-links-${new Date().toISOString().slice(0, 10)}.json`; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  syncMsg(`Exported ${urls.length} ${urls.length === 1 ? "link" : "links"}.`);
+};
+$("importBtn").onclick = () => $("importFile").click();
+$("importFile").onchange = async () => {
+  const f = $("importFile").files[0]; $("importFile").value = ""; if (!f) return;
+  try {
+    const j = JSON.parse(await f.text());
+    const added = importLinks(Array.isArray(j) ? j : Array.isArray(j.links) ? j.links : []);
+    syncMsg(added ? `Imported ${added} new ${added === 1 ? "link" : "links"}.` : "Nothing new to import.");
+    if (actState) { renderInvoices(); setRows(actState.rows); }
+  } catch { syncMsg("That file isn't a Crescent links export."); }
+};
+
 // ---- Activity ----
 let actState = null;
 function setRows(rows) {
@@ -1189,6 +1251,18 @@ $("csvBtn").onclick = () => {
   const q = new URLSearchParams(location.search);
   if (q.get("to")) { payerView(q); return; }
   const h = location.hash;
+  if (h.startsWith("#links=")) {
+    history.replaceState(null, "", location.pathname + "#activity");
+    showTab("act");
+    unpackLinks(h.slice(7)).then((urls) => {
+      const added = importLinks(urls);
+      syncMsg(added ? `Copied ${added} saved ${added === 1 ? "link" : "links"} to this device.` : "These links were already saved on this device.");
+      $("actErr").textContent = added ? `Copied ${added} saved ${added === 1 ? "link" : "links"} to this device. Look up your address to see them.` : "";
+      const tos = [...new Set(loadLinks().map((L) => L.to))];
+      if (tos.length === 1) { $("aAddr").value = tos[0]; lookUp(tos[0]); }
+    }).catch(() => { $("actErr").textContent = "That sync link is broken. Make a new one on the other device."; });
+    return;
+  }
   if (h.startsWith("#activity")) {
     showTab("act");
     const m = h.match(/^#activity=(0x[0-9a-fA-F]{40})$/);
