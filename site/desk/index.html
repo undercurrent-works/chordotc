@@ -1241,7 +1241,8 @@ function renderMine() {
     if (o.tok.bad) return `<div class="list-item"><span class="mono faint">#${o.id}</span><span class="grow">Offer in an unsupported token ${link("address/" + o.token, short(o.token))}</span>${live ? `<button class="btn small danger" data-cancel="${o.id}">Cancel</button>` : ""}</div>`;
     const gives = o.makerGivesUsdc ? `${fmt(o.amountUsdc, 6)} USDC` : `${fmt(o.amountToken, o.tok.decimals)} ${esc(o.tok.symbol)}`;
     const wants = o.makerGivesUsdc ? `${fmt(o.amountToken, o.tok.decimals)} ${esc(o.tok.symbol)}` : `${fmt(o.amountUsdc, 6)} USDC`;
-    const st = live && !isLive(o) ? "Expired" : live && o.ready === false ? "Open, but not fillable right now. Cancel it if you no longer want it: it becomes fillable again at this price if your balance and approval come back, including if someone else sends you the difference" : STATUS[o.status];
+    const to = live && isLive(o) && o.taker !== ZERO ? `Private for ${short(o.taker)}${o.expiresAt ? ", expires in " + expiryStr(o.expiresAt) : ""}. ` : "";
+    const st = live && !isLive(o) ? "Expired" : to ? to + "Open" : live && o.ready === false ? "Open, but not fillable right now. Cancel it if you no longer want it: it becomes fillable again at this price if your balance and approval come back, including if someone else sends you the difference" : STATUS[o.status];
     return `<div class="list-item">
       <span class="mono faint">#${o.id}</span>
       <span class="grow">${gives} <span class="faint">for</span> ${wants}<br><span class="faint" style="font-size:12px">${st}</span></span>
@@ -1303,6 +1304,7 @@ function counterPx() {
 }
 async function sendCounter() {
   const o = counterOf, a = counterAmounts(); if (!o || !a) return;
+  $("counterDlg").close(); // close first, so "Before you trade" and the wallet never open on top of it
   if (!signer) { await connect(); if (!signer) return; }
   if (sameAddr(o.maker, account)) { toast("That's your own offer.", "bad"); return; }
   if (await isSanctioned(account)) { toast(SANCTION_MSG, "bad"); return; }
@@ -1310,8 +1312,10 @@ async function sendCounter() {
   if (await isSanctioned(o.maker)) { toast("This maker's wallet is on a sanctions list, so a counter-offer can't be made for it.", "bad"); return; }
   const giveTok = a.youGiveUsdc ? CFG.usdc : o.token, giveAmt = a.youGiveUsdc ? a.amountUsdc : a.amountToken;
   const label = a.youGiveUsdc ? "USDC" : o.tok.symbol, dec = a.youGiveUsdc ? 6 : o.tok.decimals;
-  $("counterDlg").close();
-  const g = await commitmentGuard(a.youGiveUsdc, o.token, giveAmt, label); if (!g) return;
+  const wait = toast("Counter-offer: checking your balance and open offers…", "", null, true);
+  const g = await commitmentGuard(a.youGiveUsdc, o.token, giveAmt, label);
+  wait.remove?.();
+  if (!g) return;
   const bal = await new ethers.Contract(giveTok, ERC20_ABI, readProvider).balanceOf(account).catch(() => null);
   if (bal !== null && bal < g.need) {
     toast(`A counter-offer is backed by your wallet like any offer. You need ${fmt(g.need, dec)} ${label}${g.count ? ` (this plus your ${g.count} open offer${g.count > 1 ? "s" : ""} on it)` : ""}; you hold ${fmt(bal, dec)}.`, "bad"); return;
