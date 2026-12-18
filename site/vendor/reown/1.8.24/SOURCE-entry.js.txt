@@ -15,7 +15,7 @@ export function init(cfg) {
   });
   kit = createAppKit({
     adapters: [new EthersAdapter()], networks: [arc], defaultNetwork: arc, projectId: cfg.projectId,
-    metadata: { name: "Chord OTC", description: "Peer-to-peer OTC on Arc", url: location.origin, icons: [location.origin + "/icon-192.png"] },
+    metadata: { name: "Chord OTC", description: "Peer-to-peer OTC on Arc", url: location.origin, icons: [location.origin + "/icon-512.png"] },
     features: { email: false, socials: false, emailShowWallets: false, analytics: false, swaps: false, onramp: false, send: false, history: false, connectMethodsOrder: ["wallet"], legalCheckbox: false },
     enableWalletGuide: false, allowUnsupportedChain: false,
     themeMode: "dark", themeVariables: { "--w3m-accent": "#d9b45a", "--w3m-border-radius-master": "2px", "--w3m-font-family": "Inter, system-ui, sans-serif" },
