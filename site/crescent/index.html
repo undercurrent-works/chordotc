@@ -251,7 +251,7 @@ html::before{display:none}
       <div class="err" id="payErr"></div>
       <p class="note" id="noWallet" hidden>No wallet found in this browser. On a phone, open this link inside your wallet app's browser (MetaMask, Rabby and others have one). Or send exactly the amount above to the address from any wallet; this page will still show when it arrives.</p>
       <div class="buybox" id="xBox" hidden>
-        <p><b>Your USDC is on another chain?</b> Pay from Ethereum, Base, Arbitrum and others. Circle's bridge (CCTP) moves it to Arc and delivers it straight to their address, usually within a minute. You sign on the chain you pay from and don't need anything on Arc.</p>
+        <p id="xIntro"><b>Your USDC is on another chain?</b> Pay from Ethereum, Base, Arbitrum and others. Circle's bridge (CCTP) moves it to Arc and delivers it straight to their address, usually within a minute. You sign on the chain you pay from and don't need anything on Arc.</p>
         <div class="buyrow">
           <select id="xChain" aria-label="Chain you pay from"></select>
           <button class="btn" id="xQuote" type="button">Check the cost</button>
@@ -582,11 +582,15 @@ function watchPayment(statusEl, textEl, token, to, amount, fromBlock, onPaid, on
   const found = (hit) => {
     stopped = true;
     rememberPaid(key, hit);
-    const when = hit.time ? new Date(hit.time).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
-    set("paid", `<b>Paid ✓</b>&nbsp;${fmt(amount, token.dec)} ${token.sym} received from <span class="mono">${short(hit.from)}</span>${when ? " on " + when : ""} · <a href="${CFG.explorer}/tx/${hit.tx}" target="_blank" rel="noopener">view transaction</a>`);
+    textEl._render = () => {
+      const when = hit.time ? new Date(hit.time).toLocaleString(pageLocale(), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
+      set("paid", `<b>${esc(tp("paid"))}</b>&nbsp;${tp("recv", { amt: fmt(amount, token.dec) + " " + esc(token.sym), from: `<span class="mono">${short(hit.from)}</span>` })}${when ? " " + esc(tp("on", { when })) : ""} · <a href="${CFG.explorer}/tx/${hit.tx}" target="_blank" rel="noopener">${esc(tp("viewTx"))}</a>`);
+    };
+    textEl._render();
     if (onPaid) onPaid(hit);
   };
-  set("", "Watching for the payment…");
+  textEl._render = () => set("", esc(tp("watching")));
+  textEl._render();
   (async () => {
     // A payment this browser already saw: confirm it on chain, then show it straight away.
     try { const st = JSON.parse(localStorage.getItem(key) || "null"); if (st && st.tx) { const ok = await checkTx(st.tx, token, to, amount, fromBlock); if (ok) return found(ok); } } catch {}
@@ -596,7 +600,7 @@ function watchPayment(statusEl, textEl, token, to, amount, fromBlock, onPaid, on
       let latest;
       try { latest = await rp.getBlockNumber(); } catch { latest = null; }
       if (latest !== null && fromBlock > latest + 10) {
-        set("fail", "This link's start block is in the future, so it can't be checked. Ask the sender for a new link.");
+        (textEl._render = null), set("fail", "This link's start block is in the future, so it can't be checked. Ask the sender for a new link.");
         if (onInvalid) onInvalid();
         return;
       }
@@ -633,7 +637,7 @@ function watchPayment(statusEl, textEl, token, to, amount, fromBlock, onPaid, on
         }
         fails = 0;
       } catch (e) {
-        if (++fails >= 3) set("fail", "Can't reach Arc right now. Retrying…");
+        if (++fails >= 3) (textEl._render = null), set("fail", "Can't reach Arc right now. Retrying…");
       }
       await sleep(15000);
     }
@@ -788,6 +792,106 @@ $("seeAll").onclick = (e) => {
 $("copyLink").onclick = () => navigator.clipboard.writeText($("gLink").value).then(() => { $("copyLink").textContent = "Copied"; setTimeout(() => $("copyLink").textContent = "Copy", 1500); });
 
 // ---- Payer view ----
+// Words on the payer's page outside the invoice: plain link title, the pay-from-another-chain box and the payment
+// status. Same 12 languages as invoices (INV_T has the shared buttons and labels).
+const PG_T = {
+  en: { noWallet: "No wallet found in this browser. On a phone, open this link inside your wallet app's browser (MetaMask, Rabby and others have one). Or send exactly the amount above to the address from any wallet; this page will still show when it arrives.", needWallet: "This needs a browser wallet (MetaMask, Rabby and others), or open the link in your wallet app's browser.", reqTitle: "Payment request", reqLede: "Someone has asked you to pay them on Arc mainnet. The payment goes straight from your wallet to their address. Nothing is held in between.", alreadyPaid: "Already paid", copied: "Copied",
+    xIntro: "<b>Your USDC is on another chain?</b> Pay from Ethereum, Base, Arbitrum and others. Circle's bridge (CCTP) moves it to Arc and delivers it straight to their address, usually within a minute. You sign on the chain you pay from and don't need anything on Arc.",
+    xFrom: "Pay from {chain}", xCheck: "Check the cost", xChecking: "Checking…", xPay: "Pay {amt} USDC from {chain}", xRetry: "Retry delivery", xReceive: "They receive", xFees: "Circle bridge and delivery fees", xOurFee: "Crescent fee", xYouPay: "You pay on {chain}", xGas: "Plus gas on {chain}", xGasVal: "a little {gas}",
+    xNote: "Crescent's fee is 0.10 USDC per payment from another chain (Circle keeps 10% of it); paying on Arc stays free. Circle's fees are shown before you sign and are usually a few cents, plus normal gas on your chain. Crescent never holds the money.",
+    sApprove: "Approve USDC", sBurn: "Send on your chain", sAttest: "Circle confirms the transfer", sMint: "Delivered on Arc", xSent: "Sent. This page marks the request paid as soon as it lands on Arc.",
+    watching: "Watching for the payment…", paid: "Paid ✓", recv: "{amt} received from {from}", on: "on {when}", viewTx: "view transaction", how: "How it works" },
+  es: { noWallet: "No hay ninguna wallet en este navegador. En el móvil, abre este enlace dentro del navegador de tu app de wallet (MetaMask, Rabby y otras lo tienen). O envía exactamente el importe de arriba a la dirección desde cualquier wallet; esta página mostrará cuándo llega.", needWallet: "Necesitas una wallet de navegador (MetaMask, Rabby y otras), o abre el enlace en el navegador de tu app de wallet.", reqTitle: "Solicitud de pago", reqLede: "Alguien te ha pedido que le pagues en Arc mainnet. El pago va directo de tu wallet a su dirección. Nada queda retenido en medio.", alreadyPaid: "Ya pagado", copied: "Copiado",
+    xIntro: "<b>¿Tu USDC está en otra red?</b> Paga desde Ethereum, Base, Arbitrum y otras. El bridge de Circle (CCTP) lo lleva a Arc y lo entrega directo en su dirección, normalmente en menos de un minuto. Firmas en la red desde la que pagas y no necesitas nada en Arc.",
+    xFrom: "Pagar desde {chain}", xCheck: "Ver el coste", xChecking: "Comprobando…", xPay: "Pagar {amt} USDC desde {chain}", xRetry: "Reintentar entrega", xReceive: "Reciben", xFees: "Comisiones del bridge y entrega de Circle", xOurFee: "Comisión de Crescent", xYouPay: "Pagas en {chain}", xGas: "Más gas en {chain}", xGasVal: "un poco de {gas}",
+    xNote: "La comisión de Crescent es de 0,10 USDC por pago desde otra red (Circle se queda el 10 %); pagar en Arc sigue siendo gratis. Las comisiones de Circle se muestran antes de firmar y suelen ser unos céntimos, más el gas normal de tu red. Crescent nunca retiene el dinero.",
+    sApprove: "Aprobar USDC", sBurn: "Envío en tu red", sAttest: "Circle confirma la transferencia", sMint: "Entregado en Arc", xSent: "Enviado. Esta página marcará la solicitud como pagada en cuanto llegue a Arc.",
+    watching: "Esperando el pago…", paid: "Pagado ✓", recv: "{amt} recibidos de {from}", on: "el {when}", viewTx: "ver transacción", how: "Cómo funciona" },
+  pt: { noWallet: "Nenhuma carteira encontrada neste navegador. No celular, abra este link no navegador do app da sua carteira (MetaMask, Rabby e outras têm um). Ou envie exatamente o valor acima para o endereço a partir de qualquer carteira; esta página mostra quando chegar.", needWallet: "É preciso uma carteira de navegador (MetaMask, Rabby e outras), ou abra o link no navegador do app da sua carteira.", reqTitle: "Pedido de pagamento", reqLede: "Alguém pediu que você pague na Arc mainnet. O pagamento vai direto da sua carteira para o endereço da pessoa. Nada fica retido no meio.", alreadyPaid: "Já pago", copied: "Copiado",
+    xIntro: "<b>Seu USDC está em outra rede?</b> Pague a partir de Ethereum, Base, Arbitrum e outras. A ponte da Circle (CCTP) leva para a Arc e entrega direto no endereço, geralmente em menos de um minuto. Você assina na rede de onde paga e não precisa de nada na Arc.",
+    xFrom: "Pagar pela {chain}", xCheck: "Ver o custo", xChecking: "Verificando…", xPay: "Pagar {amt} USDC pela {chain}", xRetry: "Tentar entrega de novo", xReceive: "Recebem", xFees: "Taxas de ponte e entrega da Circle", xOurFee: "Taxa da Crescent", xYouPay: "Você paga na {chain}", xGas: "Mais gas na {chain}", xGasVal: "um pouco de {gas}",
+    xNote: "A taxa da Crescent é 0,10 USDC por pagamento vindo de outra rede (a Circle fica com 10%); pagar na Arc continua grátis. As taxas da Circle aparecem antes de assinar e costumam ser alguns centavos, mais o gas normal da sua rede. A Crescent nunca fica com o dinheiro.",
+    sApprove: "Aprovar USDC", sBurn: "Envio na sua rede", sAttest: "A Circle confirma a transferência", sMint: "Entregue na Arc", xSent: "Enviado. Esta página marca o pedido como pago assim que chegar na Arc.",
+    watching: "Aguardando o pagamento…", paid: "Pago ✓", recv: "{amt} recebidos de {from}", on: "em {when}", viewTx: "ver transação", how: "Como funciona" },
+  fr: { noWallet: "Aucun wallet trouvé dans ce navigateur. Sur mobile, ouvrez ce lien dans le navigateur de votre app wallet (MetaMask, Rabby et d'autres en ont un). Ou envoyez exactement le montant ci-dessus à l'adresse depuis n'importe quel wallet ; cette page indiquera son arrivée.", needWallet: "Il faut un wallet de navigateur (MetaMask, Rabby et d'autres), ou ouvrez le lien dans le navigateur de votre app wallet.", reqTitle: "Demande de paiement", reqLede: "Quelqu'un vous demande de le payer sur Arc mainnet. Le paiement va directement de votre wallet à son adresse. Rien n'est retenu entre les deux.", alreadyPaid: "Déjà payé", copied: "Copié",
+    xIntro: "<b>Vos USDC sont sur une autre chaîne ?</b> Payez depuis Ethereum, Base, Arbitrum et d'autres. Le bridge de Circle (CCTP) les amène sur Arc et les livre directement à leur adresse, en général en moins d'une minute. Vous signez sur la chaîne d'où vous payez, sans rien sur Arc.",
+    xFrom: "Payer depuis {chain}", xCheck: "Voir le coût", xChecking: "Vérification…", xPay: "Payer {amt} USDC depuis {chain}", xRetry: "Relancer la livraison", xReceive: "Ils reçoivent", xFees: "Frais de bridge et de livraison Circle", xOurFee: "Frais Crescent", xYouPay: "Vous payez sur {chain}", xGas: "Plus le gas sur {chain}", xGasVal: "un peu de {gas}",
+    xNote: "Les frais de Crescent sont de 0,10 USDC par paiement depuis une autre chaîne (Circle en garde 10 %) ; payer sur Arc reste gratuit. Les frais de Circle s'affichent avant la signature et font en général quelques centimes, plus le gas normal de votre chaîne. Crescent ne détient jamais l'argent.",
+    sApprove: "Approuver les USDC", sBurn: "Envoi sur votre chaîne", sAttest: "Circle confirme le transfert", sMint: "Livré sur Arc", xSent: "Envoyé. Cette page marquera la demande comme payée dès l'arrivée sur Arc.",
+    watching: "En attente du paiement…", paid: "Payé ✓", recv: "{amt} reçus de {from}", on: "le {when}", viewTx: "voir la transaction", how: "Comment ça marche" },
+  de: { noWallet: "Keine Wallet in diesem Browser gefunden. Öffnen Sie den Link auf dem Handy im Browser Ihrer Wallet-App (MetaMask, Rabby und andere haben einen). Oder senden Sie genau den Betrag oben von einer beliebigen Wallet an die Adresse; diese Seite zeigt, wann er ankommt.", needWallet: "Dafür brauchen Sie eine Browser-Wallet (MetaMask, Rabby und andere) oder öffnen den Link im Browser Ihrer Wallet-App.", reqTitle: "Zahlungsanforderung", reqLede: "Jemand bittet Sie um eine Zahlung im Arc Mainnet. Die Zahlung geht direkt von Ihrer Wallet an seine Adresse. Nichts wird zwischengehalten.", alreadyPaid: "Bereits bezahlt", copied: "Kopiert",
+    xIntro: "<b>Ihre USDC liegen auf einer anderen Chain?</b> Zahlen Sie von Ethereum, Base, Arbitrum und anderen. Circles Bridge (CCTP) bringt sie zu Arc und liefert sie direkt an die Adresse, meist in unter einer Minute. Sie unterschreiben auf Ihrer Chain und brauchen nichts auf Arc.",
+    xFrom: "Von {chain} zahlen", xCheck: "Kosten prüfen", xChecking: "Wird geprüft…", xPay: "{amt} USDC von {chain} zahlen", xRetry: "Zustellung erneut versuchen", xReceive: "Empfänger erhält", xFees: "Circle Bridge- und Zustellgebühren", xOurFee: "Crescent-Gebühr", xYouPay: "Sie zahlen auf {chain}", xGas: "Plus Gas auf {chain}", xGasVal: "etwas {gas}",
+    xNote: "Die Crescent-Gebühr beträgt 0,10 USDC pro Zahlung von einer anderen Chain (Circle behält 10 %); auf Arc bleibt Zahlen kostenlos. Circles Gebühren sehen Sie vor dem Unterschreiben, meist ein paar Cent, plus normales Gas auf Ihrer Chain. Crescent hält das Geld nie.",
+    sApprove: "USDC freigeben", sBurn: "Senden auf Ihrer Chain", sAttest: "Circle bestätigt die Überweisung", sMint: "Auf Arc zugestellt", xSent: "Gesendet. Diese Seite markiert die Anforderung als bezahlt, sobald es auf Arc ankommt.",
+    watching: "Warte auf die Zahlung…", paid: "Bezahlt ✓", recv: "{amt} erhalten von {from}", on: "am {when}", viewTx: "Transaktion ansehen", how: "So funktioniert es" },
+  zh: { noWallet: "此浏览器中未找到钱包。在手机上，请在钱包应用的内置浏览器中打开此链接（MetaMask、Rabby 等都有）。也可以从任何钱包向该地址准确转入上方金额，到账后本页面仍会显示。", needWallet: "需要浏览器钱包（MetaMask、Rabby 等），或在钱包应用的内置浏览器中打开此链接。", reqTitle: "付款请求", reqLede: "有人请你在 Arc 主网上向其付款。付款从你的钱包直接到对方地址，中间不托管任何资金。", alreadyPaid: "已付款", copied: "已复制",
+    xIntro: "<b>你的 USDC 在其他链上？</b>可从 Ethereum、Base、Arbitrum 等链付款。Circle 的跨链桥（CCTP）将其转到 Arc 并直接送达对方地址，通常一分钟内完成。你只需在付款的链上签名，无需在 Arc 上持有任何资产。",
+    xFrom: "从 {chain} 付款", xCheck: "查看费用", xChecking: "正在查询…", xPay: "从 {chain} 支付 {amt} USDC", xRetry: "重试送达", xReceive: "对方收到", xFees: "Circle 跨链和送达费用", xOurFee: "Crescent 费用", xYouPay: "你在 {chain} 上支付", xGas: "另加 {chain} 上的 gas", xGasVal: "少量 {gas}",
+    xNote: "从其他链付款，Crescent 每笔收取 0.10 USDC（Circle 留取其中 10%）；在 Arc 上付款仍然免费。Circle 的费用会在签名前显示，通常只有几美分，另加你所在链的正常 gas。Crescent 从不持有资金。",
+    sApprove: "授权 USDC", sBurn: "在你的链上发送", sAttest: "Circle 确认转账", sMint: "已送达 Arc", xSent: "已发送。资金到达 Arc 后，本页会立即标记为已付款。",
+    watching: "正在等待付款…", paid: "已付款 ✓", recv: "已收到来自 {from} 的 {amt}", on: "于 {when}", viewTx: "查看交易", how: "如何运作" },
+  ja: { noWallet: "このブラウザにウォレットがありません。スマホではウォレットアプリ内のブラウザでこのリンクを開いてください（MetaMask、Rabby などにあります）。または任意のウォレットから上記の金額をちょうどそのアドレスへ送ってください。届くとこのページに表示されます。", needWallet: "ブラウザウォレット（MetaMask、Rabby など）が必要です。またはウォレットアプリ内のブラウザでリンクを開いてください。", reqTitle: "支払いリクエスト", reqLede: "Arc メインネットでの支払いを依頼されています。支払いはあなたのウォレットから相手のアドレスへ直接送られ、間で預かることはありません。", alreadyPaid: "支払済み", copied: "コピーしました",
+    xIntro: "<b>USDC が別のチェーンにありますか？</b>Ethereum、Base、Arbitrum などから支払えます。Circle のブリッジ（CCTP）が Arc へ移し、相手のアドレスへ直接届けます。通常 1 分以内です。署名は支払うチェーンで行い、Arc 側には何も必要ありません。",
+    xFrom: "{chain} から支払う", xCheck: "費用を確認", xChecking: "確認中…", xPay: "{chain} から {amt} USDC を支払う", xRetry: "配送を再試行", xReceive: "相手の受取額", xFees: "Circle のブリッジ・配送手数料", xOurFee: "Crescent 手数料", xYouPay: "{chain} での支払額", xGas: "{chain} のガス代", xGasVal: "少額の {gas}",
+    xNote: "別チェーンからの支払いには 1 件 0.10 USDC の Crescent 手数料がかかります（うち 10% は Circle）。Arc での支払いは無料です。Circle の手数料は署名前に表示され、通常は数セント程度で、別途そのチェーンの通常のガス代がかかります。Crescent が資金を預かることはありません。",
+    sApprove: "USDC を承認", sBurn: "あなたのチェーンで送信", sAttest: "Circle が送金を確認", sMint: "Arc に到着", xSent: "送信しました。Arc に届き次第、このページで支払済みになります。",
+    watching: "支払いを待っています…", paid: "支払済み ✓", recv: "{from} から {amt} を受け取りました", on: "{when}", viewTx: "取引を見る", how: "仕組み" },
+  ko: { noWallet: "이 브라우저에서 지갑을 찾을 수 없습니다. 휴대폰에서는 지갑 앱의 내장 브라우저에서 이 링크를 여세요(MetaMask, Rabby 등에 있음). 또는 아무 지갑에서 위 금액을 정확히 이 주소로 보내세요. 도착하면 이 페이지에 표시됩니다.", needWallet: "브라우저 지갑(MetaMask, Rabby 등)이 필요합니다. 또는 지갑 앱의 내장 브라우저에서 링크를 여세요.", reqTitle: "지급 요청", reqLede: "Arc 메인넷에서 지급해 달라는 요청을 받았습니다. 지급은 내 지갑에서 상대방 주소로 바로 갑니다. 중간에 보관되는 것은 없습니다.", alreadyPaid: "지급 완료", copied: "복사됨",
+    xIntro: "<b>USDC가 다른 체인에 있나요?</b> Ethereum, Base, Arbitrum 등에서 지급할 수 있습니다. Circle 브리지(CCTP)가 Arc로 옮겨 상대방 주소로 바로 전달하며, 보통 1분 안에 끝납니다. 지급하는 체인에서 서명만 하면 되고 Arc에는 아무것도 필요 없습니다.",
+    xFrom: "{chain}에서 지급", xCheck: "비용 확인", xChecking: "확인 중…", xPay: "{chain}에서 {amt} USDC 지급", xRetry: "전달 다시 시도", xReceive: "상대방 수령액", xFees: "Circle 브리지 및 전달 수수료", xOurFee: "Crescent 수수료", xYouPay: "{chain}에서 지급할 금액", xGas: "{chain} 가스비 별도", xGasVal: "약간의 {gas}",
+    xNote: "다른 체인에서 지급하면 건당 0.10 USDC의 Crescent 수수료가 있습니다(그중 10%는 Circle 몫). Arc에서 지급하면 무료입니다. Circle 수수료는 서명 전에 표시되며 보통 몇 센트이고, 해당 체인의 일반 가스비가 더해집니다. Crescent는 자금을 보관하지 않습니다.",
+    sApprove: "USDC 승인", sBurn: "내 체인에서 전송", sAttest: "Circle이 전송 확인", sMint: "Arc에 도착", xSent: "전송했습니다. Arc에 도착하는 즉시 이 페이지에 지급 완료로 표시됩니다.",
+    watching: "지급을 기다리는 중…", paid: "지급 완료 ✓", recv: "{from}에게서 {amt} 받음", on: "{when}", viewTx: "거래 보기", how: "작동 방식" },
+  th: { noWallet: "ไม่พบกระเป๋าเงินในเบราว์เซอร์นี้ บนมือถือให้เปิดลิงก์นี้ในเบราว์เซอร์ของแอปกระเป๋าเงิน (MetaMask, Rabby และอื่นๆ มีให้) หรือโอนยอดด้านบนให้ตรงทุกหลักไปยังที่อยู่นี้จากกระเป๋าใดก็ได้ หน้านี้จะแสดงเมื่อเงินเข้า", needWallet: "ต้องใช้กระเป๋าเงินบนเบราว์เซอร์ (MetaMask, Rabby และอื่นๆ) หรือเปิดลิงก์ในเบราว์เซอร์ของแอปกระเป๋าเงิน", reqTitle: "คำขอชำระเงิน", reqLede: "มีคนขอให้คุณชำระเงินบน Arc mainnet เงินจะไปจากกระเป๋าของคุณถึงที่อยู่ของผู้รับโดยตรง ไม่มีการถือเงินไว้ระหว่างทาง", alreadyPaid: "ชำระแล้ว", copied: "คัดลอกแล้ว",
+    xIntro: "<b>USDC ของคุณอยู่บนเชนอื่นหรือไม่?</b> ชำระจาก Ethereum, Base, Arbitrum และอื่นๆ ได้ บริดจ์ของ Circle (CCTP) จะย้ายไปยัง Arc และส่งถึงที่อยู่ของผู้รับโดยตรง ปกติภายในหนึ่งนาที คุณเซ็นบนเชนที่ใช้ชำระ ไม่ต้องมีอะไรบน Arc",
+    xFrom: "ชำระจาก {chain}", xCheck: "ดูค่าใช้จ่าย", xChecking: "กำลังตรวจสอบ…", xPay: "ชำระ {amt} USDC จาก {chain}", xRetry: "ลองส่งอีกครั้ง", xReceive: "ผู้รับได้รับ", xFees: "ค่าบริดจ์และค่าส่งของ Circle", xOurFee: "ค่าธรรมเนียม Crescent", xYouPay: "คุณจ่ายบน {chain}", xGas: "บวกค่า gas บน {chain}", xGasVal: "{gas} เล็กน้อย",
+    xNote: "ค่าธรรมเนียม Crescent คือ 0.10 USDC ต่อการชำระจากเชนอื่น (Circle ได้ 10%) ชำระบน Arc ยังฟรี ค่าธรรมเนียมของ Circle จะแสดงก่อนเซ็น ปกติเพียงไม่กี่เซนต์ บวกค่า gas ปกติบนเชนของคุณ Crescent ไม่เคยถือเงินไว้",
+    sApprove: "อนุมัติ USDC", sBurn: "ส่งบนเชนของคุณ", sAttest: "Circle ยืนยันการโอน", sMint: "ส่งถึง Arc แล้ว", xSent: "ส่งแล้ว หน้านี้จะแสดงว่าชำระแล้วทันทีที่เงินถึง Arc",
+    watching: "กำลังรอการชำระเงิน…", paid: "ชำระแล้ว ✓", recv: "ได้รับ {amt} จาก {from}", on: "เมื่อ {when}", viewTx: "ดูธุรกรรม", how: "วิธีการทำงาน" },
+  vi: { noWallet: "Không tìm thấy ví trong trình duyệt này. Trên điện thoại, hãy mở liên kết trong trình duyệt của ứng dụng ví (MetaMask, Rabby và các ví khác đều có). Hoặc gửi đúng số tiền phía trên đến địa chỉ từ bất kỳ ví nào; trang này vẫn hiện khi tiền đến.", needWallet: "Cần ví trình duyệt (MetaMask, Rabby và các ví khác), hoặc mở liên kết trong trình duyệt của ứng dụng ví.", reqTitle: "Yêu cầu thanh toán", reqLede: "Có người yêu cầu bạn thanh toán trên Arc mainnet. Tiền đi thẳng từ ví của bạn đến địa chỉ của họ. Không có gì bị giữ ở giữa.", alreadyPaid: "Đã thanh toán", copied: "Đã sao chép",
+    xIntro: "<b>USDC của bạn ở chuỗi khác?</b> Thanh toán từ Ethereum, Base, Arbitrum và các chuỗi khác. Cầu nối của Circle (CCTP) chuyển sang Arc và giao thẳng đến địa chỉ của họ, thường trong vòng một phút. Bạn ký trên chuỗi mình trả và không cần gì trên Arc.",
+    xFrom: "Trả từ {chain}", xCheck: "Xem chi phí", xChecking: "Đang kiểm tra…", xPay: "Trả {amt} USDC từ {chain}", xRetry: "Thử giao lại", xReceive: "Họ nhận được", xFees: "Phí cầu nối và giao của Circle", xOurFee: "Phí Crescent", xYouPay: "Bạn trả trên {chain}", xGas: "Cộng gas trên {chain}", xGasVal: "một ít {gas}",
+    xNote: "Phí Crescent là 0,10 USDC cho mỗi thanh toán từ chuỗi khác (Circle giữ 10%); thanh toán trên Arc vẫn miễn phí. Phí của Circle hiện trước khi ký, thường vài xu, cộng gas thông thường trên chuỗi của bạn. Crescent không bao giờ giữ tiền.",
+    sApprove: "Chấp thuận USDC", sBurn: "Gửi trên chuỗi của bạn", sAttest: "Circle xác nhận giao dịch", sMint: "Đã giao trên Arc", xSent: "Đã gửi. Trang này sẽ đánh dấu đã thanh toán ngay khi tiền đến Arc.",
+    watching: "Đang chờ thanh toán…", paid: "Đã thanh toán ✓", recv: "Đã nhận {amt} từ {from}", on: "lúc {when}", viewTx: "xem giao dịch", how: "Cách hoạt động" },
+  id: { noWallet: "Tidak ada dompet di browser ini. Di ponsel, buka tautan ini di browser aplikasi dompet Anda (MetaMask, Rabby, dan lainnya punya). Atau kirim tepat nominal di atas ke alamat itu dari dompet mana pun; halaman ini tetap menunjukkan saat dana tiba.", needWallet: "Perlu dompet browser (MetaMask, Rabby, dan lainnya), atau buka tautan di browser aplikasi dompet Anda.", reqTitle: "Permintaan pembayaran", reqLede: "Seseorang meminta Anda membayar di Arc mainnet. Pembayaran langsung dari dompet Anda ke alamat mereka. Tidak ada yang ditahan di tengah.", alreadyPaid: "Sudah dibayar", copied: "Disalin",
+    xIntro: "<b>USDC Anda ada di chain lain?</b> Bayar dari Ethereum, Base, Arbitrum, dan lainnya. Bridge Circle (CCTP) memindahkannya ke Arc dan mengirimkannya langsung ke alamat mereka, biasanya dalam satu menit. Anda menandatangani di chain asal dan tidak perlu apa pun di Arc.",
+    xFrom: "Bayar dari {chain}", xCheck: "Cek biaya", xChecking: "Memeriksa…", xPay: "Bayar {amt} USDC dari {chain}", xRetry: "Coba kirim lagi", xReceive: "Mereka terima", xFees: "Biaya bridge dan pengiriman Circle", xOurFee: "Biaya Crescent", xYouPay: "Anda bayar di {chain}", xGas: "Ditambah gas di {chain}", xGasVal: "sedikit {gas}",
+    xNote: "Biaya Crescent 0,10 USDC per pembayaran dari chain lain (Circle mendapat 10%); membayar di Arc tetap gratis. Biaya Circle ditampilkan sebelum Anda menandatangani dan biasanya beberapa sen, ditambah gas normal di chain Anda. Crescent tidak pernah memegang uangnya.",
+    sApprove: "Setujui USDC", sBurn: "Kirim di chain Anda", sAttest: "Circle mengonfirmasi transfer", sMint: "Terkirim di Arc", xSent: "Terkirim. Halaman ini menandai lunas begitu dana tiba di Arc.",
+    watching: "Menunggu pembayaran…", paid: "Lunas ✓", recv: "{amt} diterima dari {from}", on: "pada {when}", viewTx: "lihat transaksi", how: "Cara kerjanya" },
+  tr: { noWallet: "Bu tarayıcıda cüzdan bulunamadı. Telefonda bu bağlantıyı cüzdan uygulamanızın tarayıcısında açın (MetaMask, Rabby ve diğerlerinde var). Ya da yukarıdaki tutarı tam olarak herhangi bir cüzdandan adrese gönderin; ulaştığında bu sayfa gösterir.", needWallet: "Tarayıcı cüzdanı gerekir (MetaMask, Rabby ve diğerleri) ya da bağlantıyı cüzdan uygulamanızın tarayıcısında açın.", reqTitle: "Ödeme talebi", reqLede: "Biri sizden Arc mainnet üzerinde ödeme istiyor. Ödeme cüzdanınızdan doğrudan onların adresine gider. Arada hiçbir şey tutulmaz.", alreadyPaid: "Zaten ödendi", copied: "Kopyalandı",
+    xIntro: "<b>USDC'niz başka bir zincirde mi?</b> Ethereum, Base, Arbitrum ve diğerlerinden ödeyin. Circle'ın köprüsü (CCTP) onu Arc'a taşır ve doğrudan adreslerine teslim eder, genelde bir dakika içinde. Ödediğiniz zincirde imzalarsınız, Arc'ta hiçbir şeye gerek yok.",
+    xFrom: "{chain} üzerinden öde", xCheck: "Maliyeti gör", xChecking: "Kontrol ediliyor…", xPay: "{chain} üzerinden {amt} USDC öde", xRetry: "Teslimi tekrar dene", xReceive: "Alacakları tutar", xFees: "Circle köprü ve teslim ücretleri", xOurFee: "Crescent ücreti", xYouPay: "{chain} üzerinde ödeyeceğiniz", xGas: "Artı {chain} gas ücreti", xGasVal: "biraz {gas}",
+    xNote: "Başka zincirden her ödeme için Crescent ücreti 0,10 USDC'dir (%10'u Circle'ın); Arc'ta ödemek ücretsiz kalır. Circle'ın ücretleri imzalamadan önce gösterilir ve genelde birkaç senttir, artı zincirinizin normal gas ücreti. Crescent parayı asla tutmaz.",
+    sApprove: "USDC onayla", sBurn: "Zincirinizde gönderim", sAttest: "Circle transferi onaylıyor", sMint: "Arc'a teslim edildi", xSent: "Gönderildi. Arc'a ulaştığı anda bu sayfa talebi ödendi olarak işaretler.",
+    watching: "Ödeme bekleniyor…", paid: "Ödendi ✓", recv: "{from} adresinden {amt} alındı", on: "{when}", viewTx: "işlemi gör", how: "Nasıl çalışır" },
+};
+let pageLang = "en", pageHasInvoice = false;
+const tp = (k, v = {}) => ((PG_T[pageLang] || PG_T.en)[k] || PG_T.en[k]).replace(/\{(\w+)\}/g, (_, x) => v[x] ?? "");
+const pageLocale = () => pageLang === "zh" ? "zh-CN" : pageLang === "en" ? "en-GB" : pageLang;
+
+let pageLangHook = null;
+function setPageLang(l) {
+  pageLang = PG_T[l] ? l : "en";
+  setSafetyLang(pageLang);
+  const T = INV_T[pageLang] || INV_T.en;
+  if (!pageHasInvoice) { $("payView").querySelector("h1").textContent = tp("reqTitle"); $("payView").querySelector(".lede").textContent = tp("reqLede"); document.documentElement.lang = pageLang; }
+  const kv = $("payView").querySelectorAll(".kv dt"); if (kv[0]) kv[0].textContent = T.to; if (kv[1]) kv[1].textContent = T.token; $("pNoteLabel").textContent = T.note;
+  const pb = $("payBtn"); if (pb.dataset.state === "paid") pb.textContent = tp("alreadyPaid"); else if (!pb.dataset.state) pb.textContent = T.pay;
+  $("copyTo").textContent = T.copy; $("printBtn").textContent = T.print;
+  $("noWallet").textContent = tp("noWallet");
+  if ($("xErr").dataset.k) $("xErr").textContent = tp($("xErr").dataset.k);
+  $("xIntro").innerHTML = tp("xIntro");
+  for (const o of $("xChain").options) { const c = BRIDGE_CHAINS.find((x) => x[0] === o.value); if (c) o.textContent = tp("xFrom", { chain: c[1] }); }
+  if ($("xQuote").dataset.busy !== "1") $("xQuote").textContent = tp("xCheck");
+  $("xRetry").textContent = tp("xRetry");
+  $("xNote").innerHTML = esc(tp("xNote")) + ` <a href="/guides/usdc-any-chain/">${esc(tp("how"))}</a>`;
+  if ($("pStatusText")._render) $("pStatusText")._render();
+  if (pageLangHook) pageLangHook();
+}
+
 // ---- Payer safety check: simple fixed rules, no AI. Runs when a link is opened. ----
 // 1. Is the address a wallet, or a token / contract address (tokens sent there are usually lost)?
 // 2. Is it brand new or barely used on Arc?
@@ -798,7 +902,7 @@ $("copyLink").onclick = () => navigator.clipboard.writeText($("gLink").value).th
 //    be caught when it no longer matches the items.)
 const PAID_KEY = "crescent.paidTo";
 const safety = { hold: false };
-function rememberPaid(addr) { try { const a = JSON.parse(localStorage.getItem(PAID_KEY) || "[]"); localStorage.setItem(PAID_KEY, JSON.stringify([...new Set([...(Array.isArray(a) ? a : []), addr.toLowerCase()])].slice(-200))); } catch {} }
+function rememberPaidTo(addr) { try { const a = JSON.parse(localStorage.getItem(PAID_KEY) || "[]"); localStorage.setItem(PAID_KEY, JSON.stringify([...new Set([...(Array.isArray(a) ? a : []), addr.toLowerCase()])].slice(-200))); } catch {} }
 const looksLike = (a, b) => a !== b && a.slice(2, 6) === b.slice(2, 6) && a.slice(-4) === b.slice(-4);
 // Safety check words, in the same 12 languages as invoices. On an invoice they follow the invoice's language menu;
 // plain payment links stay in English like the rest of their page.
@@ -806,7 +910,7 @@ const SAFE_T = {
   en: { title: "Safety check", checking: "Checking this link…", ack: "I've checked with them another way. Let me pay anyway.", hold: "Read the safety check above first. Tick the box only if you've confirmed the address with them.", only: "Only pay if you know who sent you this link. Check the address with them another way. Payments on a blockchain cannot be reversed.",
     tokenName: "{sym} token contract", chordName: "Chord's escrow contract", known: "This is the <b>{name}</b>, not a person's wallet. Tokens sent here are usually lost. Don't pay; ask them for their wallet address.", noCode: "Couldn't check whether this address is a wallet (Arc didn't answer).", contract: "This address is a smart contract, not a plain wallet. That's normal for a Safe or smart wallet, but check with them that it can receive {sym}.", wallet: "It's a normal wallet address.",
     never: "This address has <b>never been used</b> on Arc. That's fine for a new wallet, but check the address with them another way.", little: "This address has very little history on Arc ({n} transactions).", used: "This address has been used on Arc before.", noHist: "Couldn't read this address's history right now.",
-    twinUsed: "This address <b>looks like {addr}</b>, which you've used before, but the middle is different. Copycat addresses are a common scam. Compare every character with them.", twinKnown: "This address <b>looks like {addr}</b>, the {name}, but the middle is different. Copycat addresses are a common scam. Compare every character with them.", paidBefore: "You've paid or used this exact address before from this browser or wallet.", noTwin: "It doesn't look like a copy of any address you've used here.",
+    twinUsed: "This address <b>looks like {addr}</b>, which you've used before, but the middle is different. Copycat addresses are a common scam. Compare every character with them.", twinKnown: "This address <b>looks like {addr}</b>, the {name}, but the middle is different. Copycat addresses are a common scam. Compare every character with them.", paidBefore: "You've made a link for, or paid, this exact address from this browser or wallet before.", noTwin: "It doesn't look like a copy of any address you've used here.",
     badTotal: "The invoice's line items don't add up to the amount asked. The link may have been changed. Ask them to send it again.", goodTotal: "The invoice's line items add up to the amount asked." },
   es: { title: "Control de seguridad", checking: "Revisando este enlace…", ack: "Ya lo he confirmado con ellos por otra vía. Quiero pagar igualmente.", hold: "Primero lee el control de seguridad. Marca la casilla solo si has confirmado la dirección con ellos.", only: "Paga solo si sabes quién te envió este enlace. Confirma la dirección con esa persona por otra vía. Los pagos en blockchain no se pueden revertir.",
     tokenName: "contrato del token {sym}", chordName: "contrato de depósito de Chord", known: "Esta es la dirección del <b>{name}</b>, no la wallet de una persona. Los tokens enviados aquí suelen perderse. No pagues; pídeles la dirección de su wallet.", noCode: "No se pudo comprobar si esta dirección es una wallet (Arc no respondió).", contract: "Esta dirección es un contrato inteligente, no una wallet normal. Es habitual en una Safe o smart wallet, pero confirma con ellos que puede recibir {sym}.", wallet: "Es una dirección de wallet normal.",
@@ -893,7 +997,7 @@ async function safetyCheck(to, token, invoiceOk) {
   const known = new Map([[CFG.chord.toLowerCase(), { kind: "chord" }], ...TOKENS.map((t) => [t.addr.toLowerCase(), { kind: "token", sym: t.sym }])]);
   const mine = new Set();
   for (const L of loadLinks()) mine.add(L.to.toLowerCase());
-  try { for (const a of JSON.parse(localStorage.getItem(PAID_KEY) || "[]")) if (typeof a === "string") mine.add(a.toLowerCase()); } catch {}
+  try { for (const a of JSON.parse(localStorage.getItem(PAID_KEY) || "[]")) if (typeof a === "string" && /^0x[0-9a-f]{40}$/i.test(a)) mine.add(a.toLowerCase()); } catch {}
   let paidBefore = mine.has(T);
   drawSafety();
   const [code, counters, rows] = await Promise.all([
@@ -931,6 +1035,33 @@ async function safetyCheck(to, token, invoiceOk) {
   drawSafety();
 }
 
+// Plain payment links get the same language menu as invoices. Fixed words are hand-written; the note (if any) is
+// translated by Cadence's AI helper and marked as such.
+function plainLangMenu(q, note) {
+  const bar = document.createElement("div");
+  bar.className = "langbar";
+  bar.innerHTML = `<label for="invLang" id="invLangL">Language</label><select id="invLang">${INV_LANG_NAMES.map(([c, n]) => `<option value="${c}">${esc(n)}</option>`).join("")}</select>`;
+  $("pAmount").before(bar);
+  const cache = {};
+  async function setLang(l) {
+    setPageLang(l); $("invLang").value = pageLang;
+    const T = INV_T[pageLang] || INV_T.en;
+    $("invLangL").textContent = T.lang === "Language" ? "Language" : T.lang + " · Language";
+    if (!note) return;
+    $("pNote").textContent = note;
+    if (pageLang === "en") return;
+    const want = pageLang;
+    try {
+      cache[want] = cache[want] || aiPost("translate", { to: want, texts: [note] }).then((r) => r.texts && r.texts[0]);
+      const t = await cache[want];
+      if (t && pageLang === want) $("pNote").innerHTML = `${esc(t)} <span class="ailabel" title="${esc(note)}">AI</span>`;
+    } catch { delete cache[want]; }
+  }
+  $("invLang").onchange = () => setLang($("invLang").value);
+  const nav = (navigator.language || "en").slice(0, 2).toLowerCase();
+  setLang(PG_T[q.get("lg")] ? q.get("lg") : PG_T[nav] ? nav : "en");
+}
+
 async function payerView(q) {
   let to, token, amount, base, block;
   try {
@@ -956,12 +1087,13 @@ async function payerView(q) {
   const note = (q.get("n") || "").slice(0, 120);
   if (note) $("pNote").textContent = note; else { $("pNote").hidden = true; $("pNoteLabel").hidden = true; }
   const inv = q.get("inv") ? renderInvoice(q, token, base, amount) : null;
+  if (!inv) plainLangMenu(q, note);
   safetyCheck(to, token, inv ? inv.ok : undefined).catch(() => { $("safetyList").innerHTML = '<li class="warn"><i>!</i><span>The safety check couldn\'t run. Check the address with them another way.</span></li>'; });
-  $("copyTo").onclick = () => navigator.clipboard.writeText(to).then(() => { $("copyTo").textContent = "Copied"; setTimeout(() => $("copyTo").textContent = "Copy address", 1500); });
+  $("copyTo").onclick = () => navigator.clipboard.writeText(to).then(() => { $("copyTo").textContent = tp("copied"); setTimeout(() => $("copyTo").textContent = (INV_T[pageLang] || INV_T.en).copy, 1500); });
   if (!block) { try { block = Math.max(0, (await rp.getBlockNumber()) - 20000); } catch { block = 0; } }
   let paid = false;
-  const markPaid = () => { paid = true; $("payBtn").disabled = true; $("payBtn").textContent = "Already paid"; $("noWallet").hidden = true; if (inv) inv.paid(); };
-  const invalid = () => { paid = true; $("payBtn").disabled = true; $("payBtn").textContent = "Link can't be checked"; };
+  const markPaid = () => { paid = true; $("payBtn").disabled = true; $("payBtn").dataset.state = "paid"; $("payBtn").textContent = tp("alreadyPaid"); $("noWallet").hidden = true; if (inv) inv.paid(); };
+  const invalid = () => { paid = true; $("payBtn").disabled = true; $("payBtn").dataset.state = "bad"; $("payBtn").textContent = "Link can't be checked"; };
   const watcher = watchPayment($("pStatus"), $("pStatusText"), token, to, amount, block, markPaid, invalid);
   setupBuy(q, token, amount, () => paid);
   setupBridge(token, to, amount, () => paid);
@@ -991,7 +1123,7 @@ async function payerView(q) {
       const tx = await c.transfer(to, amount);
       $("pStatusText").innerHTML = `Sent. Waiting for confirmation… <a href="${CFG.explorer}/tx/${tx.hash}" target="_blank" rel="noopener">view</a>`;
       await tx.wait();
-      rememberPaid(to);
+      rememberPaidTo(to);
       // Show it as paid right away (and remember it), rather than waiting for the watcher to find it.
       const hit = await checkTx(tx.hash, token, to, amount, block).catch(() => null);
       if (hit) { watcher.stop(); watcher.found(hit); }
@@ -1022,6 +1154,7 @@ const INV_T = {
   tr: { invoice: "Fatura", issued: "Düzenlenme", due: "Son ödeme", unpaid: "Ödenmedi", overdue: "Gecikmiş", paid: "Ödendi", from: "Gönderen", unverified: "(bu bağlantıda yazdığı gibi, doğrulanmadı)", bill: "Fatura edilen", item: "Kalem", qty: "Adet", price: "Fiyat", amount: "Tutar", total: "Toplam", exact: "Tam olarak {x} ödeyin: son haneler bu faturayı tanımlar.", lede: "Arc mainnet üzerinde cüzdanınızdan doğrudan onların cüzdanına ödeyin. Arada hiçbir şey tutulmaz ve ödendiğinde bu sayfa gösterir.", pay: "Cüzdanımla öde", copy: "Adresi kopyala", print: "Yazdır / PDF kaydet", to: "Alıcı", token: "Token", note: "Not", lang: "Dil", ai: "Kalemler ve not otomatik çevrildi. Orijinali için English seçin.", noItems: "Bu bağlantıdan kalemler okunamadı." },
 };
 function renderInvoice(q, token, amount, asked) {
+  pageHasInvoice = true;
   let items = [];
   try { items = JSON.parse(unb64u(q.get("i") || "")).filter((r) => Array.isArray(r) && r.length === 3).slice(0, 20); } catch {}
   let ok = false; try { ok = items.length > 0 && itemsTotal(items, token.dec) === amount; } catch {}
@@ -1052,7 +1185,7 @@ function renderInvoice(q, token, amount, asked) {
     if (note) $("pNote").textContent = (words && words[items.length]) || note;
     const rows = ok ? items.map(([, qt, pr], i) => {
       const line = (ethers.parseUnits(qt || "0", 6) * ethers.parseUnits(pr || "0", token.dec)) / 1000000n;
-      return `<tr><td>${esc(desc(i))}</td><td class="n">${esc(qt)}</td><td class="n">${esc(pr)}</td><td class="n">${fmt(line, token.dec)}</td></tr>`;
+      return `<tr><td>${esc(desc(i))}</td><td class="n">${esc(qt)}</td><td class="n">${fmt(ethers.parseUnits(pr || "0", token.dec), token.dec)}</td><td class="n">${fmt(line, token.dec)}</td></tr>`;
     }).join("") : `<tr><td colspan="4" class="faint">${esc(T.noItems)}</td></tr>`;
     const badge = paid ? `<span class="badge ok" id="invBadge">${esc(T.paid)}</span>` : `<span class="badge ${overdue ? "over" : "due"}" id="invBadge">${esc(overdue ? T.overdue : T.unpaid)}</span>`;
     box.innerHTML = `<div class="invhead"><h2>${esc(T.invoice)} ${esc(no)}</h2><div class="meta">${issued ? esc(T.issued) + " " + nice(issued) + "<br>" : ""}${due ? esc(T.due) + " " + nice(due) + "<br>" : ""}${badge}</div></div>
@@ -1062,7 +1195,7 @@ function renderInvoice(q, token, amount, asked) {
   }
   async function setLang(l) {
     lang = INV_T[l] ? l : "en"; $("invLang").value = lang; words = null; draw();
-    setSafetyLang(lang);
+    setPageLang(lang);
     if (lang === "en") return;
     const texts = [...(ok ? items.map((r) => r[0]) : []), note];
     if (!texts.some(Boolean)) return;
@@ -1100,11 +1233,12 @@ function setupBridge(token, to, amount, isPaid) {
   if (token.sym !== "USDC" || !(BRIDGE_FEE_TO || test)) return;
   const feeTo = BRIDGE_FEE_TO || null;
   $("xBox").hidden = false;
-  $("xChain").innerHTML = BRIDGE_CHAINS.map(([id, name]) => `<option value="${id}">Pay from ${name}</option>`).join("");
-  if (!window.ethereum) { $("xQuote").disabled = true; $("xErr").textContent = "This needs a browser wallet (MetaMask, Rabby and others), or open the link in your wallet app's browser."; return; }
+  $("xChain").innerHTML = BRIDGE_CHAINS.map(([id, name]) => `<option value="${id}">${esc(tp("xFrom", { chain: name }))}</option>`).join("");
+  if (!window.ethereum) { $("xQuote").disabled = true; $("xErr").dataset.k = "needWallet"; $("xErr").textContent = tp("needWallet"); return; }
   let kit = null, adapter = null, plan = null, lastResult = null;
   const chainName = () => BRIDGE_CHAINS.find(c => c[0] === $("xChain").value);
-  const reset = () => { plan = null; $("xCost").hidden = true; $("xPay").hidden = true; $("xErr").textContent = ""; };
+  let drawCost = null;
+  const reset = () => { plan = null; drawCost = null; $("xCost").hidden = true; $("xPay").hidden = true; $("xErr").textContent = ""; };
   $("xChain").onchange = reset;
   async function ready() {
     const lib = await loadBridgeKit();
@@ -1117,7 +1251,7 @@ function setupBridge(token, to, amount, isPaid) {
     config: { transferSpeed: "FAST", ...(maxFee ? { maxFee: f6(maxFee) } : {}), ...(feeTo ? { customFee: { value: BRIDGE_FEE, recipientAddress: feeTo } } : {}) } });
   $("xQuote").onclick = async () => {
     if (isPaid()) { $("xErr").textContent = "This request has already been paid."; return; }
-    reset(); $("xQuote").disabled = true; $("xQuote").textContent = "Checking…";
+    reset(); $("xQuote").disabled = true; $("xQuote").dataset.busy = "1"; $("xQuote").textContent = tp("xChecking");
     try {
       await ready();
       // The fast fee scales with the amount sent, so price the grossed-up amount a second time.
@@ -1125,28 +1259,35 @@ function setupBridge(token, to, amount, isPaid) {
       carried = feesOf(await estimate(amount + carried + BRIDGE_BUFFER)) + BRIDGE_BUFFER;
       const send = amount + carried, ours = feeTo ? u6(BRIDGE_FEE) : 0n, total = send + ours, [, name, gas] = chainName();
       plan = { send, carried, chain: $("xChain").value };
-      $("xCost").innerHTML = `<dt>They receive</dt><dd>${fmt(amount, 6)} USDC</dd>
-        <dt>Circle bridge and delivery fees</dt><dd>${fmt(carried, 6)} USDC</dd>
-        ${feeTo ? `<dt>Crescent fee</dt><dd>${fmt(ours, 6)} USDC</dd>` : `<dt>Crescent fee</dt><dd>0 (test)</dd>`}
-        <dt class="tot">You pay on ${esc(name)}</dt><dd class="tot">${fmt(total, 6)} USDC</dd>
-        <dt>Plus gas on ${esc(name)}</dt><dd>a little ${esc(gas)}</dd>`;
-      $("xCost").hidden = false;
-      $("xPay").textContent = `Pay ${fmt(total, 6)} USDC from ${name}`; $("xPay").hidden = false;
+      drawCost = () => {
+        $("xCost").innerHTML = `<dt>${esc(tp("xReceive"))}</dt><dd>${fmt(amount, 6)} USDC</dd>
+        <dt>${esc(tp("xFees"))}</dt><dd>${fmt(carried, 6)} USDC</dd>
+        <dt>${esc(tp("xOurFee"))}</dt><dd>${feeTo ? fmt(ours, 6) + " USDC" : "0 (test)"}</dd>
+        <dt class="tot">${esc(tp("xYouPay", { chain: name }))}</dt><dd class="tot">${fmt(total, 6)} USDC</dd>
+        <dt>${esc(tp("xGas", { chain: name }))}</dt><dd>${esc(tp("xGasVal", { gas }))}</dd>`;
+        $("xPay").textContent = tp("xPay", { amt: fmt(total, 6), chain: name });
+      };
+      drawCost();
+      $("xCost").hidden = false; $("xPay").hidden = false;
     } catch (e) {
       const m = (e && (e.shortMessage || e.message)) || "";
       $("xErr").textContent = /reject|denied/i.test(m) ? "Your wallet didn't connect." : "Couldn't price this right now: " + m.slice(0, 160);
       console.warn("bridge estimate:", e);
     }
-    $("xQuote").disabled = false; $("xQuote").textContent = "Check the cost";
+    $("xQuote").disabled = false; $("xQuote").dataset.busy = ""; $("xQuote").textContent = tp("xCheck");
   };
-  const STEP = { approve: "Approve USDC", burn: "Send on your chain", fetchAttestation: "Circle confirms the transfer", mint: "Delivered on Arc" };
+  const STEP = { approve: "sApprove", burn: "sBurn", fetchAttestation: "sAttest", mint: "sMint" };
   const steps = {};
+  pageLangHook = () => { if (drawCost) drawCost(); if (Object.keys(steps).length) drawSteps(); };
   function showStep(name, state, url) {
     if (!STEP[name]) return;
     steps[name] = { state, url };
+    drawSteps();
+  }
+  function drawSteps() {
     $("xSteps").hidden = false;
     $("xSteps").innerHTML = Object.keys(STEP).filter(k => steps[k]).map(k => { const st = steps[k];
-      return `<li class="${st.state === "success" ? "ok" : st.state === "error" ? "" : "now"}">${st.state === "success" ? "✓" : st.state === "error" ? "✕" : "…"} ${STEP[k]}${st.url ? ` · <a href="${esc(st.url)}" target="_blank" rel="noopener">view</a>` : ""}</li>`; }).join("");
+      return `<li class="${st.state === "success" ? "ok" : st.state === "error" ? "" : "now"}">${st.state === "success" ? "✓" : st.state === "error" ? "✕" : "…"} ${esc(tp(STEP[k]))}${st.url ? ` · <a href="${esc(st.url)}" target="_blank" rel="noopener">view</a>` : ""}</li>`; }).join("");
   }
   async function run(retry) {
     $("xErr").textContent = ""; $("xPay").disabled = true; $("xRetry").hidden = true; $("xQuote").disabled = true; $("xChain").disabled = true;
@@ -1163,7 +1304,7 @@ function setupBridge(token, to, amount, isPaid) {
         $("xErr").textContent = burned ? "Your USDC left your chain, but delivery on Arc hasn't confirmed yet. Press Retry delivery; nothing is sent twice." : "The payment didn't go through. Nothing was sent.";
         if (burned) $("xRetry").hidden = false; else { $("xPay").disabled = false; $("xQuote").disabled = false; $("xChain").disabled = false; }
       } else {
-        $("xDone").hidden = false; $("xDone").textContent = "Sent. This page marks the request paid as soon as it lands on Arc.";
+        $("xDone").hidden = false; $("xDone").textContent = tp("xSent");
         $("xPay").hidden = true;
       }
     } catch (e) {
