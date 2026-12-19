@@ -694,11 +694,14 @@ const NETS = {
       "0xf197ffc28c23e0309b5559e7a166f2c6164c80aa": "MXNB",
       "0xd70c2fa4232e054b373efaea98e4138511c2a309": "QCAD",
       "0xe205b4e7ac03e3f7b2060c3edf2171aa7126c0d5": "ZARU",
-      "0x303dbb88ba14626c7a927e983b73267c575315f7": "KRW1"
+      "0x303dbb88ba14626c7a927e983b73267c575315f7": "KRW1",
+      "0xd2a530170d71a9cfe1651fb468e2b98f7ed7456b": "AUDF",
+      "0x75700e137c05b2beb2b3a436ccb551652e3d8b11": "BRLA"
     },
     // Listed stablecoins (Dec 2026): shown as their own group in the token picks and the market rates.
     stables: ["0xbef5f6d51cb62b58e6a8f77868681825c6fe21c1", "0xbbe6aab0ed76e90aea0d1cd978ec231c8adcdf8b", "0xf197ffc28c23e0309b5559e7a166f2c6164c80aa",
-      "0xd70c2fa4232e054b373efaea98e4138511c2a309", "0xe205b4e7ac03e3f7b2060c3edf2171aa7126c0d5", "0x303dbb88ba14626c7a927e983b73267c575315f7"],
+      "0xd70c2fa4232e054b373efaea98e4138511c2a309", "0xe205b4e7ac03e3f7b2060c3edf2171aa7126c0d5", "0x303dbb88ba14626c7a927e983b73267c575315f7",
+      "0xd2a530170d71a9cfe1651fb468e2b98f7ed7456b", "0x75700e137c05b2beb2b3a436ccb551652e3d8b11"],
     // Listed commodities (Dec 2026): tokenized gold and the like, shown as their own group between stablecoins and tokens.
     commodities: ["0x178b01f61cbea1d2a5581fe1621be607835ec349"],
     // Market reference prices (USD per token): Coinbase first, then Binance. Display only, never used by the contract.
@@ -716,7 +719,10 @@ const NETS = {
       "0xd70c2fa4232e054b373efaea98e4138511c2a309": { cb: "USDC-CAD", inv: true },
       "0xe205b4e7ac03e3f7b2060c3edf2171aa7126c0d5": { bn: "USDTZAR", inv: true },
       // KRW1: no Coinbase or Binance KRW market, so it uses the European Central Bank's daily won rate (via Frankfurter).
-      "0x303dbb88ba14626c7a927e983b73267c575315f7": { fx: "KRW", inv: true }
+      "0x303dbb88ba14626c7a927e983b73267c575315f7": { fx: "KRW", inv: true },
+      // AUDF and BRLA: also the European Central Bank's daily rates (Australian dollar, Brazilian real).
+      "0xd2a530170d71a9cfe1651fb468e2b98f7ed7456b": { fx: "AUD", inv: true },
+      "0x75700e137c05b2beb2b3a436ccb551652e3d8b11": { fx: "BRL", inv: true }
     },
     // Full names, shown on hover and under the address field (ARGUS and ARCUS differ by one letter).
     names: {
@@ -732,7 +738,9 @@ const NETS = {
       "0xf197ffc28c23e0309b5559e7a166f2c6164c80aa": "MXNB (Mexican peso)",
       "0xd70c2fa4232e054b373efaea98e4138511c2a309": "Stablecorp QCAD (Canadian dollar)",
       "0xe205b4e7ac03e3f7b2060c3edf2171aa7126c0d5": "ZAR Universal (South African rand)",
-      "0x303dbb88ba14626c7a927e983b73267c575315f7": "KRW1 (Korean won)"
+      "0x303dbb88ba14626c7a927e983b73267c575315f7": "KRW1 (Korean won)",
+      "0xd2a530170d71a9cfe1651fb468e2b98f7ed7456b": "Forte AUDF (Australian dollar)",
+      "0x75700e137c05b2beb2b3a436ccb551652e3d8b11": "Avenia BRLA (Brazilian real)"
     }
   }
 };
