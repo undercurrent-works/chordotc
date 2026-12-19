@@ -721,6 +721,7 @@ $("gAskBtn").onclick = async () => {
       if (r.invoice.due) $("iDue").value = r.invoice.due;
       if (r.invoice.from) $("iFrom").value = r.invoice.from;
       if (r.invoice.bill_to) $("iBill").value = r.invoice.bill_to;
+      if (r.lang && [...$("iLang").options].some((o) => o.value === r.lang)) $("iLang").value = r.lang;
       invTotal();
     } else {
       if ($("gInv").checked) { $("gInv").checked = false; $("gInv").onchange(); }
