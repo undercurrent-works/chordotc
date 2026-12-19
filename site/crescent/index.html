@@ -167,6 +167,7 @@ footer a{color:var(--muted)}
 .langbar{display:flex;justify-content:flex-end;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);margin-bottom:10px}
 .langbar select{width:auto;padding:4px 8px;font-size:13px}
 .trnote{font-size:12px;margin:8px 0 0}
+#balBody.hidezero tr.zero{display:none}#balBody tr.allzero{display:none}#balBody.hidezero tr.allzero{display:table-row}
 .badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;border:1px solid var(--line-2)}
 .badge.due{color:#e8c37a;border-color:rgba(232,195,122,.45)}.badge.over{color:#f0a48f;border-color:rgba(224,122,106,.5)}.badge.ok{color:var(--ok);border-color:rgba(87,192,148,.5)}
 @media print{
@@ -391,7 +392,7 @@ html::before{display:none}
       </div>
       <div class="err" id="actErr"></div>
       <div id="actOut" hidden>
-        <h3 style="font:600 22px var(--serif);margin:18px 0 6px">Balances</h3>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0 6px"><h3 style="font:600 22px var(--serif);margin:0">Balances</h3><label class="invtoggle" style="margin:0"><input type="checkbox" id="hideZero" checked> Hide zero balances</label></div>
         <div class="tablewrap"><table><thead><tr><th>Token</th><th class="num">Balance</th></tr></thead><tbody id="balBody"></tbody></table></div>
         <div id="invBox">
           <h3 style="font:600 22px var(--serif);margin:22px 0 4px">Your links and invoices</h3>
@@ -739,6 +740,12 @@ $("gAskBtn").onclick = async () => {
   finally { $("gAskBtn").disabled = false; }
 };
 for (const [code, name] of INV_LANG_NAMES) { const o = document.createElement("option"); o.value = code; o.textContent = name; $("iLang").append(o); }
+
+// Hide zero balances on the Activity tab (on by default; remembered in this browser).
+try { const v = localStorage.getItem("crescent.hideZero"); if (v === "0") $("hideZero").checked = false; } catch {}
+const applyHideZero = () => $("balBody").classList.toggle("hidezero", $("hideZero").checked);
+$("hideZero").onchange = () => { applyHideZero(); try { localStorage.setItem("crescent.hideZero", $("hideZero").checked ? "1" : "0"); } catch {} };
+applyHideZero();
 
 // ---- Get paid: create a link ----
 let stopGetWatch = null;
@@ -1587,9 +1594,11 @@ async function lookUp(addrIn) {
     $("balBody").innerHTML = "";
     TOKENS.forEach((t, i) => {
       const tr = document.createElement("tr");
+      if (bals[i] === 0n) tr.className = "zero";
       tr.innerHTML = `<td>${t.sym} <span class="faint mono">${short(t.addr)}</span></td><td class="num">${bals[i] === null ? "–" : fmt(bals[i], t.dec)}</td>`;
       $("balBody").append(tr);
     });
+    if (bals.every((b) => b === 0n)) { const tr = document.createElement("tr"); tr.className = "allzero"; tr.innerHTML = `<td colspan="2" class="faint">No balance in any of Chord's listed tokens. Untick "Hide zero balances" to see them all.</td>`; $("balBody").append(tr); }
     try {
       const { rows, next } = await loadTransfersApi(addr);
       actState = { addr, mode: "api", next, rows };
