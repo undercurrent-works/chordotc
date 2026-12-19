@@ -443,7 +443,7 @@ html::before{display:none}
 "use strict";
 const CFG = { chainId: 5042, chainHex: "0x13b2", name: "Arc", rpc: "https://rpc.mainnet.arc.io", explorer: "https://explorer.arc.io",
   chord: "0x112a05d335c36881887568ce924ccaeb0c52f097" }; // Chord v1 escrow (v2 trades go wallet to wallet)
-// The eleven tokens listed on Chord OTC (MAINNET.md). Matched by address only.
+// The tokens listed on Chord OTC (MAINNET.md). Matched by address only.
 const TOKENS = [
   { sym: "USDC",    addr: "0x3600000000000000000000000000000000000000", dec: 6 },
   { sym: "EURC",    addr: "0xbef5f6d51cb62b58e6a8f77868681825c6fe21c1", dec: 6 },
@@ -459,6 +459,8 @@ const TOKENS = [
   { sym: "QCAD",    addr: "0xd70c2fa4232e054b373efaea98e4138511c2a309", dec: 6 },
   { sym: "ZARU",    addr: "0xe205b4e7ac03e3f7b2060c3edf2171aa7126c0d5", dec: 18 },
   { sym: "KRW1",    addr: "0x303dbb88ba14626c7a927e983b73267c575315f7", dec: 18 },
+  { sym: "AUDF",    addr: "0xd2a530170d71a9cfe1651fb468e2b98f7ed7456b", dec: 6 },
+  { sym: "BRLA",    addr: "0x75700e137c05b2beb2b3a436ccb551652e3d8b11", dec: 18 },
 ];
 const BY_SYM = Object.fromEntries(TOKENS.map(t => [t.sym.toLowerCase(), t]));
 const BY_ADDR = Object.fromEntries(TOKENS.map(t => [t.addr.toLowerCase(), t]));

@@ -35,8 +35,12 @@ Network: **Arc mainnet**.
 | XAUm (Matrixdock Gold, 1 troy ounce) | `0x178b01f61cbEa1D2A5581fE1621be607835ec349` | 18 |
 | ARGUS (Argus) | `0xeCe5cA8bf9220718E5727754026757512212cb3c` | 18 |
 | ARCUS (Arcus Network) | `0xB7C934FF18730c24e6113BB4bC5A68feEf16fD29` | 18 |
+| AUDF (Forte, Australian dollar) | `0xd2a530170D71a9Cfe1651Fb468E2B98F7Ed7456b` | 6 |
+| BRLA (Avenia, Brazilian real) | `0x75700e137c05B2beb2b3A436cCB551652E3D8B11` | 18 |
 
 XAUm (Matrixdock's tokenized gold, on Arc since 23 Sep 2026) was added on 17 Dec 2026: checked on chain (name "Matrixdock Gold", symbol XAUM, 18 decimals, an upgradeable issuer contract like EURC). Its market rate uses PAXG on Coinbase/Binance, which is also one troy ounce of gold. Its cap is 1 XAUm per offer (set 17 Dec 2026, below).
+
+AUDF and BRLA were added on 19 Dec 2026. Both are Circle partner stablecoins (Circle's StableFX announcement) and were checked on chain: AUDF is an upgradeable issuer contract (6 decimals, about 301,000 supply, 16 holders); BRLA is an upgradeable issuer contract (18 decimals, still a small supply). Arc also has launchpad copies using these and other partner names (for example four fake JPYC and a fake AUDD), so always go by address. JPYC has not launched on Arc yet; AUDD, CADD and AllUnity's EURAU/CHFAU/SEKAU are deployed but barely or not yet minted, so they are not listed. Market rates for AUDF and BRLA use the European Central Bank's daily rates, like KRW1. No caps are set for them; offers are limited by the USDC leg's cap.
 
 LINK, VIRTUAL, ARGUS and ARCUS were added to the site's listed tokens on 21 Oct 2026. Each is the explorer's admin-verified entry for that name; Arc has several look-alike contracts using the same names, so always go by address. ARGUS and ARCUS are Argus launchpad tokens with a buy/sell tax on their pools. Recent wallet-to-wallet transfers showed no tax, so escrow transfers should work. If a tax ever applied to a plain transfer, ChordOTC's balance check would reject the offer rather than settle short.
 
