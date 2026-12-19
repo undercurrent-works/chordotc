@@ -276,7 +276,7 @@ html::before{display:none}
         <p class="note">Arc's onramp handles the identity check and the payment inside this box. Crescent never sees your bank or ID details, and the money goes to the address you enter, not to Crescent.</p>
       </div>
       <div class="status" id="pStatus"><span class="dot"></span><span id="pStatusText">Watching for the payment…</span></div>
-      <p class="note">Only pay if you know who sent you this link. Check the address with them another way. Payments on a blockchain cannot be reversed.</p>
+      <p class="note" id="payOnly">Only pay if you know who sent you this link. Check the address with them another way. Payments on a blockchain cannot be reversed.</p>
     </div>
   </section>
 
@@ -364,7 +364,7 @@ html::before{display:none}
       <div class="cs-box">
         <h3>How it works</h3>
         <ol class="cs-steps">
-          <li><b>Make a link</b><span>Your Arc address, the token and the amount. Turn it into an invoice if you like.</span></li>
+          <li><b>Make a link</b><span>Your Arc address, the token and the amount, or describe it in one sentence. Turn it into an invoice if you like.</span></li>
           <li><b>Share it</b><span>Send the link or show the QR code.</span></li>
           <li><b>Get paid</b><span>It goes straight to your wallet, and this page shows it the moment it lands.</span></li>
         </ol>
@@ -799,16 +799,103 @@ const PAID_KEY = "crescent.paidTo";
 const safety = { hold: false };
 function rememberPaid(addr) { try { const a = JSON.parse(localStorage.getItem(PAID_KEY) || "[]"); localStorage.setItem(PAID_KEY, JSON.stringify([...new Set([...(Array.isArray(a) ? a : []), addr.toLowerCase()])].slice(-200))); } catch {} }
 const looksLike = (a, b) => a !== b && a.slice(2, 6) === b.slice(2, 6) && a.slice(-4) === b.slice(-4);
+// Safety check words, in the same 12 languages as invoices. On an invoice they follow the invoice's language menu;
+// plain payment links stay in English like the rest of their page.
+const SAFE_T = {
+  en: { title: "Safety check", checking: "Checking this link…", ack: "I've checked with them another way. Let me pay anyway.", hold: "Read the safety check above first. Tick the box only if you've confirmed the address with them.", only: "Only pay if you know who sent you this link. Check the address with them another way. Payments on a blockchain cannot be reversed.",
+    tokenName: "{sym} token contract", chordName: "Chord's escrow contract", known: "This is the <b>{name}</b>, not a person's wallet. Tokens sent here are usually lost. Don't pay; ask them for their wallet address.", noCode: "Couldn't check whether this address is a wallet (Arc didn't answer).", contract: "This address is a smart contract, not a plain wallet. That's normal for a Safe or smart wallet, but check with them that it can receive {sym}.", wallet: "It's a normal wallet address.",
+    never: "This address has <b>never been used</b> on Arc. That's fine for a new wallet, but check the address with them another way.", little: "This address has very little history on Arc ({n} transactions).", used: "This address has been used on Arc before.", noHist: "Couldn't read this address's history right now.",
+    twinUsed: "This address <b>looks like {addr}</b>, which you've used before, but the middle is different. Copycat addresses are a common scam. Compare every character with them.", twinKnown: "This address <b>looks like {addr}</b>, the {name}, but the middle is different. Copycat addresses are a common scam. Compare every character with them.", paidBefore: "You've paid or used this exact address before from this browser or wallet.", noTwin: "It doesn't look like a copy of any address you've used here.",
+    badTotal: "The invoice's line items don't add up to the amount asked. The link may have been changed. Ask them to send it again.", goodTotal: "The invoice's line items add up to the amount asked." },
+  es: { title: "Control de seguridad", checking: "Revisando este enlace…", ack: "Ya lo he confirmado con ellos por otra vía. Quiero pagar igualmente.", hold: "Primero lee el control de seguridad. Marca la casilla solo si has confirmado la dirección con ellos.", only: "Paga solo si sabes quién te envió este enlace. Confirma la dirección con esa persona por otra vía. Los pagos en blockchain no se pueden revertir.",
+    tokenName: "contrato del token {sym}", chordName: "contrato de depósito de Chord", known: "Esta es la dirección del <b>{name}</b>, no la wallet de una persona. Los tokens enviados aquí suelen perderse. No pagues; pídeles la dirección de su wallet.", noCode: "No se pudo comprobar si esta dirección es una wallet (Arc no respondió).", contract: "Esta dirección es un contrato inteligente, no una wallet normal. Es habitual en una Safe o smart wallet, pero confirma con ellos que puede recibir {sym}.", wallet: "Es una dirección de wallet normal.",
+    never: "Esta dirección <b>nunca se ha usado</b> en Arc. Es normal en una wallet nueva, pero confirma la dirección con ellos por otra vía.", little: "Esta dirección tiene muy poco historial en Arc ({n} transacciones).", used: "Esta dirección ya se ha usado en Arc.", noHist: "No se pudo leer el historial de esta dirección ahora mismo.",
+    twinUsed: "Esta dirección <b>se parece a {addr}</b>, que ya has usado, pero el centro es distinto. Las direcciones imitadas son una estafa común. Compara cada carácter con ellos.", twinKnown: "Esta dirección <b>se parece a {addr}</b>, el {name}, pero el centro es distinto. Las direcciones imitadas son una estafa común. Compara cada carácter con ellos.", paidBefore: "Ya has pagado o usado exactamente esta dirección desde este navegador o wallet.", noTwin: "No parece una copia de ninguna dirección que hayas usado aquí.",
+    badTotal: "Los conceptos de la factura no suman el importe pedido. Puede que el enlace se haya modificado. Pídeles que lo envíen de nuevo.", goodTotal: "Los conceptos de la factura suman el importe pedido." },
+  pt: { title: "Verificação de segurança", checking: "Verificando este link…", ack: "Já confirmei com eles por outro meio. Quero pagar mesmo assim.", hold: "Leia primeiro a verificação de segurança. Marque a caixa só se confirmou o endereço com eles.", only: "Pague apenas se souber quem enviou este link. Confirme o endereço com a pessoa por outro meio. Pagamentos em blockchain não podem ser revertidos.",
+    tokenName: "contrato do token {sym}", chordName: "contrato de custódia da Chord", known: "Este é o endereço do <b>{name}</b>, não a carteira de uma pessoa. Tokens enviados para cá geralmente se perdem. Não pague; peça o endereço da carteira deles.", noCode: "Não foi possível verificar se este endereço é uma carteira (a Arc não respondeu).", contract: "Este endereço é um contrato inteligente, não uma carteira comum. Isso é normal numa Safe ou smart wallet, mas confirme com eles que ele pode receber {sym}.", wallet: "É um endereço de carteira comum.",
+    never: "Este endereço <b>nunca foi usado</b> na Arc. Isso é normal numa carteira nova, mas confirme o endereço com eles por outro meio.", little: "Este endereço tem pouquíssimo histórico na Arc ({n} transações).", used: "Este endereço já foi usado na Arc.", noHist: "Não foi possível ler o histórico deste endereço agora.",
+    twinUsed: "Este endereço <b>parece {addr}</b>, que você já usou, mas o meio é diferente. Endereços imitados são um golpe comum. Compare cada caractere com eles.", twinKnown: "Este endereço <b>parece {addr}</b>, o {name}, mas o meio é diferente. Endereços imitados são um golpe comum. Compare cada caractere com eles.", paidBefore: "Você já pagou ou usou exatamente este endereço neste navegador ou carteira.", noTwin: "Não parece uma cópia de nenhum endereço que você usou aqui.",
+    badTotal: "Os itens da fatura não somam o valor pedido. O link pode ter sido alterado. Peça que enviem de novo.", goodTotal: "Os itens da fatura somam o valor pedido." },
+  fr: { title: "Contrôle de sécurité", checking: "Vérification de ce lien…", ack: "J'ai vérifié avec eux par un autre moyen. Je veux payer quand même.", hold: "Lisez d'abord le contrôle de sécurité. Cochez la case seulement si vous avez confirmé l'adresse avec eux.", only: "Ne payez que si vous savez qui vous a envoyé ce lien. Vérifiez l'adresse avec la personne par un autre moyen. Un paiement sur une blockchain est irréversible.",
+    tokenName: "contrat du jeton {sym}", chordName: "contrat de séquestre de Chord", known: "C'est l'adresse du <b>{name}</b>, pas le wallet d'une personne. Les jetons envoyés ici sont en général perdus. Ne payez pas ; demandez-leur l'adresse de leur wallet.", noCode: "Impossible de vérifier si cette adresse est un wallet (Arc n'a pas répondu).", contract: "Cette adresse est un smart contract, pas un wallet classique. C'est normal pour un Safe ou un smart wallet, mais vérifiez avec eux qu'elle peut recevoir des {sym}.", wallet: "C'est une adresse de wallet normale.",
+    never: "Cette adresse <b>n'a jamais été utilisée</b> sur Arc. C'est normal pour un nouveau wallet, mais vérifiez l'adresse avec eux par un autre moyen.", little: "Cette adresse a très peu d'historique sur Arc ({n} transactions).", used: "Cette adresse a déjà été utilisée sur Arc.", noHist: "Impossible de lire l'historique de cette adresse pour le moment.",
+    twinUsed: "Cette adresse <b>ressemble à {addr}</b>, que vous avez déjà utilisée, mais le milieu est différent. Les adresses imitées sont une arnaque courante. Comparez chaque caractère avec eux.", twinKnown: "Cette adresse <b>ressemble à {addr}</b>, le {name}, mais le milieu est différent. Les adresses imitées sont une arnaque courante. Comparez chaque caractère avec eux.", paidBefore: "Vous avez déjà payé ou utilisé exactement cette adresse depuis ce navigateur ou ce wallet.", noTwin: "Elle ne ressemble à aucune adresse que vous avez utilisée ici.",
+    badTotal: "Les articles de la facture ne correspondent pas au montant demandé. Le lien a peut-être été modifié. Demandez-leur de le renvoyer.", goodTotal: "Les articles de la facture correspondent au montant demandé." },
+  de: { title: "Sicherheitscheck", checking: "Link wird geprüft…", ack: "Ich habe es auf anderem Weg mit dem Empfänger geprüft. Trotzdem zahlen.", hold: "Lesen Sie zuerst den Sicherheitscheck. Setzen Sie den Haken nur, wenn Sie die Adresse mit dem Empfänger bestätigt haben.", only: "Zahlen Sie nur, wenn Sie wissen, wer Ihnen diesen Link geschickt hat. Prüfen Sie die Adresse auf anderem Weg. Zahlungen auf einer Blockchain lassen sich nicht rückgängig machen.",
+    tokenName: "{sym}-Token-Vertrag", chordName: "Treuhandvertrag von Chord", known: "Das ist der <b>{name}</b>, keine Wallet einer Person. Hierher gesendete Token sind meist verloren. Nicht zahlen; fragen Sie nach der Wallet-Adresse.", noCode: "Es ließ sich nicht prüfen, ob diese Adresse eine Wallet ist (Arc hat nicht geantwortet).", contract: "Diese Adresse ist ein Smart Contract, keine normale Wallet. Das ist bei einer Safe oder Smart Wallet üblich, aber klären Sie, ob sie {sym} empfangen kann.", wallet: "Es ist eine normale Wallet-Adresse.",
+    never: "Diese Adresse wurde auf Arc <b>noch nie benutzt</b>. Bei einer neuen Wallet ist das normal, aber prüfen Sie die Adresse auf anderem Weg.", little: "Diese Adresse hat auf Arc kaum Verlauf ({n} Transaktionen).", used: "Diese Adresse wurde auf Arc schon benutzt.", noHist: "Der Verlauf dieser Adresse ließ sich gerade nicht lesen.",
+    twinUsed: "Diese Adresse <b>ähnelt {addr}</b>, die Sie schon benutzt haben, aber die Mitte ist anders. Nachgemachte Adressen sind ein häufiger Betrug. Vergleichen Sie jedes Zeichen.", twinKnown: "Diese Adresse <b>ähnelt {addr}</b> ({name}), aber die Mitte ist anders. Nachgemachte Adressen sind ein häufiger Betrug. Vergleichen Sie jedes Zeichen.", paidBefore: "Sie haben genau diese Adresse in diesem Browser oder dieser Wallet schon bezahlt oder benutzt.", noTwin: "Sie sieht nicht wie eine Kopie einer Adresse aus, die Sie hier benutzt haben.",
+    badTotal: "Die Positionen der Rechnung ergeben nicht den verlangten Betrag. Der Link wurde vielleicht verändert. Bitten Sie um einen neuen.", goodTotal: "Die Positionen der Rechnung ergeben den verlangten Betrag." },
+  zh: { title: "安全检查", checking: "正在检查此链接…", ack: "我已通过其他方式与对方确认，仍要付款。", hold: "请先阅读上方的安全检查。只有在已与对方确认地址后才勾选。", only: "只有在知道是谁发来此链接时才付款，并通过其他方式与对方核对地址。区块链上的付款无法撤回。",
+    tokenName: "{sym} 代币合约", chordName: "Chord 托管合约", known: "这是<b>{name}</b>的地址，不是个人钱包。发送到这里的代币通常会丢失。请不要付款，向对方索要钱包地址。", noCode: "无法确认此地址是否为钱包（Arc 未响应）。", contract: "此地址是智能合约，不是普通钱包。Safe 或智能钱包通常如此，但请与对方确认它能接收 {sym}。", wallet: "这是一个普通钱包地址。",
+    never: "此地址在 Arc 上<b>从未使用过</b>。新钱包这样很正常，但请通过其他方式与对方核对地址。", little: "此地址在 Arc 上记录很少（{n} 笔交易）。", used: "此地址以前在 Arc 上使用过。", noHist: "暂时无法读取此地址的历史记录。",
+    twinUsed: "此地址<b>看起来像 {addr}</b>（你用过的地址），但中间部分不同。仿冒地址是常见骗局，请与对方逐个字符核对。", twinKnown: "此地址<b>看起来像 {addr}</b>（{name}），但中间部分不同。仿冒地址是常见骗局，请与对方逐个字符核对。", paidBefore: "你曾在此浏览器或钱包中向这个地址付款或使用过它。", noTwin: "它看起来不像你在这里用过的任何地址的仿冒版本。",
+    badTotal: "发票项目合计与要求的金额不符，链接可能被改过。请让对方重新发送。", goodTotal: "发票项目合计与要求的金额相符。" },
+  ja: { title: "安全チェック", checking: "このリンクを確認中…", ack: "別の方法で相手に確認済みです。このまま支払います。", hold: "先に上の安全チェックを読んでください。相手とアドレスを確認した場合のみチェックを入れてください。", only: "このリンクを送った相手がわかる場合のみ支払ってください。別の方法でアドレスを確認しましょう。ブロックチェーン上の支払いは取り消せません。",
+    tokenName: "{sym} トークンのコントラクト", chordName: "Chord のエスクローコントラクト", known: "これは<b>{name}</b>のアドレスで、個人のウォレットではありません。ここに送ったトークンは通常失われます。支払わずに、相手のウォレットアドレスを確認してください。", noCode: "このアドレスがウォレットかどうか確認できませんでした（Arc の応答なし）。", contract: "このアドレスはスマートコントラクトで、通常のウォレットではありません。Safe やスマートウォレットではよくありますが、{sym} を受け取れるか相手に確認してください。", wallet: "通常のウォレットアドレスです。",
+    never: "このアドレスは Arc で<b>一度も使われていません</b>。新しいウォレットなら普通ですが、別の方法でアドレスを確認してください。", little: "このアドレスは Arc での履歴がほとんどありません（{n} 件）。", used: "このアドレスは Arc で使われたことがあります。", noHist: "現在このアドレスの履歴を読み込めません。",
+    twinUsed: "このアドレスは、以前使った <b>{addr} に似ています</b>が、中ほどが異なります。なりすましアドレスはよくある詐欺です。一文字ずつ相手と照合してください。", twinKnown: "このアドレスは <b>{addr}</b>（{name}）<b>に似ています</b>が、中ほどが異なります。なりすましアドレスはよくある詐欺です。一文字ずつ照合してください。", paidBefore: "このブラウザまたはウォレットで、まさにこのアドレスに支払った、または使ったことがあります。", noTwin: "ここで使ったアドレスのコピーには見えません。",
+    badTotal: "請求書の品目の合計が請求額と一致しません。リンクが変更された可能性があります。再送を依頼してください。", goodTotal: "請求書の品目の合計は請求額と一致しています。" },
+  ko: { title: "안전 점검", checking: "이 링크를 확인하는 중…", ack: "다른 방법으로 상대방과 확인했습니다. 그래도 지급하겠습니다.", hold: "먼저 위의 안전 점검을 읽으세요. 상대방과 주소를 확인한 경우에만 체크하세요.", only: "이 링크를 누가 보냈는지 알 때만 지급하세요. 다른 방법으로 주소를 확인하세요. 블록체인 지급은 되돌릴 수 없습니다.",
+    tokenName: "{sym} 토큰 컨트랙트", chordName: "Chord 에스크로 컨트랙트", known: "이것은 <b>{name}</b> 주소이며 개인 지갑이 아닙니다. 여기로 보낸 토큰은 대개 잃게 됩니다. 지급하지 말고 상대방의 지갑 주소를 요청하세요.", noCode: "이 주소가 지갑인지 확인할 수 없습니다(Arc 응답 없음).", contract: "이 주소는 일반 지갑이 아니라 스마트 컨트랙트입니다. Safe나 스마트 지갑에서는 흔하지만 {sym}를 받을 수 있는지 상대방에게 확인하세요.", wallet: "일반 지갑 주소입니다.",
+    never: "이 주소는 Arc에서 <b>한 번도 사용된 적이 없습니다</b>. 새 지갑이면 정상이지만 다른 방법으로 주소를 확인하세요.", little: "이 주소는 Arc 기록이 거의 없습니다({n}건).", used: "이 주소는 Arc에서 사용된 적이 있습니다.", noHist: "지금은 이 주소의 기록을 읽을 수 없습니다.",
+    twinUsed: "이 주소는 전에 사용한 <b>{addr}와 비슷해 보이지만</b> 가운데가 다릅니다. 모방 주소는 흔한 사기입니다. 모든 글자를 상대방과 대조하세요.", twinKnown: "이 주소는 <b>{addr}</b>({name})<b>와 비슷해 보이지만</b> 가운데가 다릅니다. 모방 주소는 흔한 사기입니다. 모든 글자를 대조하세요.", paidBefore: "이 브라우저나 지갑에서 정확히 이 주소로 지급했거나 사용한 적이 있습니다.", noTwin: "여기서 사용한 주소를 모방한 것으로 보이지 않습니다.",
+    badTotal: "청구서 항목의 합계가 요청 금액과 맞지 않습니다. 링크가 변경되었을 수 있습니다. 다시 보내 달라고 하세요.", goodTotal: "청구서 항목의 합계가 요청 금액과 일치합니다." },
+  th: { title: "ตรวจความปลอดภัย", checking: "กำลังตรวจลิงก์นี้…", ack: "ฉันตรวจกับผู้รับด้วยวิธีอื่นแล้ว ขอชำระต่อ", hold: "กรุณาอ่านผลตรวจความปลอดภัยด้านบนก่อน ติ๊กช่องเฉพาะเมื่อยืนยันที่อยู่กับผู้รับแล้ว", only: "ชำระเฉพาะเมื่อคุณรู้ว่าใครส่งลิงก์นี้มา และตรวจที่อยู่กับผู้รับด้วยวิธีอื่น การชำระบนบล็อกเชนย้อนกลับไม่ได้",
+    tokenName: "สัญญาโทเคน {sym}", chordName: "สัญญาเอสโครว์ของ Chord", known: "นี่คือที่อยู่ของ<b>{name}</b> ไม่ใช่กระเป๋าเงินของบุคคล โทเคนที่ส่งมาที่นี่มักจะสูญหาย อย่าชำระ และขอที่อยู่กระเป๋าเงินจากผู้รับ", noCode: "ตรวจไม่ได้ว่าที่อยู่นี้เป็นกระเป๋าเงินหรือไม่ (Arc ไม่ตอบ)", contract: "ที่อยู่นี้เป็นสมาร์ตคอนแทรกต์ ไม่ใช่กระเป๋าเงินทั่วไป ซึ่งปกติสำหรับ Safe หรือสมาร์ตวอลเล็ต แต่ควรถามผู้รับว่ารับ {sym} ได้", wallet: "เป็นที่อยู่กระเป๋าเงินทั่วไป",
+    never: "ที่อยู่นี้<b>ไม่เคยถูกใช้</b>บน Arc ซึ่งปกติสำหรับกระเป๋าใหม่ แต่ควรตรวจที่อยู่กับผู้รับด้วยวิธีอื่น", little: "ที่อยู่นี้มีประวัติบน Arc น้อยมาก ({n} รายการ)", used: "ที่อยู่นี้เคยถูกใช้บน Arc แล้ว", noHist: "ตอนนี้อ่านประวัติของที่อยู่นี้ไม่ได้",
+    twinUsed: "ที่อยู่นี้<b>คล้ายกับ {addr}</b> ที่คุณเคยใช้ แต่ตรงกลางต่างกัน ที่อยู่เลียนแบบเป็นกลโกงที่พบบ่อย กรุณาเทียบทุกตัวอักษรกับผู้รับ", twinKnown: "ที่อยู่นี้<b>คล้ายกับ {addr}</b> ({name}) แต่ตรงกลางต่างกัน ที่อยู่เลียนแบบเป็นกลโกงที่พบบ่อย กรุณาเทียบทุกตัวอักษร", paidBefore: "คุณเคยชำระหรือใช้ที่อยู่นี้จากเบราว์เซอร์หรือกระเป๋าเงินนี้แล้ว", noTwin: "ไม่ดูเหมือนเป็นสำเนาของที่อยู่ใดที่คุณเคยใช้ที่นี่",
+    badTotal: "รายการในใบแจ้งหนี้รวมแล้วไม่เท่ากับยอดที่เรียกเก็บ ลิงก์อาจถูกแก้ไข กรุณาขอให้ส่งใหม่", goodTotal: "รายการในใบแจ้งหนี้รวมแล้วเท่ากับยอดที่เรียกเก็บ" },
+  vi: { title: "Kiểm tra an toàn", checking: "Đang kiểm tra liên kết…", ack: "Tôi đã xác nhận với họ bằng cách khác. Vẫn thanh toán.", hold: "Hãy đọc phần kiểm tra an toàn phía trên trước. Chỉ đánh dấu khi bạn đã xác nhận địa chỉ với họ.", only: "Chỉ thanh toán nếu bạn biết ai gửi liên kết này. Hãy xác nhận địa chỉ với họ bằng cách khác. Thanh toán trên blockchain không thể hoàn lại.",
+    tokenName: "hợp đồng token {sym}", chordName: "hợp đồng ký quỹ của Chord", known: "Đây là địa chỉ <b>{name}</b>, không phải ví của một người. Token gửi đến đây thường bị mất. Đừng thanh toán; hãy hỏi họ địa chỉ ví.", noCode: "Không kiểm tra được địa chỉ này có phải ví không (Arc không phản hồi).", contract: "Địa chỉ này là hợp đồng thông minh, không phải ví thường. Điều này bình thường với Safe hay ví thông minh, nhưng hãy hỏi họ xem nó có nhận được {sym} không.", wallet: "Đây là địa chỉ ví bình thường.",
+    never: "Địa chỉ này <b>chưa từng được dùng</b> trên Arc. Ví mới thì bình thường, nhưng hãy xác nhận địa chỉ với họ bằng cách khác.", little: "Địa chỉ này có rất ít lịch sử trên Arc ({n} giao dịch).", used: "Địa chỉ này đã từng được dùng trên Arc.", noHist: "Hiện không đọc được lịch sử của địa chỉ này.",
+    twinUsed: "Địa chỉ này <b>trông giống {addr}</b> mà bạn từng dùng, nhưng phần giữa khác. Địa chỉ giả mạo là chiêu lừa phổ biến. Hãy so từng ký tự với họ.", twinKnown: "Địa chỉ này <b>trông giống {addr}</b> ({name}), nhưng phần giữa khác. Địa chỉ giả mạo là chiêu lừa phổ biến. Hãy so từng ký tự.", paidBefore: "Bạn đã từng thanh toán hoặc dùng đúng địa chỉ này từ trình duyệt hoặc ví này.", noTwin: "Không giống bản sao của địa chỉ nào bạn đã dùng ở đây.",
+    badTotal: "Tổng các mục trong hóa đơn không khớp với số tiền yêu cầu. Liên kết có thể đã bị sửa. Hãy nhờ họ gửi lại.", goodTotal: "Tổng các mục trong hóa đơn khớp với số tiền yêu cầu." },
+  id: { title: "Pemeriksaan keamanan", checking: "Memeriksa tautan ini…", ack: "Saya sudah memastikan dengan mereka lewat cara lain. Tetap bayar.", hold: "Baca dulu pemeriksaan keamanan di atas. Centang hanya jika Anda sudah memastikan alamatnya dengan mereka.", only: "Bayar hanya jika Anda tahu siapa yang mengirim tautan ini. Pastikan alamatnya dengan mereka lewat cara lain. Pembayaran di blockchain tidak bisa dibatalkan.",
+    tokenName: "kontrak token {sym}", chordName: "kontrak escrow Chord", known: "Ini adalah alamat <b>{name}</b>, bukan dompet seseorang. Token yang dikirim ke sini biasanya hilang. Jangan bayar; minta alamat dompet mereka.", noCode: "Tidak bisa memastikan apakah alamat ini dompet (Arc tidak menjawab).", contract: "Alamat ini adalah smart contract, bukan dompet biasa. Itu wajar untuk Safe atau smart wallet, tapi pastikan dengan mereka bahwa alamat ini bisa menerima {sym}.", wallet: "Ini alamat dompet biasa.",
+    never: "Alamat ini <b>belum pernah dipakai</b> di Arc. Wajar untuk dompet baru, tapi pastikan alamatnya dengan mereka lewat cara lain.", little: "Alamat ini punya sangat sedikit riwayat di Arc ({n} transaksi).", used: "Alamat ini pernah dipakai di Arc.", noHist: "Riwayat alamat ini tidak bisa dibaca saat ini.",
+    twinUsed: "Alamat ini <b>mirip {addr}</b> yang pernah Anda pakai, tapi bagian tengahnya berbeda. Alamat tiruan adalah penipuan yang umum. Cocokkan setiap karakter dengan mereka.", twinKnown: "Alamat ini <b>mirip {addr}</b> ({name}), tapi bagian tengahnya berbeda. Alamat tiruan adalah penipuan yang umum. Cocokkan setiap karakter.", paidBefore: "Anda pernah membayar atau memakai alamat yang persis sama dari browser atau dompet ini.", noTwin: "Tidak tampak seperti tiruan alamat mana pun yang pernah Anda pakai di sini.",
+    badTotal: "Jumlah item faktur tidak sama dengan nominal yang diminta. Tautan mungkin sudah diubah. Minta mereka mengirim ulang.", goodTotal: "Jumlah item faktur sama dengan nominal yang diminta." },
+  tr: { title: "Güvenlik kontrolü", checking: "Bağlantı kontrol ediliyor…", ack: "Başka bir yoldan onlarla doğruladım. Yine de ödemek istiyorum.", hold: "Önce yukarıdaki güvenlik kontrolünü okuyun. Kutuyu yalnızca adresi onlarla doğruladıysanız işaretleyin.", only: "Yalnızca bu bağlantıyı kimin gönderdiğini biliyorsanız ödeyin. Adresi başka bir yoldan doğrulayın. Blokzincir ödemeleri geri alınamaz.",
+    tokenName: "{sym} token sözleşmesi", chordName: "Chord emanet sözleşmesi", known: "Bu, bir kişinin cüzdanı değil, <b>{name}</b> adresi. Buraya gönderilen tokenlar genelde kaybolur. Ödemeyin; cüzdan adreslerini isteyin.", noCode: "Bu adresin cüzdan olup olmadığı kontrol edilemedi (Arc yanıt vermedi).", contract: "Bu adres normal bir cüzdan değil, akıllı sözleşme. Safe veya akıllı cüzdanlarda bu normaldir, ama {sym} alabildiğini onlarla doğrulayın.", wallet: "Normal bir cüzdan adresi.",
+    never: "Bu adres Arc'ta <b>hiç kullanılmamış</b>. Yeni bir cüzdan için normaldir, ama adresi başka bir yoldan doğrulayın.", little: "Bu adresin Arc'ta çok az geçmişi var ({n} işlem).", used: "Bu adres daha önce Arc'ta kullanılmış.", noHist: "Bu adresin geçmişi şu anda okunamadı.",
+    twinUsed: "Bu adres daha önce kullandığınız <b>{addr} adresine benziyor</b>, ama ortası farklı. Taklit adresler yaygın bir dolandırıcılıktır. Her karakteri onlarla karşılaştırın.", twinKnown: "Bu adres <b>{addr}</b> ({name}) <b>adresine benziyor</b>, ama ortası farklı. Taklit adresler yaygın bir dolandırıcılıktır. Her karakteri karşılaştırın.", paidBefore: "Bu tarayıcıdan veya cüzdandan tam olarak bu adrese daha önce ödeme yaptınız ya da kullandınız.", noTwin: "Burada kullandığınız hiçbir adresin kopyasına benzemiyor.",
+    badTotal: "Fatura kalemlerinin toplamı istenen tutarla uyuşmuyor. Bağlantı değiştirilmiş olabilir. Yeniden göndermelerini isteyin.", goodTotal: "Fatura kalemlerinin toplamı istenen tutarla uyuşuyor." },
+};
+const safeState = { lang: "en", lines: null, acked: false };
+const sayS = (key, vars = {}) => { const T = SAFE_T[safeState.lang] || SAFE_T.en; return (T[key] || SAFE_T.en[key]).replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? ""); };
+function drawSafety() {
+  const box = $("safety"); if (!box) return;
+  box.querySelector("h3").textContent = sayS("title");
+  const only = $("payOnly"); if (only) only.textContent = sayS("only");
+  if (!safeState.lines) { $("safetyList").innerHTML = `<li class="warn"><i>…</i><span>${esc(sayS("checking"))}</span></li>`; return; }
+  const named = (v) => v.kind === "chord" ? sayS("chordName") : sayS("tokenName", { sym: esc(v.sym) });
+  const lines = safeState.lines.map(([l, key, v]) => [l, sayS(key, { ...v, name: v && v.kind ? esc(named(v)) : "" })]);
+  const stop = lines.some(([l]) => l === "stop");
+  box.className = "safety" + (stop ? " stop" : "");
+  $("safetyList").innerHTML = lines.map(([l, h]) => `<li class="${l}"><i>${l === "ok" ? "✓" : l === "warn" ? "!" : "✕"}</i><span>${h}</span></li>`).join("");
+  box.querySelector(".ack")?.remove();
+  safety.hold = stop && !safeState.acked;
+  if (stop) {
+    const lab = document.createElement("label"); lab.className = "ack";
+    lab.innerHTML = `<input type="checkbox" id="safetyAck"${safeState.acked ? " checked" : ""}> ${esc(sayS("ack"))}`;
+    box.append(lab);
+    $("safetyAck").onchange = () => { safeState.acked = $("safetyAck").checked; safety.hold = !safeState.acked; };
+  }
+}
+function setSafetyLang(l) { safeState.lang = SAFE_T[l] ? l : "en"; drawSafety(); }
 async function safetyCheck(to, token, invoiceOk) {
-  const lines = [], add = (lvl, html) => lines.push([lvl, html]);
+  const lines = [], add = (lvl, key, vars = {}) => lines.push([lvl, key, vars]);
   const T = to.toLowerCase(), sh = (a) => esc(a.slice(0, 6) + "…" + a.slice(-4));
   // known addresses: Chord's, links and payments in this browser, connected wallet's counterparties
-  const known = new Map([[CFG.chord.toLowerCase(), "Chord's escrow contract"], ...TOKENS.map((t) => [t.addr.toLowerCase(), t.sym + " token contract"])]);
+  const known = new Map([[CFG.chord.toLowerCase(), { kind: "chord" }], ...TOKENS.map((t) => [t.addr.toLowerCase(), { kind: "token", sym: t.sym }])]);
   const mine = new Set();
   for (const L of loadLinks()) mine.add(L.to.toLowerCase());
   try { for (const a of JSON.parse(localStorage.getItem(PAID_KEY) || "[]")) if (typeof a === "string") mine.add(a.toLowerCase()); } catch {}
   let paidBefore = mine.has(T);
-  const tasks = [
+  drawSafety();
+  const [code, counters, rows] = await Promise.all([
     rp.getCode(to).catch(() => null),
     api(`/addresses/${to}/counters`).catch(() => null),
     (async () => {
@@ -818,44 +905,29 @@ async function safetyCheck(to, token, invoiceOk) {
       const r = await loadTransfersApi(ethers.getAddress(acc[0])).catch(() => ({ rows: [] }));
       return r.rows;
     })(),
-  ];
-  const [code, counters, rows] = await Promise.all(tasks);
+  ]);
   for (const r of rows || []) { const c = r.cp.toLowerCase(); if (r.dir === "out" && r.raw > 0n) { mine.add(c); if (c === T) paidBefore = true; } else if (r.raw > 0n) mine.add(c); }
 
   // 1. wallet or contract
-  if (known.has(T)) add("stop", `This is the <b>${esc(known.get(T))}</b>, not a person's wallet. Tokens sent here are usually lost. Don't pay; ask them for their wallet address.`);
-  else if (code === null) add("warn", "Couldn't check whether this address is a wallet (Arc didn't answer).");
-  else if (code !== "0x" && !code.toLowerCase().startsWith("0xef0100")) add("warn", "This address is a smart contract, not a plain wallet. That's normal for a Safe or smart wallet, but check with them that it can receive " + esc(token.sym) + ".");
-  else add("ok", "It's a normal wallet address.");
-
+  if (known.has(T)) add("stop", "known", known.get(T));
+  else if (code === null) add("warn", "noCode");
+  else if (code !== "0x" && !code.toLowerCase().startsWith("0xef0100")) add("warn", "contract", { sym: esc(token.sym) });
+  else add("ok", "wallet");
   // 2. history
   if (counters) {
-    const tx = Number(counters.transactions_count || 0), tt = Number(counters.token_transfers_count || 0);
-    if (tx === 0 && tt === 0) add("warn", "This address has <b>never been used</b> on Arc. That's fine for a new wallet, but check the address with them another way.");
-    else if (tt + tx < 5) add("warn", `This address has very little history on Arc (${tx + tt} transaction${tx + tt === 1 ? "" : "s"}).`);
-    else add("ok", "This address has been used on Arc before.");
-  } else add("warn", "Couldn't read this address's history right now.");
-
+    const n = Number(counters.transactions_count || 0) + Number(counters.token_transfers_count || 0);
+    if (n === 0) add("warn", "never"); else if (n < 5) add("warn", "little", { n }); else add("ok", "used");
+  } else add("warn", "noHist");
   // 3. look-alike
   const twin = [...mine, ...known.keys()].find((k) => looksLike(T, k));
-  if (twin) add("stop", `This address <b>looks like ${sh(ethers.getAddress(twin))}</b>, which ${known.has(twin) ? "is " + esc(known.get(twin)) : "you've used before"}, but the middle is different. Copycat addresses are a common scam. Compare every character with them.`);
-  else if (paidBefore) add("ok", "You've paid or used this exact address before from this browser or wallet.");
-  else add("ok", "It doesn't look like a copy of any address you've used here.");
-
+  if (twin) add("stop", known.has(twin) ? "twinKnown" : "twinUsed", { addr: sh(ethers.getAddress(twin)), ...(known.get(twin) || {}) });
+  else if (paidBefore) add("ok", "paidBefore");
+  else add("ok", "noTwin");
   // 4. invoice total
-  if (invoiceOk === false) add("stop", "The invoice's line items don't add up to the amount asked. The link may have been changed. Ask them to send it again.");
-  else if (invoiceOk === true) add("ok", "The invoice's line items add up to the amount asked.");
-
-  const stop = lines.some(([l]) => l === "stop");
-  $("safety").className = "safety" + (stop ? " stop" : "");
-  $("safetyList").innerHTML = lines.map(([l, h]) => `<li class="${l}"><i>${l === "ok" ? "✓" : l === "warn" ? "!" : "✕"}</i><span>${h}</span></li>`).join("");
-  if (stop) {
-    safety.hold = true;
-    const lab = document.createElement("label"); lab.className = "ack";
-    lab.innerHTML = `<input type="checkbox" id="safetyAck"> I've checked with them another way. Let me pay anyway.`;
-    $("safety").append(lab);
-    $("safetyAck").onchange = () => { safety.hold = !$("safetyAck").checked; };
-  }
+  if (invoiceOk === false) add("stop", "badTotal");
+  else if (invoiceOk === true) add("ok", "goodTotal");
+  safeState.lines = lines;
+  drawSafety();
 }
 
 async function payerView(q) {
@@ -896,7 +968,7 @@ async function payerView(q) {
   $("payBtn").onclick = async () => {
     if (paid) return;
     $("payErr").textContent = "";
-    if (safety.hold) { $("payErr").textContent = "Read the safety check above first. Tick the box only if you've confirmed the address with them."; $("safety").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+    if (safety.hold) { $("payErr").textContent = sayS("hold"); $("safety").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
     $("payBtn").disabled = true;
     try {
       await window.ethereum.request({ method: "eth_requestAccounts" });
@@ -989,6 +1061,7 @@ function renderInvoice(q, token, amount, asked) {
   }
   async function setLang(l) {
     lang = INV_T[l] ? l : "en"; $("invLang").value = lang; words = null; draw();
+    setSafetyLang(lang);
     if (lang === "en") return;
     const texts = [...(ok ? items.map((r) => r[0]) : []), note];
     if (!texts.some(Boolean)) return;
@@ -1099,7 +1172,7 @@ function setupBridge(token, to, amount, isPaid) {
       console.warn("bridge:", e);
     } finally { try { kit.off("*", onEv); } catch {} }
   }
-  $("xPay").onclick = () => { if (safety.hold) { $("xErr").textContent = "Read the safety check above first."; return; } if (isPaid()) { $("xErr").textContent = "This request has already been paid."; return; } if (plan) run(false); };
+  $("xPay").onclick = () => { if (safety.hold) { $("xErr").textContent = sayS("hold"); return; } if (isPaid()) { $("xErr").textContent = "This request has already been paid."; return; } if (plan) run(false); };
   $("xRetry").onclick = () => { if (lastResult) run(true); };
 }
 

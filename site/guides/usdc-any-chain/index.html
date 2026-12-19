@@ -108,7 +108,7 @@ html::before{opacity:.3}
   <h2 id="send">1. Send the link</h2>
   <p>Nothing changes for you. Make a link as usual, in <strong>USDC</strong>.</p>
   <ol class="steps">
-    <li><h3>Make a link</h3><p>Open <a href="../../crescent/">Crescent</a>, enter your Arc address and the amount, choose <b>USDC</b>, and press <b>Create link</b>. Tick <b>Make it an invoice</b> if you want line items and a due date.</p></li>
+    <li><h3>Make a link</h3><p>Open <a href="../../crescent/">Crescent</a>, enter your Arc address and the amount, choose <b>USDC</b>, and press <b>Create link</b>. Tick <b>Make it an invoice</b> if you want line items and a due date.</p><p>Faster: type it in one sentence in <b>Describe it</b>, like <i>"invoice Acme for $1k SEO work, due in 14 days"</i>, and press <b>Fill the form</b>. Check the fields, then create it. You can also choose the language the payer sees the invoice in.</p></li>
     <li><h3>Share it</h3><p>Send the link or show the QR code. Keep the page open, or open the link yourself later: it shows <b>Paid ✓</b> the moment the money lands.</p></li>
   </ol>
   <div class="note"><b>You receive the full amount.</b> Circle's bridge and delivery fees are added on top for the payer, so the amount that arrives on Arc is exactly what your link asks for. In our first live payment (Base to Arc) the link asked for 1.000080 USDC and exactly 1.000080 USDC arrived.</div>
@@ -150,6 +150,7 @@ html::before{opacity:.3}
   </dl>
 
   <h2 id="safety">Before you pay</h2>
+  <p>When a link opens, Crescent runs a short <b>safety check</b>, with fixed rules and no AI. It warns if the address is a token contract and not a wallet, if it has never been used on Arc, if it looks like a copy of an address you've used before (a common scam), or if an invoice's lines don't add up to the amount. On a red warning, paying stays locked until you tick that you've checked with them.</p>
   <ul class="plain">
     <li>Only pay links from people you know, and check the address with them another way.</li>
     <li>Start small the first time. Blockchain payments can't be reversed.</li>
