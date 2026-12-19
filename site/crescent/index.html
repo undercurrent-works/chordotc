@@ -159,7 +159,7 @@ footer a{color:var(--muted)}
 .lines td.n,.lines th.n{text-align:right;white-space:nowrap}
 .lines tfoot td{border-bottom:0;font-weight:600;padding-top:10px}
 .askbox{margin-bottom:16px;padding:12px 14px;border:1px dashed var(--line-2);border-radius:12px}
-.askbox textarea{width:100%;min-height:52px;resize:vertical;font:inherit}
+.askbox textarea{width:100%;min-height:64px;resize:vertical;font:inherit;overflow-y:auto}
 .askbox .row{margin-top:8px;align-items:center}
 .mic{display:inline-flex;align-items:center;gap:8px}
 .mic svg{width:17px;height:17px}
@@ -701,6 +701,13 @@ function showAmt() {
 }
 $("gAmt").addEventListener("input", showAmt);
 
+// Your "From" name is remembered in this browser after you make an invoice, so you don't have to type or say it again.
+function savedFrom() { try { return localStorage.getItem("crescent.from") || ""; } catch { return ""; } }
+if (!$("iFrom").value) $("iFrom").value = savedFrom();
+// The Describe it box grows to fit what's typed or said, so the whole sentence is visible on a phone.
+function growAsk() { const t = $("gAsk"); t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight + 2, 320) + "px"; }
+$("gAsk").addEventListener("input", growAsk);
+
 // ---- AI helpers (Cadence's Workers AI endpoints). They only suggest; the person checks the form and makes the link. ----
 const AI_API = "https://mcp.chordotc.com/crescent/";
 const INV_LANG_NAMES = [["en", "English"], ["es", "Español"], ["pt", "Português"], ["fr", "Français"], ["de", "Deutsch"], ["zh", "中文"],
@@ -721,14 +728,17 @@ $("gAskBtn").onclick = async () => {
   try {
     const r = await aiPost("parse", { text, today });
     if (BY_SYM[(r.token || "").toLowerCase()]) $("gToken").value = BY_SYM[r.token.toLowerCase()].sym;
-    if (r.note) $("gNote").value = r.note;
+    // Start from a clean form so nothing from an earlier try carries over (the address and token stay).
+    $("gNote").value = r.note || ""; $("gAmt").value = "";
+    for (const id of ["iNo", "iDue", "iBill"]) $(id).value = "";
+    $("iFrom").value = savedFrom(); $("iLang").value = "en";
     if (r.invoice) {
       if (!$("gInv").checked) { $("gInv").checked = true; $("gInv").onchange(); }
       $("iRows").innerHTML = "";
       for (const it of r.invoice.items) addItem(it.description, it.qty, it.price);
       if (r.invoice.number) $("iNo").value = r.invoice.number;
       if (r.invoice.due) $("iDue").value = r.invoice.due;
-      if (r.invoice.from) $("iFrom").value = r.invoice.from;
+      if (r.invoice.from) $("iFrom").value = r.invoice.from; // a name said out loud wins over the saved one
       if (r.invoice.bill_to) $("iBill").value = r.invoice.bill_to;
       if (r.lang && [...$("iLang").options].some((o) => o.value === r.lang)) $("iLang").value = r.lang;
       invTotal();
@@ -765,7 +775,7 @@ applyHideZero();
   const join = (...parts) => parts.map((x) => x.trim()).filter(Boolean).join(" ");
   function finish() {
     on = false; rec = null; $("gMic").classList.remove("on"); label("Say it");
-    $("gAsk").value = join(base, acc);
+    $("gAsk").value = join(base, acc); growAsk();
     if (acc.trim()) $("gAskBtn").click();
   }
   function listen() {
@@ -776,7 +786,7 @@ applyHideZero();
     rec.onresult = (e) => {
       heard = Date.now(); fin = ""; let tmp = "";
       for (let i = 0; i < e.results.length; i++) (e.results[i].isFinal ? (fin += e.results[i][0].transcript) : (tmp += e.results[i][0].transcript));
-      $("gAsk").value = join(base, acc, fin, tmp);
+      $("gAsk").value = join(base, acc, fin, tmp); growAsk();
     };
     rec.onerror = (e) => {
       const m = { "not-allowed": "Microphone access was blocked. Allow it in your browser's site settings, or type instead.", "service-not-allowed": "Microphone access was blocked. Allow it in your browser's site settings, or type instead.",
@@ -834,6 +844,7 @@ $("makeBtn").onclick = async () => {
   }
   const url = location.origin + location.pathname + "?" + p.toString();
   rememberLink(url);
+  if ($("gInv").checked && $("iFrom").value.trim()) try { localStorage.setItem("crescent.from", $("iFrom").value.trim().slice(0, 80)); } catch {}
   $("gLink").value = url; $("openLink").href = url;
   const qr = qrcode(0, "M"); qr.addData(url); qr.make();
   $("gQr").innerHTML = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
