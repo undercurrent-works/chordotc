@@ -88,6 +88,16 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold)}
 .qr{background:#f4f0e6;border-radius:10px;padding:10px;width:max-content;margin-top:14px}
 .qr svg{display:block;width:180px;height:180px}
 .hint{margin-top:14px;padding:10px 12px;border:1px solid rgba(47,143,108,.35);background:var(--em-soft);border-radius:10px;font-size:13px;color:var(--text)}
+.safety{margin-top:16px;border:1px solid var(--line-2);border-radius:10px;padding:12px 14px;background:var(--panel-2);font-size:13.5px}
+.safety h3{margin:0 0 8px;font-size:12px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);font-weight:600}
+.safety ul{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.safety li{display:flex;gap:9px;align-items:flex-start;line-height:1.45}
+.safety li i{flex:none;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:700;margin-top:1px}
+.safety li.ok i{background:var(--ok-soft);color:var(--ok)}.safety li.warn i{background:rgba(232,195,122,.15);color:#e8c37a}.safety li.stop i{background:var(--bad-soft);color:var(--bad)}
+.safety li.stop{color:#f0a48f}
+.safety.stop{border-color:rgba(224,122,106,.55)}
+.safety .ack{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px;cursor:pointer}
+.safety .ack input{width:auto;margin:0;accent-color:var(--gold)}
 .status{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:10px;border:1px solid var(--line-2);background:var(--panel-2);margin-top:16px}
 .status .dot{width:10px;height:10px;border-radius:50%;background:var(--gold);flex:none;animation:pulse 1.6s infinite}
 .status.paid{border-color:rgba(87,192,148,.5);background:var(--ok-soft)}
@@ -161,7 +171,7 @@ footer a{color:var(--muted)}
 .badge.due{color:#e8c37a;border-color:rgba(232,195,122,.45)}.badge.over{color:#f0a48f;border-color:rgba(224,122,106,.5)}.badge.ok{color:var(--ok);border-color:rgba(87,192,148,.5)}
 @media print{
   body{background:#fff!important;color:#111!important}
-  header,#payView>h1,footer,.lede,#payBtn,#copyTo,#printBtn,#buyBox,#noWallet,.note,.err,.langbar,body::before{display:none!important}
+  header,#payView>h1,footer,.lede,#payBtn,#copyTo,#printBtn,#buyBox,#noWallet,.note,.err,.langbar,.safety,body::before{display:none!important}
   .panel{background:#fff!important;border:0!important;padding:0!important}
   .amount,.invtotal b,.invhead h2{color:#111!important}
   .lines td,.lines th,.kv dt,.parties span,.invhead .meta{color:#333!important;border-color:#ccc!important}
@@ -232,6 +242,7 @@ html::before{display:none}
         <dt>Token</dt><dd><span id="pToken">–</span> <span class="faint mono" id="pTokenAddr"></span></dd>
         <dt id="pNoteLabel">Note</dt><dd id="pNote"></dd>
       </dl>
+      <div class="safety" id="safety" aria-live="polite"><h3>Safety check</h3><ul id="safetyList"><li class="warn"><i>…</i><span>Checking this link…</span></li></ul></div>
       <div class="row" style="margin-top:18px">
         <button class="btn primary" id="payBtn">Pay with my wallet</button>
         <button class="btn" id="copyTo">Copy address</button>
@@ -776,6 +787,77 @@ $("seeAll").onclick = (e) => {
 $("copyLink").onclick = () => navigator.clipboard.writeText($("gLink").value).then(() => { $("copyLink").textContent = "Copied"; setTimeout(() => $("copyLink").textContent = "Copy", 1500); });
 
 // ---- Payer view ----
+// ---- Payer safety check: simple fixed rules, no AI. Runs when a link is opened. ----
+// 1. Is the address a wallet, or a token / contract address (tokens sent there are usually lost)?
+// 2. Is it brand new or barely used on Arc?
+// 3. Does it look like an address the payer has used before (same start and end, different middle)? That's the
+//    "address poisoning" scam. Compared with links made or paid in this browser, Chord's own addresses and, if a
+//    wallet is already connected to this page, that wallet's recent transfers. Nothing is asked of the wallet.
+// 4. For invoices: do the line items add up to the amount asked? (A link isn't signed, so an edited amount can only
+//    be caught when it no longer matches the items.)
+const PAID_KEY = "crescent.paidTo";
+const safety = { hold: false };
+function rememberPaid(addr) { try { const a = JSON.parse(localStorage.getItem(PAID_KEY) || "[]"); localStorage.setItem(PAID_KEY, JSON.stringify([...new Set([...(Array.isArray(a) ? a : []), addr.toLowerCase()])].slice(-200))); } catch {} }
+const looksLike = (a, b) => a !== b && a.slice(2, 6) === b.slice(2, 6) && a.slice(-4) === b.slice(-4);
+async function safetyCheck(to, token, invoiceOk) {
+  const lines = [], add = (lvl, html) => lines.push([lvl, html]);
+  const T = to.toLowerCase(), sh = (a) => esc(a.slice(0, 6) + "…" + a.slice(-4));
+  // known addresses: Chord's, links and payments in this browser, connected wallet's counterparties
+  const known = new Map([[CFG.chord.toLowerCase(), "Chord's escrow contract"], ...TOKENS.map((t) => [t.addr.toLowerCase(), t.sym + " token contract"])]);
+  const mine = new Set();
+  for (const L of loadLinks()) mine.add(L.to.toLowerCase());
+  try { for (const a of JSON.parse(localStorage.getItem(PAID_KEY) || "[]")) if (typeof a === "string") mine.add(a.toLowerCase()); } catch {}
+  let paidBefore = mine.has(T);
+  const tasks = [
+    rp.getCode(to).catch(() => null),
+    api(`/addresses/${to}/counters`).catch(() => null),
+    (async () => {
+      if (!window.ethereum) return [];
+      const acc = await window.ethereum.request({ method: "eth_accounts" }).catch(() => []);
+      if (!acc || !acc[0]) return [];
+      const r = await loadTransfersApi(ethers.getAddress(acc[0])).catch(() => ({ rows: [] }));
+      return r.rows;
+    })(),
+  ];
+  const [code, counters, rows] = await Promise.all(tasks);
+  for (const r of rows || []) { const c = r.cp.toLowerCase(); if (r.dir === "out" && r.raw > 0n) { mine.add(c); if (c === T) paidBefore = true; } else if (r.raw > 0n) mine.add(c); }
+
+  // 1. wallet or contract
+  if (known.has(T)) add("stop", `This is the <b>${esc(known.get(T))}</b>, not a person's wallet. Tokens sent here are usually lost. Don't pay; ask them for their wallet address.`);
+  else if (code === null) add("warn", "Couldn't check whether this address is a wallet (Arc didn't answer).");
+  else if (code !== "0x" && !code.toLowerCase().startsWith("0xef0100")) add("warn", "This address is a smart contract, not a plain wallet. That's normal for a Safe or smart wallet, but check with them that it can receive " + esc(token.sym) + ".");
+  else add("ok", "It's a normal wallet address.");
+
+  // 2. history
+  if (counters) {
+    const tx = Number(counters.transactions_count || 0), tt = Number(counters.token_transfers_count || 0);
+    if (tx === 0 && tt === 0) add("warn", "This address has <b>never been used</b> on Arc. That's fine for a new wallet, but check the address with them another way.");
+    else if (tt + tx < 5) add("warn", `This address has very little history on Arc (${tx + tt} transaction${tx + tt === 1 ? "" : "s"}).`);
+    else add("ok", "This address has been used on Arc before.");
+  } else add("warn", "Couldn't read this address's history right now.");
+
+  // 3. look-alike
+  const twin = [...mine, ...known.keys()].find((k) => looksLike(T, k));
+  if (twin) add("stop", `This address <b>looks like ${sh(ethers.getAddress(twin))}</b>, which ${known.has(twin) ? "is " + esc(known.get(twin)) : "you've used before"}, but the middle is different. Copycat addresses are a common scam. Compare every character with them.`);
+  else if (paidBefore) add("ok", "You've paid or used this exact address before from this browser or wallet.");
+  else add("ok", "It doesn't look like a copy of any address you've used here.");
+
+  // 4. invoice total
+  if (invoiceOk === false) add("stop", "The invoice's line items don't add up to the amount asked. The link may have been changed. Ask them to send it again.");
+  else if (invoiceOk === true) add("ok", "The invoice's line items add up to the amount asked.");
+
+  const stop = lines.some(([l]) => l === "stop");
+  $("safety").className = "safety" + (stop ? " stop" : "");
+  $("safetyList").innerHTML = lines.map(([l, h]) => `<li class="${l}"><i>${l === "ok" ? "✓" : l === "warn" ? "!" : "✕"}</i><span>${h}</span></li>`).join("");
+  if (stop) {
+    safety.hold = true;
+    const lab = document.createElement("label"); lab.className = "ack";
+    lab.innerHTML = `<input type="checkbox" id="safetyAck"> I've checked with them another way. Let me pay anyway.`;
+    $("safety").append(lab);
+    $("safetyAck").onchange = () => { safety.hold = !$("safetyAck").checked; };
+  }
+}
+
 async function payerView(q) {
   let to, token, amount, base, block;
   try {
@@ -801,6 +883,7 @@ async function payerView(q) {
   const note = (q.get("n") || "").slice(0, 120);
   if (note) $("pNote").textContent = note; else { $("pNote").hidden = true; $("pNoteLabel").hidden = true; }
   const inv = q.get("inv") ? renderInvoice(q, token, base, amount) : null;
+  safetyCheck(to, token, inv ? inv.ok : undefined).catch(() => { $("safetyList").innerHTML = '<li class="warn"><i>!</i><span>The safety check couldn\'t run. Check the address with them another way.</span></li>'; });
   $("copyTo").onclick = () => navigator.clipboard.writeText(to).then(() => { $("copyTo").textContent = "Copied"; setTimeout(() => $("copyTo").textContent = "Copy address", 1500); });
   if (!block) { try { block = Math.max(0, (await rp.getBlockNumber()) - 20000); } catch { block = 0; } }
   let paid = false;
@@ -813,6 +896,7 @@ async function payerView(q) {
   $("payBtn").onclick = async () => {
     if (paid) return;
     $("payErr").textContent = "";
+    if (safety.hold) { $("payErr").textContent = "Read the safety check above first. Tick the box only if you've confirmed the address with them."; $("safety").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
     $("payBtn").disabled = true;
     try {
       await window.ethereum.request({ method: "eth_requestAccounts" });
@@ -834,6 +918,7 @@ async function payerView(q) {
       const tx = await c.transfer(to, amount);
       $("pStatusText").innerHTML = `Sent. Waiting for confirmation… <a href="${CFG.explorer}/tx/${tx.hash}" target="_blank" rel="noopener">view</a>`;
       await tx.wait();
+      rememberPaid(to);
       // Show it as paid right away (and remember it), rather than waiting for the watcher to find it.
       const hit = await checkTx(tx.hash, token, to, amount, block).catch(() => null);
       if (hit) { watcher.stop(); watcher.found(hit); }
@@ -918,7 +1003,7 @@ function renderInvoice(q, token, amount, asked) {
   setLang(INV_T[q.get("lg")] ? q.get("lg") : INV_T[nav] ? nav : "en");
   $("printBtn").hidden = false;
   $("printBtn").onclick = () => window.print();
-  return { paid() { paid = true; draw(); } };
+  return { ok, paid() { paid = true; draw(); } };
 }
 
 // ---- Pay from another chain (Circle Bridge Kit / CCTP, Fast transfer, Circle's forwarder delivers on Arc) ----
@@ -1014,7 +1099,7 @@ function setupBridge(token, to, amount, isPaid) {
       console.warn("bridge:", e);
     } finally { try { kit.off("*", onEv); } catch {} }
   }
-  $("xPay").onclick = () => { if (isPaid()) { $("xErr").textContent = "This request has already been paid."; return; } if (plan) run(false); };
+  $("xPay").onclick = () => { if (safety.hold) { $("xErr").textContent = "Read the safety check above first."; return; } if (isPaid()) { $("xErr").textContent = "This request has already been paid."; return; } if (plan) run(false); };
   $("xRetry").onclick = () => { if (lastResult) run(true); };
 }
 
