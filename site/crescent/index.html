@@ -161,6 +161,10 @@ footer a{color:var(--muted)}
 .askbox{margin-bottom:16px;padding:12px 14px;border:1px dashed var(--line-2);border-radius:12px}
 .askbox textarea{width:100%;min-height:52px;resize:vertical;font:inherit}
 .askbox .row{margin-top:8px;align-items:center}
+.mic{display:inline-flex;align-items:center;gap:8px}
+.mic svg{width:17px;height:17px}
+.mic.on{border-color:rgba(224,122,106,.7);color:#f0a48f}
+.mic.on svg{animation:pulse 1.2s infinite}
 .askmsg{font-size:12.5px;margin-top:6px;min-height:1.2em}
 .askmsg ul{margin:4px 0 0 18px;padding:0}
 .ailabel{display:inline-block;font-size:10.5px;letter-spacing:.6px;text-transform:uppercase;color:var(--gold);border:1px solid rgba(232,195,122,.45);border-radius:999px;padding:1px 7px;margin-left:6px;vertical-align:2px}
@@ -297,7 +301,7 @@ html::before{display:none}
       <div class="askbox">
         <label for="gAsk">Describe it <span class="ailabel">AI</span> <span class="faint" style="font-weight:400">(optional, fills the form for you)</span></label>
         <textarea id="gAsk" maxlength="500" placeholder="e.g. Invoice Acme Labs for 3 hours of design at 60 EURC an hour and 12.50 hosting, due in 14 days"></textarea>
-        <div class="row"><button class="btn" id="gAskBtn" type="button">Fill the form</button><span class="faint" style="font-size:12px">Your sentence is sent to Cadence, our server, to read it. It isn't stored. The AI never sets the address that gets paid.</span></div>
+        <div class="row"><button class="btn mic" id="gMic" type="button" hidden aria-label="Say it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg><span>Say it</span></button><button class="btn" id="gAskBtn" type="button">Fill the form</button><span class="faint" style="font-size:12px">Your sentence is sent to Cadence, our server, to read it. It isn't stored. The AI never sets the address that gets paid.<span id="gMicNote" hidden> If you speak, your browser turns it into text first (Chrome uses Google for this).</span></span></div>
         <div class="askmsg" id="gAskMsg" aria-live="polite"></div>
       </div>
       <div class="grid">
@@ -746,6 +750,42 @@ try { const v = localStorage.getItem("crescent.hideZero"); if (v === "0") $("hid
 const applyHideZero = () => $("balBody").classList.toggle("hidezero", $("hideZero").checked);
 $("hideZero").onchange = () => { applyHideZero(); try { localStorage.setItem("crescent.hideZero", $("hideZero").checked ? "1" : "0"); } catch {} };
 applyHideZero();
+
+
+// ---- Say it: the browser's own speech recognition fills the Describe it box, then Fill the form runs. ----
+// Shown only where the browser supports it (Chrome, Edge, Safari; not Firefox). Uses the browser's language.
+(() => {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return;
+  $("gMic").hidden = false; $("gMicNote").hidden = false;
+  let rec = null, said = "", base = "";
+  const label = (t) => { $("gMic").querySelector("span").textContent = t; };
+  const stop = () => { if (rec) try { rec.stop(); } catch {} };
+  $("gMic").onclick = () => {
+    if (rec) return stop();
+    const msg = $("gAskMsg");
+    rec = new SR();
+    rec.lang = navigator.language || "en-US"; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
+    said = ""; base = $("gAsk").value.trim();
+    rec.onstart = () => { $("gMic").classList.add("on"); label("Listening… tap to stop"); msg.className = "askmsg faint"; msg.textContent = "Say who to invoice, what for, how much and when it's due."; };
+    rec.onresult = (e) => {
+      let fin = "", tmp = "";
+      for (let i = 0; i < e.results.length; i++) (e.results[i].isFinal ? (fin += e.results[i][0].transcript) : (tmp += e.results[i][0].transcript));
+      said = fin;
+      $("gAsk").value = [base, (fin + " " + tmp).trim()].filter(Boolean).join(" ");
+    };
+    rec.onerror = (e) => {
+      const m = { "not-allowed": "Microphone access was blocked. Allow it in your browser's site settings, or type instead.", "service-not-allowed": "Microphone access was blocked. Allow it in your browser's site settings, or type instead.",
+        "no-speech": "Didn't hear anything. Tap Say it and try again.", "audio-capture": "No microphone found.", "network": "Speech needs an internet connection. Try again, or type instead." }[e.error];
+      if (m) { msg.className = "askmsg err"; msg.textContent = m; }
+    };
+    rec.onend = () => {
+      rec = null; $("gMic").classList.remove("on"); label("Say it");
+      if (said.trim()) { $("gAsk").value = [base, said.trim()].filter(Boolean).join(" "); $("gAskBtn").click(); }
+    };
+    try { rec.start(); } catch { rec = null; }
+  };
+})();
 
 // ---- Get paid: create a link ----
 let stopGetWatch = null;
