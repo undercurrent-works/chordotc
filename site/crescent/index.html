@@ -758,32 +758,45 @@ applyHideZero();
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) return;
   $("gMic").hidden = false; $("gMicNote").hidden = false;
-  let rec = null, said = "", base = "";
+  // Phones end recognition at the first pause, so it restarts by itself and keeps adding to the text until the
+  // person taps stop, or nothing new is heard for 4 seconds (or 60 seconds in all). Then Fill the form runs.
+  let rec = null, on = false, stopped = false, acc = "", base = "", heard = 0, began = 0;
   const label = (t) => { $("gMic").querySelector("span").textContent = t; };
-  const stop = () => { if (rec) try { rec.stop(); } catch {} };
-  $("gMic").onclick = () => {
-    if (rec) return stop();
+  const join = (...parts) => parts.map((x) => x.trim()).filter(Boolean).join(" ");
+  function finish() {
+    on = false; rec = null; $("gMic").classList.remove("on"); label("Say it");
+    $("gAsk").value = join(base, acc);
+    if (acc.trim()) $("gAskBtn").click();
+  }
+  function listen() {
     const msg = $("gAskMsg");
+    let fin = "";
     rec = new SR();
     rec.lang = navigator.language || "en-US"; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
-    said = ""; base = $("gAsk").value.trim();
-    rec.onstart = () => { $("gMic").classList.add("on"); label("Listening… tap to stop"); msg.className = "askmsg faint"; msg.textContent = "Say who to invoice, what for, how much and when it's due."; };
     rec.onresult = (e) => {
-      let fin = "", tmp = "";
+      heard = Date.now(); fin = ""; let tmp = "";
       for (let i = 0; i < e.results.length; i++) (e.results[i].isFinal ? (fin += e.results[i][0].transcript) : (tmp += e.results[i][0].transcript));
-      said = fin;
-      $("gAsk").value = [base, (fin + " " + tmp).trim()].filter(Boolean).join(" ");
+      $("gAsk").value = join(base, acc, fin, tmp);
     };
     rec.onerror = (e) => {
       const m = { "not-allowed": "Microphone access was blocked. Allow it in your browser's site settings, or type instead.", "service-not-allowed": "Microphone access was blocked. Allow it in your browser's site settings, or type instead.",
-        "no-speech": "Didn't hear anything. Tap Say it and try again.", "audio-capture": "No microphone found.", "network": "Speech needs an internet connection. Try again, or type instead." }[e.error];
-      if (m) { msg.className = "askmsg err"; msg.textContent = m; }
+        "audio-capture": "No microphone found.", "network": "Speech needs an internet connection. Try again, or type instead." }[e.error];
+      if (m) { stopped = true; msg.className = "askmsg err"; msg.textContent = m; }
     };
     rec.onend = () => {
-      rec = null; $("gMic").classList.remove("on"); label("Say it");
-      if (said.trim()) { $("gAsk").value = [base, said.trim()].filter(Boolean).join(" "); $("gAskBtn").click(); }
+      acc = join(acc, fin);
+      const quiet = Date.now() - heard, total = Date.now() - began;
+      if (!stopped && quiet < 4000 && total < 60000) { try { listen(); return; } catch {} }
+      finish();
     };
-    try { rec.start(); } catch { rec = null; }
+    rec.start();
+  }
+  $("gMic").onclick = () => {
+    if (on) { stopped = true; try { rec && rec.stop(); } catch {} return; }
+    on = true; stopped = false; acc = ""; base = $("gAsk").value.trim(); heard = began = Date.now();
+    $("gMic").classList.add("on"); label("Listening… tap when done");
+    const msg = $("gAskMsg"); msg.className = "askmsg faint"; msg.textContent = "Say who to invoice, what for, how much and when it's due. Pauses are fine; tap the button when you're done.";
+    try { listen(); } catch { finish(); }
   };
 })();
 
