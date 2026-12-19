@@ -82,7 +82,9 @@ section.blk{background:var(--panel);border:1px solid var(--line);border-radius:1
 .why{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
 .why svg{width:26px;height:26px;color:var(--gold);margin-bottom:10px}
 .toks{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
-.toks span{border:1px solid var(--line-2);border-radius:999px;padding:6px 13px;font:500 13px var(--mono);color:var(--text);background:var(--panel-2)}
+.toks span,.toks a{border:1px solid var(--line-2);border-radius:999px;padding:6px 13px;font:500 13px var(--mono);color:var(--text);background:var(--panel-2)}
+.toks a{text-decoration:none;transition:border-color .15s,color .15s}
+.toks a:hover,.toks a:focus-visible{border-color:var(--gold);color:var(--gold)}
 .toks .more{color:var(--faint);font-family:Inter,sans-serif;border-style:dashed}
 .apps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 .apps a{display:block;background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:20px;text-decoration:none!important;transition:border-color .15s}
@@ -174,7 +176,7 @@ footer{max-width:1320px;margin:0 auto;padding:22px 28px 40px;border-top:1px soli
   <section class="blk">
     <h2>O que você pode negociar</h2>
     <p class="sub">Toda oferta é cotada em USDC, a moeda nativa da Arc. Aberto a qualquer carteira: sem cadastro e sem lista de aprovação.</p>
-    <div class="toks"><span>WETH</span><span>cirBTC</span><span>LINK</span><span>VIRTUAL</span><span>ARGUS</span><span>ARCUS</span><span>XAUm</span><span>EURC</span><span>GBPA</span><span>MXNB</span><span>QCAD</span><span>ZARU</span><span>KRW1</span><span>AUDF</span><span>BRLA</span><span class="more">ou qualquer token pelo endereço</span></div>
+    <div class="toks"><a href="/desk/?token=WETH">WETH</a><a href="/desk/?token=cirBTC">cirBTC</a><a href="/desk/?token=LINK">LINK</a><a href="/desk/?token=VIRTUAL">VIRTUAL</a><a href="/desk/?token=ARGUS">ARGUS</a><a href="/desk/?token=ARCUS">ARCUS</a><a href="/desk/?token=XAUm">XAUm</a><a href="/desk/?token=EURC">EURC</a><a href="/desk/?token=GBPA">GBPA</a><a href="/desk/?token=MXNB">MXNB</a><a href="/desk/?token=QCAD">QCAD</a><a href="/desk/?token=ZARU">ZARU</a><a href="/desk/?token=KRW1">KRW1</a><a href="/desk/?token=AUDF">AUDF</a><a href="/desk/?token=BRLA">BRLA</a><span class="more">ou qualquer token pelo endereço</span></div>
   </section>
 
   <section class="blk" id="glance">

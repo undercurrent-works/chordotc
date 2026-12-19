@@ -1071,6 +1071,7 @@ async function loadOffers() {
     await Promise.all(rows.filter(isLive).map(async o => { o.ready = await otcRead.offerReady(o.id).catch(() => true); }));
     offers = rows;
     renderOffers(); renderMine(); updateSummary(); applyFocus(); saveSnap();
+    arrivedWithToken();
     if (await checkTokens(rows.filter(isLive).map((o) => o.token))) renderOffers();
   } catch (e) {
     $("offersBody").innerHTML = `<tr><td colspan="8" class="empty">Couldn't read offers from ${CFG.name} (${esc(errMsg(e)).slice(0, 120)}).</td></tr>`;
@@ -1177,7 +1178,7 @@ function renderOfferFilter(open) {
   const box = $("offersFilter"); if (!box) return;
   const syms = [...new Set(open.filter(o => !o.tok.bad).map(o => o.tok.symbol))].sort();
   if (OF.tok !== "all" && !syms.includes(OF.tok)) OF.tok = "all";
-  box.hidden = open.length <= 4;
+  box.hidden = open.length <= 4 && OF.tok === "all"; // a token picked from the home page keeps its filter visible
   if (box.hidden) return;
   const chip = (k, v, label) => `<button type="button" class="ofc${OF[k] === v ? " on" : ""}" data-of="${k}" data-v="${esc(v)}">${label}</button>`;
   box.innerHTML = `<div class="ofg">${chip("tok", "all", "All tokens")}${syms.map(x => chip("tok", x, esc(x))).join("")}</div>` +
@@ -1945,6 +1946,21 @@ const setTab = (t, scroll) => {
 document.addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (!b) return; e.preventDefault(); setTab(b.dataset.go, b.tagName === "A"); });
 const tabFromHash = () => { const h = location.hash; setTab(/offer=/.test(h) || h === "#offers" ? "offers" : h === "#create" ? "create" : h === "#mine" ? "mine" : document.body.dataset.tab || "offers"); };
 tabFromHash(); window.addEventListener("hashchange", tabFromHash);
+// Arriving from a token on the home page (/desk/?token=AUDF): that token is picked in Create straight away, and once
+// the offers are read the desk shows its open offers if there are any, or opens Create if there are none.
+const WANT_TOK = (() => {
+  const t = (new URLSearchParams(location.search).get("token") || "").toLowerCase(); if (!t) return null;
+  const e = Object.entries(CFG.listed || {}).find(([a, s]) => s.toLowerCase() === t || a === t);
+  return e ? { addr: e[0], sym: e[1], done: false } : null;
+})();
+if (WANT_TOK) { $("tokenIn").value = ethers.getAddress(WANT_TOK.addr); $("tokenIn").dispatchEvent(new Event("input")); Promise.resolve().then(readForm).catch(() => {}); }
+function arrivedWithToken() {
+  if (!WANT_TOK || WANT_TOK.done) return;
+  WANT_TOK.done = true;
+  const mine = offers.filter(isLive).find((o) => !o.tok.bad && sameAddr(o.token, WANT_TOK.addr));
+  if (mine) { OF.tok = mine.tok.symbol; OF.shown = OF_PAGE; renderOffers(); if (!location.hash) setTab("offers"); }
+  else if (!location.hash) setTab("create");
+}
 
 if (LEGACY_V2) {
   $("legacyBanner").hidden = false;
