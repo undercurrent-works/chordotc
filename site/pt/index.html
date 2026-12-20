@@ -87,6 +87,9 @@ section.blk{background:var(--panel);border:1px solid var(--line);border-radius:1
 .toks span,.toks a{border:1px solid var(--line-2);border-radius:999px;padding:6px 13px;font:500 13px var(--mono);color:var(--text);background:var(--panel-2)}
 .toks a{text-decoration:none;transition:border-color .15s,color .15s}
 .toks a{display:inline-flex;align-items:center;gap:6px}
+/* Token buttons in an even grid, so the rows line up (Dec 2026) */
+.toks{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}
+.toks .more{grid-column:1/-1;justify-self:start}
 .toks img{width:18px;height:18px;border-radius:50%;object-fit:cover;background:#fff;flex:none}
 .toks a:hover,.toks a:focus-visible{border-color:var(--gold);color:var(--gold)}
 .toks .more{color:var(--faint);font-family:Inter,sans-serif;border-style:dashed}
