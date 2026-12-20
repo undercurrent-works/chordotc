@@ -160,6 +160,12 @@ td.num{font-family:var(--mono);font-size:12.5px}
 .coin{width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;font:600 10.5px Inter;color:#fff;flex:none;
   box-shadow:0 0 0 1px rgba(255,255,255,.12) inset,0 1px 3px rgba(0,0,0,.5)}
 .coin.usdc{background:radial-gradient(circle at 35% 30%,#4f8fe0,#1f5bb0)}
+/* Official token logos (Dec 2026): listed tokens only, so an unlisted look-alike never gets a real logo. */
+img.coin{object-fit:cover;background:#fff}
+.tlogo{width:16px;height:16px;border-radius:50%;object-fit:cover;flex:none;vertical-align:-3px;margin-right:6px;background:#fff}
+.picks button{display:inline-flex;align-items:center}
+#mktStrip span i{font-style:normal;display:inline-flex;align-items:center}
+.picks button .tlogo{margin-right:5px}
 .who{display:inline-flex;align-items:center;gap:8px}
 .who svg{border-radius:5px;flex:none}
 .side{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;padding:3px 8px;border-radius:6px;font-weight:500}
@@ -989,7 +995,15 @@ function tokenTag(sym, addr) {
     ? ` <span class="tag warn" title="Not a listed token, but its name looks like one (or uses unusual characters). Any contract can use any name. Check the address.">imitation?</span>`
     : ` <span class="tag unl" title="Not on the desk's token list. Check the contract address before trading.">unlisted</span>`;
 }
+// Official logos for USDC and the listed tokens only (files in /assets/tokens/). Unlisted tokens keep the plain coin.
+function logoFor(addr) {
+  if (sameAddr(addr, CFG.usdc)) return "/assets/tokens/USDC.svg";
+  const s = CFG.listed[(addr || "").toLowerCase()];
+  return s ? `/assets/tokens/${s}${s === "EURC" ? ".svg" : ".webp"}` : "";
+}
+const logoImg = (addr, cls = "tlogo") => { const u = logoFor(addr); return u ? `<img class="${cls}" src="${u}" alt="" width="16" height="16" loading="lazy">` : ""; };
 function coin(sym, addr) {
+  if (logoFor(addr)) return `<img class="coin" src="${logoFor(addr)}" alt="" width="22" height="22" loading="lazy">`;
   if (sameAddr(addr, CFG.usdc)) return `<span class="coin usdc">$</span>`;
   const b = hashBytes(addr), hue = Math.round((b[3] / 255) * 360);
   return `<span class="coin" style="background:radial-gradient(circle at 35% 30%,hsl(${hue} 42% 52%),hsl(${hue} 48% 28%))">${esc(String(sym || "?").slice(0, 1).toUpperCase())}</span>`;
@@ -1164,7 +1178,7 @@ function renderMarket() {
   const names = CFG.listed || {};
   const items = Object.keys(REFS).map(a => [names[a], mktFor(a), a]).filter(([n, m]) => n && m);
   el.hidden = !items.length;
-  const cell = ([n, m, a]) => `<span role="button" tabindex="0" data-addr="${a}" title="${esc(n)}: mid price from ${m.src}, in USD. Tap to make an offer.">${esc(n)} <b>${pxFmt(m.px)}</b></span>`;
+  const cell = ([n, m, a]) => `<span role="button" tabindex="0" data-addr="${a}" title="${esc(n)}: mid price from ${m.src}, in USD. Tap to make an offer."><i>${logoImg(a)}${esc(n)}</i> <b>${pxFmt(m.px)}</b></span>`;
   const group = (label, list) => list.length ? `<div class="mkg"><em>${label}</em>${list.map(cell).join("")}</div>` : "";
   el.innerHTML = (items.length ? `<div class="mkh" role="button" tabindex="0" aria-controls="mktStrip">Market rates <small>USD, mid price</small><i class="mkt-t">${el.classList.contains("open") ? "Hide ▴" : "Show ▾"}</i></div>` : "") +
     KINDS.map(([label, k]) => group(label, items.filter(([, , a]) => kindOf(a) === k))).join("");
@@ -1912,7 +1926,7 @@ $("tokenIn").value = CFG.testToken || CFG.defaultToken || "";
     g.innerHTML = `<em>${label}</em>`;
     for (const [addr, sym] of list) {
       const b = document.createElement("button");
-      b.type = "button"; b.textContent = sym; b.dataset.addr = addr; b.title = (listedName(addr) ? listedName(addr) + " · " : "") + ethers.getAddress(addr);
+      b.type = "button"; b.innerHTML = logoImg(addr) + esc(sym); b.dataset.addr = addr; b.title = (listedName(addr) ? listedName(addr) + " · " : "") + ethers.getAddress(addr);
       b.addEventListener("click", async () => { $("tokenIn").value = ethers.getAddress(addr); mark(); await readForm(); updateSummary(); });
       g.appendChild(b);
     }
