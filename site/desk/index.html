@@ -160,6 +160,12 @@ td.num{font-family:var(--mono);font-size:12.5px}
 .coin{width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;font:600 10.5px Inter;color:#fff;flex:none;
   box-shadow:0 0 0 1px rgba(255,255,255,.12) inset,0 1px 3px rgba(0,0,0,.5)}
 .coin.usdc{background:radial-gradient(circle at 35% 30%,#4f8fe0,#1f5bb0)}
+/* Official token logos (Dec 2026): listed tokens only, so an unlisted look-alike never gets a real logo. */
+img.coin{object-fit:cover;background:#fff}
+.tlogo{width:16px;height:16px;border-radius:50%;object-fit:cover;flex:none;vertical-align:-3px;margin-right:6px;background:#fff}
+.picks button{display:inline-flex;align-items:center}
+#mktStrip span i{font-style:normal;display:inline-flex;align-items:center}
+.picks button .tlogo{margin-right:5px}
 .who{display:inline-flex;align-items:center;gap:8px}
 .who svg{border-radius:5px;flex:none}
 .side{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;padding:3px 8px;border-radius:6px;font-weight:500}
@@ -423,6 +429,8 @@ html::before{display:none}
   #mktStrip.open .mkh{border-bottom:1px solid var(--line)}
   #mktStrip.open{padding-bottom:6px}
 }
+.ccy{display:inline-flex;align-items:center;gap:4px;font-weight:400;text-transform:none;letter-spacing:0;color:var(--faint)}
+.ccy img{width:14px;height:14px;border-radius:50%}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://chordotc.com/#org","name":"Chord OTC","url":"https://chordotc.com/","logo":"https://chordotc.com/icon-512.png","email":"hello@chordotc.com","sameAs":["https://x.com/chordotc","https://github.com/undercurrent-works/chordotc"],"parentOrganization":{"@type":"Organization","name":"Undercurrent Works"}},{"@type":"WebSite","@id":"https://chordotc.com/#site","url":"https://chordotc.com/","name":"Chord OTC","publisher":{"@id":"https://chordotc.com/#org"}},{"@type":"WebApplication","name":"Chord OTC","url":"https://chordotc.com/","applicationCategory":"FinanceApplication","operatingSystem":"Web","description":"Non-custodial peer-to-peer OTC desk on Circle's Arc: trade USDC, EURC, WETH, cirBTC and other tokens at an exact price, settled wallet to wallet in one transaction.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@id":"https://chordotc.com/#org"}}]}</script>
 <style>.faq-q{font:600 15px/1.35 Inter,system-ui,sans-serif;margin:0 0 6px;color:var(--text)}</style>
@@ -488,7 +496,7 @@ html::before{display:none}
       <div class="ofilter" id="offersFilter" hidden></div>
       <div class="tbl-wrap">
         <table>
-          <thead><tr><th>#</th><th>Side</th><th>Amount</th><th>For</th><th>Price</th><th>Maker</th><th>Expires</th><th></th></tr></thead>
+          <thead><tr><th>#</th><th>Side</th><th>Amount</th><th>For</th><th>Price <span class="ccy"><img src="/assets/tokens/USDC.svg" alt="" width="14" height="14">in USDC</span></th><th>Maker</th><th>Expires</th><th></th></tr></thead>
           <tbody id="offersBody" aria-busy="true"><tr class="sk-row"><td colspan="8"><span class="sk" style="width:92%"></span></td></tr><tr class="sk-row"><td colspan="8"><span class="sk" style="width:78%"></span></td></tr><tr class="sk-row"><td colspan="8"><span class="sk" style="width:85%"></span></td></tr></tbody>
         </table>
       </div>
@@ -989,7 +997,15 @@ function tokenTag(sym, addr) {
     ? ` <span class="tag warn" title="Not a listed token, but its name looks like one (or uses unusual characters). Any contract can use any name. Check the address.">imitation?</span>`
     : ` <span class="tag unl" title="Not on the desk's token list. Check the contract address before trading.">unlisted</span>`;
 }
+// Official logos for USDC and the listed tokens only (files in /assets/tokens/). Unlisted tokens keep the plain coin.
+function logoFor(addr) {
+  if (sameAddr(addr, CFG.usdc)) return "/assets/tokens/USDC.svg";
+  const s = CFG.listed[(addr || "").toLowerCase()];
+  return s ? `/assets/tokens/${s}${s === "EURC" ? ".svg" : ".webp"}` : "";
+}
+const logoImg = (addr, cls = "tlogo") => { const u = logoFor(addr); return u ? `<img class="${cls}" src="${u}" alt="" width="16" height="16" loading="lazy">` : ""; };
 function coin(sym, addr) {
+  if (logoFor(addr)) return `<img class="coin" src="${logoFor(addr)}" alt="" width="22" height="22" loading="lazy">`;
   if (sameAddr(addr, CFG.usdc)) return `<span class="coin usdc">$</span>`;
   const b = hashBytes(addr), hue = Math.round((b[3] / 255) * 360);
   return `<span class="coin" style="background:radial-gradient(circle at 35% 30%,hsl(${hue} 42% 52%),hsl(${hue} 48% 28%))">${esc(String(sym || "?").slice(0, 1).toUpperCase())}</span>`;
@@ -1164,7 +1180,7 @@ function renderMarket() {
   const names = CFG.listed || {};
   const items = Object.keys(REFS).map(a => [names[a], mktFor(a), a]).filter(([n, m]) => n && m);
   el.hidden = !items.length;
-  const cell = ([n, m, a]) => `<span role="button" tabindex="0" data-addr="${a}" title="${esc(n)}: mid price from ${m.src}, in USD. Tap to make an offer.">${esc(n)} <b>${pxFmt(m.px)}</b></span>`;
+  const cell = ([n, m, a]) => `<span role="button" tabindex="0" data-addr="${a}" title="${esc(n)}: mid price from ${m.src}, in USD. Tap to make an offer."><i>${logoImg(a)}${esc(n)}</i> <b>${pxFmt(m.px)}</b></span>`;
   const group = (label, list) => list.length ? `<div class="mkg"><em>${label}</em>${list.map(cell).join("")}</div>` : "";
   el.innerHTML = (items.length ? `<div class="mkh" role="button" tabindex="0" aria-controls="mktStrip">Market rates <small>USD, mid price</small><i class="mkt-t">${el.classList.contains("open") ? "Hide ▴" : "Show ▾"}</i></div>` : "") +
     KINDS.map(([label, k]) => group(label, items.filter(([, , a]) => kindOf(a) === k))).join("");
@@ -1912,7 +1928,7 @@ $("tokenIn").value = CFG.testToken || CFG.defaultToken || "";
     g.innerHTML = `<em>${label}</em>`;
     for (const [addr, sym] of list) {
       const b = document.createElement("button");
-      b.type = "button"; b.textContent = sym; b.dataset.addr = addr; b.title = (listedName(addr) ? listedName(addr) + " · " : "") + ethers.getAddress(addr);
+      b.type = "button"; b.innerHTML = logoImg(addr) + esc(sym); b.dataset.addr = addr; b.title = (listedName(addr) ? listedName(addr) + " · " : "") + ethers.getAddress(addr);
       b.addEventListener("click", async () => { $("tokenIn").value = ethers.getAddress(addr); mark(); await readForm(); updateSummary(); });
       g.appendChild(b);
     }

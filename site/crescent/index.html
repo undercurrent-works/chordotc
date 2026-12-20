@@ -213,6 +213,11 @@ html::before{display:none}
   #mainView .lede{max-width:680px}
 }
 @media print{.cside{display:none!important}}
+/* What payments settle in (Dec 2026) */
+.settle{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;color:var(--text);border:1px solid var(--line-2);border-radius:999px;padding:4px 13px 4px 5px;margin:2px 0 14px;background:rgba(255,255,255,.02)}
+.settle img{width:20px;height:20px;border-radius:50%;flex:none}
+.settle img+img{margin-left:-10px;box-shadow:0 0 0 2px var(--bg,#0b0d0c)}
+.settle img:last-of-type{margin-right:2px}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Crescent","url":"https://chordotc.com/crescent/","applicationCategory":"FinanceApplication","operatingSystem":"Web","description":"Free payment links and invoices for USDC and EURC on Circle's Arc, with a live paid check and bank-transfer top-up. Funds go straight to your address.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"Chord OTC","url":"https://chordotc.com/"}}</script>
 <link rel="stylesheet" href="/suite.css?v=20261205e">
@@ -289,6 +294,7 @@ html::before{display:none}
   <section id="mainView">
     <div class="pt-eyebrow"><img src="mark.svg" alt="">Crescent · payment links on Arc</div>
     <h1 class="pt-title">Get paid on Arc</h1>
+    <div class="settle"><img src="/assets/tokens/USDC.svg" alt="" width="20" height="20"><img src="/assets/tokens/EURC.svg" alt="" width="20" height="20">Get paid in USDC or EURC</div>
     <p class="lede pt-lede">Make a payment link, share it or show the QR code, and see the moment the payment lands. Funds go straight to your address. Or look up any address's balances and recent transfers.</p>
 
     <div class="tabs" role="tablist">
