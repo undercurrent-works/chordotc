@@ -218,6 +218,7 @@ html::before{display:none}
 .settle img{width:20px;height:20px;border-radius:50%;flex:none}
 .settle img+img{margin-left:-10px;box-shadow:0 0 0 2px var(--bg,#0b0d0c)}
 .settle img:last-of-type{margin-right:2px}
+html body > w3m-modal{position:fixed!important;z-index:2147483000!important} /* WalletConnect above everything */
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Crescent","url":"https://chordotc.com/crescent/","applicationCategory":"FinanceApplication","operatingSystem":"Web","description":"Free payment links and invoices for USDC and EURC on Circle's Arc, with a live paid check and bank-transfer top-up. Funds go straight to your address.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"Chord OTC","url":"https://chordotc.com/"}}</script>
 <link rel="stylesheet" href="/suite.css?v=20261205e">
@@ -1176,23 +1177,25 @@ async function payerView(q) {
   const watcher = watchPayment($("pStatus"), $("pStatusText"), token, to, amount, block, markPaid, invalid);
   setupBuy(q, token, amount, () => paid);
   setupBridge(token, to, amount, () => paid);
-  if (!window.ethereum) { if (!paid) { $("noWallet").hidden = false; $("payBtn").disabled = true; } return; }
+  // No browser wallet (a normal phone browser): Pay opens WalletConnect instead, so any phone wallet can pay (Dec 2026).
   $("payBtn").onclick = async () => {
     if (paid) return;
     $("payErr").textContent = "";
     if (safety.hold) { $("payErr").textContent = sayS("hold"); $("safety").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
     $("payBtn").disabled = true;
     try {
-      await window.ethereum.request({ method: "eth_requestAccounts" });
+      const eth = await payProvider();
+      if (!eth) { $("payBtn").disabled = false; return; } // closed without connecting: nothing to do
       try {
-        await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: CFG.chainHex }] });
+        const cur = await eth.request({ method: "eth_chainId" }).catch(() => null);
+        if (!cur || parseInt(cur, 16) !== CFG.chainId) await eth.request({ method: "wallet_switchEthereumChain", params: [{ chainId: CFG.chainHex }] });
       } catch (e) {
-        if (e && e.code === 4902) {
-          await window.ethereum.request({ method: "wallet_addEthereumChain", params: [{ chainId: CFG.chainHex, chainName: CFG.name,
+        if (e && (e.code === 4902 || e?.data?.originalError?.code === 4902)) {
+          await eth.request({ method: "wallet_addEthereumChain", params: [{ chainId: CFG.chainHex, chainName: CFG.name,
             rpcUrls: [CFG.rpc], nativeCurrency: { name: "USDC", symbol: "USDC", decimals: 18 }, blockExplorerUrls: [CFG.explorer] }] });
         } else throw e;
       }
-      const bp = new ethers.BrowserProvider(window.ethereum);
+      const bp = new ethers.BrowserProvider(eth);
       const net = await bp.getNetwork();
       if (Number(net.chainId) !== CFG.chainId) throw new Error("Please switch your wallet to Arc mainnet.");
       const signer = await bp.getSigner();
@@ -1212,6 +1215,21 @@ async function payerView(q) {
       if (!paid) $("payBtn").disabled = false;
     }
   };
+}
+
+// The wallet that pays: the browser's own wallet if there is one (MetaMask, Rabby, a wallet app's browser), otherwise
+// WalletConnect through Reown AppKit 1.8.24, the same build the desk uses (hosted under /vendor/reown/, loaded only
+// when someone taps Pay without a browser wallet). Wallets only: no email or social logins.
+const WC_PROJECT = "a57d847f2fd41042d1b5f98e7c820191"; // Reown project id: a public client id, locked to chordotc.com
+let wcMod = null, wcEP = null;
+async function payProvider() {
+  if (window.ethereum) { await window.ethereum.request({ method: "eth_requestAccounts" }); return window.ethereum; }
+  if (!wcMod) wcMod = await import("/vendor/reown/1.8.24/appkit.js");
+  if (!wcEP) {
+    wcEP = await wcMod.connect({ chainId: CFG.chainId, name: CFG.name, rpc: CFG.rpc, explorer: CFG.explorer, projectId: WC_PROJECT });
+    wcEP?.on?.("disconnect", () => { wcEP = null; });
+  }
+  return wcEP; // null when the WalletConnect window is closed without connecting
 }
 
 // Invoice layout for the payer: from / bill to, line items, total, dates and a paid / due / overdue badge.
