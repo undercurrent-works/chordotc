@@ -61,6 +61,8 @@ html,body{overflow-x:clip}
 .eyebrow::before{content:"";width:40px;height:1px;background:var(--gold);opacity:.7}
 .hero h1{font:500 56px/1.05 var(--serif);margin:18px 0 18px;letter-spacing:.2px}
 .hero h1 em{font-style:normal;background:var(--metal);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .settle{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--text);border:1px solid var(--line-2);border-radius:999px;padding:5px 14px 5px 6px;margin:0 0 20px;background:rgba(255,255,255,.02)}
+.hero .settle img{width:22px;height:22px;border-radius:50%;flex:none}
 .hero p{font-size:18px;line-height:1.6;color:var(--muted);margin:0 0 28px;max-width:560px}
 .cta{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 .b{display:inline-flex;align-items:center;justify-content:center;padding:13px 22px;border-radius:11px;font:600 15px/1 Inter,sans-serif;text-decoration:none!important;border:1px solid var(--line-2);color:var(--text);background:rgba(17,19,18,.85)}
@@ -147,6 +149,7 @@ footer{max-width:1320px;margin:0 auto;padding:22px 28px 40px;border-top:1px soli
   <div class="top"><section class="hero">
     <div class="eyebrow">OTC entre pares en Arc</div>
     <h1>Opera al precio <em>que tú fijes</em>. De billetera a billetera.</h1>
+    <div class="settle"><img src="/assets/tokens/USDC.svg" alt="" width="22" height="22">Cada operación se liquida en USDC</div>
     <p>Cambia EURC, oro (XAUm), cirBTC y tokens de Arc por USDC exactamente a tu precio. Publica una oferta, cualquiera puede tomarla y ambas partes se liquidan en una sola transacción. Sin registro, sin deslizamiento, y nadie custodia tus fondos, ni siquiera Chord.</p>
     <div class="cta">
       <a class="b gold" href="/desk/">Abrir la mesa</a>
