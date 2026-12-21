@@ -321,6 +321,7 @@ label.sublabel{font-size:12px;color:var(--faint);margin-top:10px}
 /* Fill at market (Dec 2026): fills the other amount from the live rate, then nudge the price ±1%. */
 .mktfill{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 2px}
 .mktfill[hidden]{display:none}
+.mktfill .nudgehint{flex-basis:100%;color:var(--faint);font-size:11.5px;line-height:1.4}
 .mktfill button{font:inherit;font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid var(--line-2);background:transparent;color:var(--muted);cursor:pointer}
 .mktfill button:hover{color:var(--gold);border-color:var(--gold)}
 .mktfill button.main{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 55%,transparent)}
@@ -554,7 +555,7 @@ html::before{display:none}
 
         <label for="wantIn" id="wantLabel">You want</label>
         <div class="field"><input id="wantIn" inputmode="decimal" placeholder="0.0"><span class="unit" id="wantUnit"><span class="tk tk-tok" aria-hidden="true">T</span>TOKEN</span></div>
-        <div class="mktfill" id="mktFill" hidden><span class="mkrate" id="fillRate"></span><button type="button" class="main" id="fillMkt">Fill at market</button><button type="button" data-nudge="-1">&minus;1%</button><button type="button" data-nudge="1">+1%</button><small id="fillNote"></small></div>
+        <div class="mktfill" id="mktFill" hidden><span class="mkrate" id="fillRate"></span><button type="button" class="main" id="fillMkt">Fill at market</button><button type="button" data-nudge="-1" title="Lower the price of the token by 1%">Price &minus;1%</button><button type="button" data-nudge="1" title="Raise the price of the token by 1%">Price +1%</button><small id="fillNote"></small><small id="nudgeHint" class="nudgehint"></small></div>
 
         <details>
           <summary>Options</summary>
@@ -1650,6 +1651,10 @@ function updateSummary() {
   $("wantUnit").innerHTML = badge(mode === "usdc" ? sym : "USDC");
   const fm = formTok && mktFor($("tokenIn").value.trim());
   $("mktFill").hidden = !fm;
+  // What the price buttons do, for the side being made (Dec 2026).
+  $("nudgeHint").textContent = mode === "usdc"
+    ? `+1% = you ask for less ${sym} (fills faster) · −1% = you ask for more ${sym}`
+    : `+1% = you ask for more USDC · −1% = you ask for less USDC (fills faster)`;
   if (fm) $("fillRate").innerHTML = `Market rate: 1 ${esc(formTok.symbol)} = <b>${pxFmt(fm.px)}</b> USDC`;
   const p = parsed();
   if (!p || p.err) {
