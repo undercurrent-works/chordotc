@@ -154,7 +154,8 @@ td.num{font-family:var(--mono);font-size:12.5px}
 .mkt b{color:var(--muted);font:500 12px var(--mono)}
 .mkt .mkh{display:flex;align-items:baseline;gap:8px;color:var(--muted);font-weight:600}
 .mkt .mkh small{font-weight:400;color:var(--faint);font-size:11px}
-.mkt .mkg{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;flex-basis:100%}
+.mkt .mkg{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;flex-basis:100%}
+.mkt .mkg span{display:inline-flex;align-items:center;gap:6px} /* name, logo and price on one line (Dec 2026) */
 .mkt-warn{color:var(--bad)!important}
 .asset{display:inline-flex;align-items:center;gap:8px}
 .coin{width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;font:600 10.5px Inter;color:#fff;flex:none;
@@ -361,7 +362,7 @@ html::before{display:none}
   #mktStrip .mkg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0}
   #mktStrip .mkg em{grid-column:1/-1;padding:10px 0 2px}
   #mktStrip .mkg + .mkg{border-top:1px solid var(--line)}
-  #mktStrip span{white-space:nowrap;display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;min-width:0;padding:8px 0;border-bottom:1px solid var(--line)}
+  #mktStrip span{white-space:nowrap;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;min-width:0;padding:8px 0;border-bottom:1px solid var(--line)}
   #mktStrip span:nth-of-type(odd){padding-right:12px;border-right:1px solid var(--line)}
   #mktStrip span:nth-of-type(even){padding-left:12px}
   #mktStrip span:last-of-type,#mktStrip span:nth-last-of-type(2):nth-of-type(odd){border-bottom:0}
