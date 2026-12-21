@@ -294,6 +294,24 @@ footer .legal{flex-basis:100%;font-size:11px;line-height:1.5}
 /* toasts */
 #toasts{position:fixed;left:18px;bottom:18px;display:flex;flex-direction:column;gap:8px;z-index:20;max-width:min(380px,calc(100vw - 36px))}
 .toast{background:#151817;border:1px solid var(--line-2);border-left:3px solid var(--gold);border-radius:9px;padding:10px 12px;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.45);word-break:break-word}
+/* Token menu in Create (Dec 2026): one menu with logos and live prices, instead of a second list of buttons. */
+.tokmenu{position:relative;margin:6px 0 4px}
+#tokBtn{width:100%;display:flex;align-items:center;gap:10px;font:inherit;font-size:15px;color:var(--text);background:var(--bg-2,rgba(255,255,255,.03));border:1px solid var(--line-2);border-radius:12px;padding:11px 14px;cursor:pointer;text-align:left}
+#tokBtn:hover,#tokBtn[aria-expanded="true"]{border-color:var(--gold)}
+#tokBtn > i{margin-left:auto;font-style:normal;color:var(--faint)}
+#tokBtnLabel{display:flex;align-items:center;gap:8px;min-width:0;overflow:hidden;white-space:nowrap}
+#tokBtnLabel small{overflow:hidden;text-overflow:ellipsis}
+#tokBtn .tlogo{width:22px;height:22px;margin:0}
+#tokBtn small{color:var(--faint);font-size:12.5px}
+.tokpop{position:absolute;z-index:30;left:0;right:0;top:calc(100% + 6px);max-height:min(420px,60vh);overflow:auto;background:var(--panel,#141614);border:1px solid var(--line-2);border-radius:12px;padding:6px;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.tokpop em{display:block;font-style:normal;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);padding:10px 10px 4px}
+.tokpop button{width:100%;display:flex;align-items:center;gap:10px;font:inherit;font-size:14px;color:var(--text);background:none;border:0;border-radius:8px;padding:8px 10px;cursor:pointer;text-align:left}
+.tokpop button:hover,.tokpop button:focus-visible,.tokpop button.on{background:rgba(217,180,90,.1);outline:none}
+.tokpop button.on b{color:var(--gold)}
+.tokpop button .tlogo{width:22px;height:22px;margin:0}
+.tokpop button small{color:var(--faint);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tokpop button span.px{margin-left:auto;font-family:var(--mono);font-size:12.5px;color:var(--muted);flex:none}
+label.sublabel{font-size:12px;color:var(--faint);margin-top:10px}
 .picks{margin:8px 0 2px;display:grid;gap:10px}
 .picks .pkg{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .picks .pkg em,.mkt .mkg em{font-style:normal;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);min-width:84px}
@@ -521,9 +539,13 @@ html::before{display:none}
           <button id="segToken" type="button">I give token</button>
         </div>
 
-        <label for="tokenIn">Token address</label>
-        <div class="field"><input id="tokenIn" class="mono" spellcheck="false" autocomplete="off"></div>
-        <div class="picks" id="tokenPicks"></div>
+        <label for="tokBtn">Token</label>
+        <div class="tokmenu" id="tokMenu">
+          <button type="button" id="tokBtn" aria-haspopup="listbox" aria-expanded="false"><span id="tokBtnLabel">Choose a token</span><i aria-hidden="true">▾</i></button>
+          <div class="tokpop" id="tokPop" role="listbox" hidden></div>
+        </div>
+        <label for="tokenIn" class="sublabel">Or any token by address</label>
+        <div class="field"><input id="tokenIn" class="mono" spellcheck="false" autocomplete="off" placeholder="0x…"></div>
         <div class="hint" id="tokenHint"></div>
         <div class="safety" id="tokenSafety" hidden></div>
 
@@ -1918,23 +1940,39 @@ $("contractLink2").href = CFG.explorer + "/address/" + CFG.otc;
 })();
 
 $("tokenIn").value = CFG.testToken || CFG.defaultToken || "";
-// Quick picks: one button per listed token, so nobody has to paste (or mistype) an address.
-(function buildPicks() {
-  const box = $("tokenPicks");
-  const mark = () => box.querySelectorAll("button").forEach(b => b.classList.toggle("on", sameAddr(b.dataset.addr, $("tokenIn").value.trim())));
-  for (const [label, k] of KINDS) {
-    const list = Object.entries(CFG.listed || {}).filter(([a]) => kindOf(a) === k);
-    if (!list.length) continue;
-    const g = document.createElement("div"); g.className = "pkg";
-    g.innerHTML = `<em>${label}</em>`;
-    for (const [addr, sym] of list) {
-      const b = document.createElement("button");
-      b.type = "button"; b.innerHTML = logoImg(addr) + esc(sym); b.dataset.addr = addr; b.title = (listedName(addr) ? listedName(addr) + " · " : "") + ethers.getAddress(addr);
-      b.addEventListener("click", async () => { $("tokenIn").value = ethers.getAddress(addr); mark(); await readForm(); updateSummary(); });
-      g.appendChild(b);
-    }
-    box.appendChild(g);
-  }
+// Token menu: every listed token, grouped like the market rates, with its logo and live price, so nobody has to
+// paste (or mistype) an address. Any other token can still be pasted in the address box under it.
+(function buildTokenMenu() {
+  const btn = $("tokBtn"), pop = $("tokPop"), label = $("tokBtnLabel");
+  const listed = Object.entries(CFG.listed || {});
+  const current = () => listed.find(([a]) => sameAddr(a, $("tokenIn").value.trim()));
+  const mark = () => {
+    const c = current(), v = $("tokenIn").value.trim();
+    label.innerHTML = c ? `${logoImg(c[0])}<b>${esc(c[1])}</b> <small>${esc(listedName(c[0]))}</small>` : /^0x[0-9a-fA-F]{40}$/.test(v) ? "Other token (address below)" : "Choose a token";
+    pop.querySelectorAll("button").forEach(b => b.classList.toggle("on", !!c && sameAddr(b.dataset.addr, c[0])));
+  };
+  const fill = () => {
+    pop.innerHTML = KINDS.map(([lab, k]) => {
+      const list = listed.filter(([a]) => kindOf(a) === k); if (!list.length) return "";
+      return `<em>${lab}</em>` + list.map(([a, sym]) => { const m = mktFor(a);
+        return `<button type="button" role="option" data-addr="${a}">${logoImg(a)}<b>${esc(sym)}</b><small>${esc(listedName(a))}</small><span class="px">${m ? "$" + pxFmt(m.px) : ""}</span></button>`; }).join("");
+    }).join("");
+    mark();
+  };
+  const open = (yes) => { pop.hidden = !yes; btn.setAttribute("aria-expanded", String(yes)); if (yes) { fill(); (pop.querySelector("button.on") || pop.querySelector("button"))?.focus(); } };
+  btn.addEventListener("click", () => open(pop.hidden));
+  pop.addEventListener("click", async (e) => {
+    const b = e.target.closest("button[data-addr]"); if (!b) return;
+    $("tokenIn").value = ethers.getAddress(b.dataset.addr); open(false); mark(); btn.focus();
+    await readForm(); updateSummary();
+  });
+  pop.addEventListener("keydown", (e) => {
+    const all = [...pop.querySelectorAll("button")], i = all.indexOf(document.activeElement);
+    if (e.key === "ArrowDown") { e.preventDefault(); all[Math.min(all.length - 1, i + 1)]?.focus(); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); all[Math.max(0, i - 1)]?.focus(); }
+    else if (e.key === "Escape") { open(false); btn.focus(); }
+  });
+  document.addEventListener("click", (e) => { if (!pop.hidden && !e.composedPath().includes($("tokMenu"))) open(false); }); // composedPath: the label's contents are redrawn on open
   $("tokenIn").addEventListener("input", mark);
   mark();
 })();
