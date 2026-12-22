@@ -168,10 +168,12 @@ img.coin{object-fit:cover;background:#fff}
 #mktStrip span i{font-style:normal;display:inline-flex;align-items:center}
 .picks button .tlogo{margin-right:5px}
 .who{display:inline-flex;align-items:center;gap:8px}
+.who .mk{display:inline-flex;align-items:center;gap:8px}
 .who svg{border-radius:5px;flex:none}
 .side{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;padding:3px 8px;border-radius:6px;font-weight:500}
+.side b{font-weight:inherit}
 .side::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
-.side.buy{color:var(--ok);background:var(--ok-soft)} .side.sell{color:var(--gold-2);background:var(--gold-soft)}
+.side{white-space:nowrap}.side.own{color:var(--muted);background:rgba(255,255,255,.06)}.side.buy{color:#7fdcb4;background:rgba(87,192,148,.16)} .side.sell{color:var(--gold-2);background:var(--gold-soft)}
 .tag{font-size:11px;color:var(--muted);border:1px solid var(--line-2);border-radius:6px;padding:2px 7px}
 .tag.warn{color:#f0a48f;border-color:rgba(224,122,106,.45);background:var(--bad-soft)}
 .tag.unl{color:var(--faint)}
@@ -407,8 +409,8 @@ html::before{display:none}
   #offers tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--panel-2,rgba(255,255,255,.02))}
   #offers tbody td{display:block;border:0;padding:0;white-space:normal}
   #offers tbody td.c-id{display:none}
-  #offers tbody td.c-side{grid-column:1;align-self:center;font-size:15px}
-  #offers tbody td.c-act{grid-column:2;grid-row:1;align-self:center}
+  #offers tbody td.c-side{grid-column:1;align-self:center;display:flex;align-items:center;gap:6px;font-size:15px}
+  #offers tbody td.c-act{grid-column:2;grid-row:1;align-self:center;display:flex;align-items:center;gap:6px}
   #offers tbody td[data-l]{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px}
   #offers tbody td[data-l]::before{content:attr(data-l);color:var(--faint);font:500 12px Inter,sans-serif;text-transform:uppercase;letter-spacing:.7px}
   #offers tbody td[data-l] > *{min-width:0;overflow-wrap:anywhere;text-align:right}
@@ -418,14 +420,72 @@ html::before{display:none}
 }
 @media (max-width:760px){ #offers tbody{padding:10px;gap:10px} }
 
-/* Offer filters and "show more" (only when there are more than four open offers / more than a page). */
-.ofilter{display:flex;flex-wrap:wrap;gap:8px 18px;padding:12px 16px;border-bottom:1px solid var(--line)}
-.ofilter[hidden],.omore[hidden]{display:none}
-.ofg{display:flex;flex-wrap:wrap;gap:6px}
-.ofc{border:1px solid var(--line-2);background:transparent;color:var(--muted);border-radius:999px;padding:5px 12px;font:500 12.5px Inter,sans-serif;cursor:pointer}
+/* Many offers (22 Dec 2026): token search, side and sort. Shown once there are more than four open offers. */
+.ofilter{position:relative;z-index:6;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+.ofilter[hidden],.omore[hidden],.odead[hidden]{display:none}
+.oft{position:relative;flex:1 1 220px;max-width:300px;min-width:0}
+.oft > button,.ofs select{width:100%;height:38px;font:500 13.5px Inter,sans-serif;color:var(--text);background:var(--panel-2);border:1px solid var(--line-2);border-radius:10px;cursor:pointer}
+.oft > button{display:flex;align-items:center;gap:8px;padding:0 12px;text-align:left}
+.oft > button:hover,.oft > button[aria-expanded="true"],.ofs select:hover{border-color:var(--gold)}
+.oft > button span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center}
+.oft > button .tlogo{width:20px;height:20px;margin:0 8px 0 0}
+.oft > button i{margin-left:auto;font-style:normal;color:var(--faint)}
+.oft small{color:var(--faint);font-weight:400;margin-left:6px}
+.oft .tokpop{min-width:min(270px,78vw);background:#141716}
+.oft .tokpop input{width:100%;height:38px;font:14px Inter,sans-serif;color:var(--text);background:rgba(0,0,0,.28);border:1px solid var(--line-2);border-radius:9px;padding:0 12px;margin-bottom:4px}
+.oft .tokpop input:focus{outline:none;border-color:var(--gold)}
+.oft .tokpop .cnt{margin-left:auto;font:12.5px var(--mono);color:var(--muted);flex:none}
+.oft .tokpop .coin{width:22px;height:22px;flex:none}
+.oft .tokpop p{margin:0;padding:12px 10px;color:var(--faint);font-size:13.5px}
+.ofg{display:flex;border:1px solid var(--line-2);border-radius:10px;overflow:hidden;height:38px;flex:none}
+.ofc{border:0;border-left:1px solid var(--line-2);background:var(--panel-2);color:var(--muted);padding:0 14px;font:500 13.5px Inter,sans-serif;cursor:pointer}
+.ofc:first-child{border-left:0}
 .ofc:hover{color:var(--text)}
-.ofc.on{border-color:rgba(217,180,90,.55);color:var(--gold-2);background:rgba(217,180,90,.08)}
+.ofc.on{color:var(--gold-2);background:rgba(217,180,90,.13)}
+.ofs{display:flex;align-items:center;gap:8px;margin:0 0 0 auto;font-size:13px;color:var(--faint);white-space:nowrap}
+.ofs select{width:auto;padding:0 10px}
 .omore{display:flex;justify-content:center;padding:12px 16px 16px}
+.odead{padding:0 16px 16px;text-align:center;font-size:13px}
+.odead button{background:none;border:0;font:inherit;color:var(--faint);text-decoration:underline;text-underline-offset:2px;cursor:pointer;padding:6px}
+.odead button:hover{color:var(--gold)}
+/* More than eight offers: one line each instead of cards, so they can be compared. Two lines on a phone. */
+@container offers (max-width: 980px){
+  #offers.compact tbody{display:block;padding:0}
+  #offers.compact tbody tr{border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:9px 16px;gap:2px 14px;align-items:center;grid-template-columns:92px minmax(0,1.25fr) minmax(0,.95fr) minmax(0,1.05fr) 22px 38px 150px}
+  #offers.compact tbody tr:last-child{border-bottom:0}
+  #offers.compact tbody td,#offers.compact tbody td.c-side,#offers.compact tbody td.c-act,#offers.compact tbody td[data-l]{grid-column:auto;grid-row:auto;display:flex;align-items:center;justify-content:flex-start;gap:4px;font-size:13px;min-width:0}
+  #offers.compact tbody td.c-act{justify-content:flex-end}
+  #offers.compact tbody td.c-id{display:none}
+  #offers.compact tbody td[data-l]::before{content:none}
+  #offers.compact tbody td[data-l] > *{text-align:left;overflow-wrap:normal;white-space:nowrap}
+  #offers.compact tbody td[data-l="Price"] .vsm{display:block;margin:1px 0 0}
+  #offers.compact tbody td[data-l="Maker"] .mk span{display:none}
+  #offers.compact .side b{display:none}
+  #offers.compact .asset{gap:7px}
+  #offers.compact .c-act .btn.small{padding:6px 10px}
+  #offers.compact tbody tr:has(td[colspan]){display:block}
+}
+@container offers (max-width: 700px){
+  #offers.compact tbody tr{grid-template-columns:auto minmax(0,1fr) auto auto;gap:3px 8px;padding:11px 14px}
+  #offers.compact tbody td.c-side{grid-column:1;grid-row:1}
+  #offers.compact tbody td[data-l="Amount"]{grid-column:2/5;grid-row:1;font-size:14px}
+  #offers.compact tbody td[data-l="For"]{grid-column:1/3;grid-row:2}
+  #offers.compact tbody td[data-l="For"] .coin{display:none}
+  #offers.compact tbody td[data-l="For"] .asset::before{content:"for";color:var(--faint);font-family:Inter,sans-serif}
+  #offers.compact tbody td[data-l="Expires"]{grid-column:4;grid-row:3;text-align:right;display:none}
+  #offers.compact tbody td[data-l="Maker"]{display:none}
+  #offers.compact tbody td[data-l="Price"]{grid-column:1/3;grid-row:3}
+  #offers.compact tbody td[data-l="Price"] > span::before{content:"at ";color:var(--faint);font-family:Inter,sans-serif}
+  #offers.compact tbody td[data-l="Price"] .vsm{display:inline;margin:0 0 0 7px}
+  #offers.compact tbody td.c-act{grid-column:3/5;grid-row:2/4;align-self:center}
+}
+@media (max-width:760px){
+  .ofilter{padding:12px 10px;gap:8px}
+  .oft{flex:1 1 100%;max-width:none}
+  .ofs{margin:0;flex:1 1 0;min-width:0}.ofs span{display:none}.ofs select{width:100%;min-width:0}
+  .oft > button,.ofs select,.ofg{height:42px}
+  .oft .tokpop input{font-size:16px}
+}
 /* ---------- Phones (16 Dec 2026): get to the offers fast. One-line beta note, one-line stats,
    market rates folded behind a tap; the tabs sit right under the title. Desktop unchanged. ---------- */
 .bshort{display:none}
@@ -521,6 +581,7 @@ html::before{display:none}
         </table>
       </div>
       <div class="omore" id="offersMore" hidden><button class="btn small ghost" type="button" id="offersMoreBtn"></button></div>
+      <div class="odead" id="offersDead" hidden><button type="button" id="offersDeadBtn"></button></div>
     </section>
 
     <!-- my offers (older v2/v1 offers: logo menu, or /v2/ and /v1/) -->
@@ -1095,6 +1156,29 @@ function loadSnap() {
     renderOffers(); renderMine(); applyFocus();
   } catch {}
 }
+// Offers older than the newest maxScan are read once, in the background, and only the ones still open are kept.
+let older = [], olderTo = null, olderBusy = false;
+async function loadOlder() {
+  if (olderBusy || olderTo === null || olderTo < 1) return;
+  olderBusy = true;
+  try {
+    while (olderTo >= 1) {
+      const ids = []; for (let i = olderTo; i >= Math.max(1, olderTo - 49); i--) if (!settled.has(i)) ids.push(i);
+      const got = (await Promise.all(ids.map(readOffer))).filter(isLive);
+      await Promise.all(got.map(async o => { o.ready = await otcRead.offerReady(o.id).catch(() => true); }));
+      older.push(...got); olderTo -= 50;
+      if (got.length) { offers = offers.filter(o => !got.some(g => g.id === o.id)).concat(got); renderOffers(); renderMine(); }
+    }
+    applyFocus(); saveSnap();
+    if (older.length && await checkTokens(older.map(o => o.token))) renderOffers();
+  } catch { /* the next refresh carries on from where this stopped */ }
+  olderBusy = false;
+}
+async function readOffer(id) {
+  const o = await otcRead.getOffer(id), status = Number(o.status);
+  const t = await tokenInfo(o.token).catch(() => ({ symbol: "?", decimals: 18, bad: true }));
+  return { id, ...o.toObject(), status, tok: t };
+}
 async function loadOffers() {
   try {
     const [next, fee] = await Promise.all([otcRead.nextOfferId(), otcRead.feeBps()]);
@@ -1106,16 +1190,16 @@ async function loadOffers() {
     const ids = [];
     for (let i = last; i >= first; i--) ids.push(i);
     const rows = await Promise.all(ids.map(async id => {
-      if (settled.has(id)) return settled.get(id);
-      const o = await otcRead.getOffer(id);
-      const t = await tokenInfo(o.token).catch(() => ({ symbol: "?", decimals: 18, bad: true }));
-      return { id, ...o.toObject(), status: Number(o.status), tok: t };
+      return settled.has(id) ? settled.get(id) : readOffer(id);
     }));
+    if (olderTo === null) olderTo = first - 1;
+    if (older.length) { older = (await Promise.all(older.filter(o => o.id < first).map(o => readOffer(o.id)))).filter(isLive); rows.push(...older); }
     rows.forEach(o => { if (o.status === 2 || o.status === 3) settled.set(o.id, o); });
     // Funds stay in the maker's wallet, so an open offer can go stale (maker moved funds or revoked approval).
     await Promise.all(rows.filter(isLive).map(async o => { o.ready = await otcRead.offerReady(o.id).catch(() => true); }));
     offers = rows;
     renderOffers(); renderMine(); updateSummary(); applyFocus(); saveSnap();
+    loadOlder();
     arrivedWithToken();
     if (await checkTokens(rows.filter(isLive).map((o) => o.token))) renderOffers();
   } catch (e) {
@@ -1139,6 +1223,7 @@ function applyFocus() {
   if (o) {
     const why = o.status === 2 ? "has already been filled" : o.status === 3 ? "was cancelled by the maker" : "has expired";
     toast(`Offer #${focusId} ${why}.`, "bad"); focusDone = true;
+  } else if (olderTo === null || (olderTo >= 1 && focusId <= olderTo)) { return; // an older offer: still being read
   } else if (offers.length) { toast(`Offer #${focusId} wasn't found on ${CFG.name}.`, "bad"); focusDone = true; }
 }
 function isLive(o) { return o.status === 1 && (o.expiresAt === 0n || BigInt(Math.floor(Date.now() / 1000)) <= o.expiresAt); }
@@ -1216,36 +1301,103 @@ function renderMarket() {
     KINDS.map(([label, k]) => group(label, items.filter(([, , a]) => kindOf(a) === k))).join("");
 }
 
-// Many offers: filter by token and side, and show them a page at a time. A linked offer (#offer=N) always shows.
-const OF = { tok: "all", side: "all", shown: 12 };
-const OF_PAGE = 12;
+// Many offers: pick or search a token, buy or sell, and sort. Shown a page at a time, one line each once there are more
+// than eight. A linked offer (#offer=N) always shows. Tokens go by address, so a copycat never sits under the real one.
+const OF = { tok: "all", side: "all", sort: "", dead: false, shown: 20 };
+const OF_PAGE = 20, OF_COMPACT = 8;
+const OF_SORTS = { best: "Best price", new: "Newest", big: "Largest", end: "Ending soon" };
+// Can this wallet take it? Your own offers always count as fine: they need to stay in view.
+const cantFill = (o) => !sameAddr(o.maker, account) && (o.tok.bad || o.ready === false || (o.taker !== ZERO && !sameAddr(o.taker, account)) || !!(SANCTIONED && SANCTIONED.has(o.maker.toLowerCase())));
+// How good the price is for the taker against the market, in %: buying below it or selling above it. null: no market price.
+function dealPct(o) {
+  if (o.tok.bad) return null;
+  const v = vsMarket(offerPx(o.amountUsdc, o.amountToken, o.tok.decimals), o.token);
+  return v ? (o.makerGivesUsdc ? v.pct : -v.pct) : null;
+}
+// The order is worked out when the list or the sort changes, not on every price tick, so a row never moves under a finger.
+let ofRank = new Map(), ofKey = "";
+function sortOffers(list, how) {
+  const deals = how === "best" ? new Map(list.map(o => [o.id, dealPct(o)])) : null;
+  const key = how + "|" + list.map(o => o.id).join() + "|" + (deals ? [...deals.values()].filter(v => v !== null).length : "");
+  if (key !== ofKey) {
+    const end = o => o.expiresAt === 0n ? Infinity : Number(o.expiresAt), num = v => v === null ? -Infinity : v;
+    const by = { new: (a, b) => b.id - a.id, big: (a, b) => (b.amountUsdc > a.amountUsdc ? 1 : b.amountUsdc < a.amountUsdc ? -1 : b.id - a.id),
+      end: (a, b) => (end(a) === end(b) ? b.id - a.id : end(a) - end(b)), best: (a, b) => { const x = num(deals.get(a.id)), y = num(deals.get(b.id)); return x === y ? b.id - a.id : y - x; } }[how];
+    ofRank = new Map([...list].sort(by).map((o, i) => [o.id, i])); ofKey = key;
+  }
+  return [...list].sort((a, b) => ofRank.get(a.id) - ofRank.get(b.id));
+}
+const ofSort = (open) => OF.sort || (open.length > OF_COMPACT ? "best" : "new");
+let ofToks = []; // [{ addr, sym, name, n, listed }], most offers first
 function renderOfferFilter(open) {
   const box = $("offersFilter"); if (!box) return;
-  const syms = [...new Set(open.filter(o => !o.tok.bad).map(o => o.tok.symbol))].sort();
-  if (OF.tok !== "all" && !syms.includes(OF.tok)) OF.tok = "all";
+  const by = new Map();
+  for (const o of open) { if (o.tok.bad) continue; const a = o.token.toLowerCase(), t = by.get(a) || { addr: a, sym: o.tok.symbol, name: listedName(a), n: 0, listed: isListed(a) }; t.n++; by.set(a, t); }
+  ofToks = [...by.values()].sort((a, b) => b.listed - a.listed || b.n - a.n || a.sym.localeCompare(b.sym));
+  if (OF.tok !== "all" && !by.has(OF.tok)) OF.tok = "all";
   box.hidden = open.length <= 4 && OF.tok === "all"; // a token picked from the home page keeps its filter visible
   if (box.hidden) return;
-  const chip = (k, v, label) => `<button type="button" class="ofc${OF[k] === v ? " on" : ""}" data-of="${k}" data-v="${esc(v)}">${label}</button>`;
-  box.innerHTML = `<div class="ofg">${chip("tok", "all", "All tokens")}${syms.map(x => chip("tok", x, esc(x))).join("")}</div>` +
-    `<div class="ofg">${chip("side", "all", "Buy &amp; sell")}${chip("side", "buy", "Buy")}${chip("side", "sell", "Sell")}</div>`;
+  if (!$("ofTokBtn")) { // built once: later refreshes only update the words, so an open menu or a half-typed search stays put
+    box.innerHTML = `<div class="oft" id="ofTok"><button type="button" id="ofTokBtn" aria-haspopup="true" aria-expanded="false" aria-label="Filter by token"><span></span><i aria-hidden="true">▾</i></button>
+      <div class="tokpop" id="ofTokPop" hidden><input id="ofTokQ" type="search" placeholder="Search tokens" autocomplete="off" spellcheck="false" aria-label="Search tokens"><div id="ofTokList"></div></div></div>
+      <div class="ofg" role="group" aria-label="Buy or sell">${[["all", "All"], ["buy", "Buy"], ["sell", "Sell"]].map(([v, l]) => `<button type="button" class="ofc" data-of="side" data-v="${v}">${l}</button>`).join("")}</div>
+      <label class="ofs"><span>Sort by</span><select id="ofSort" aria-label="Sort offers">${Object.entries(OF_SORTS).map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}</select></label>`;
+    $("ofTokBtn").addEventListener("click", () => openTokFilter($("ofTokPop").hidden));
+    $("ofTokQ").addEventListener("input", listTokFilter);
+    $("ofSort").addEventListener("change", (e) => { OF.sort = e.target.value; OF.shown = OF_PAGE; renderOffers(); });
+    $("ofTokPop").addEventListener("keydown", (e) => {
+      const all = [...$("ofTokList").querySelectorAll("button")], i = all.indexOf(document.activeElement);
+      if (e.key === "ArrowDown") { e.preventDefault(); all[Math.min(all.length - 1, i + 1)]?.focus(); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); (i <= 0 ? $("ofTokQ") : all[i - 1]).focus(); }
+      else if (e.key === "Enter" && e.target === $("ofTokQ") && all.length) { e.preventDefault(); all[0].click(); }
+      else if (e.key === "Escape") { openTokFilter(false); $("ofTokBtn").focus(); }
+    });
+    document.addEventListener("click", (e) => { if (!$("ofTokPop").hidden && !e.composedPath().includes($("ofTok"))) openTokFilter(false); });
+  }
+  const t = by.get(OF.tok), label = t ? `${logoImg(t.addr)}${esc(t.sym)}<small>${t.n}</small>` : `All tokens<small>${open.length}</small>`, el = $("ofTokBtn").querySelector("span");
+  if (el.dataset.now !== label) { el.innerHTML = label; el.dataset.now = label; }
+  box.querySelectorAll(".ofc").forEach(b => { const on = OF.side === b.dataset.v; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
+  if (document.activeElement !== $("ofSort")) $("ofSort").value = ofSort(open);
+}
+function listTokFilter() {
+  const q = $("ofTokQ").value.trim().toLowerCase();
+  const hit = ofToks.filter(t => !q || t.sym.toLowerCase().includes(q) || t.name.toLowerCase().includes(q) || (q.length > 5 && t.addr.includes(q)));
+  const total = ofToks.reduce((n, t) => n + t.n, 0);
+  $("ofTokList").innerHTML = (q ? "" : `<button type="button" data-of="tok" data-v="all" class="${OF.tok === "all" ? "on" : ""}"><b>All tokens</b><span class="cnt">${total}</span></button>`) +
+    hit.map(t => `<button type="button" data-of="tok" data-v="${t.addr}" class="${OF.tok === t.addr ? "on" : ""}">${coin(t.sym, t.addr)}<b>${esc(t.sym)}</b><small>${t.listed ? esc(t.name) : "unlisted · " + short(t.addr)}</small><span class="cnt">${t.n}</span></button>`).join("") +
+    (q && !hit.length ? `<p>No open offers for "${esc(q)}".</p>` : "");
+}
+function openTokFilter(yes) {
+  $("ofTokPop").hidden = !yes; $("ofTokBtn").setAttribute("aria-expanded", String(yes));
+  if (yes) { $("ofTokQ").value = ""; listTokFilter(); if (matchMedia("(hover:hover)").matches) $("ofTokQ").focus(); }
 }
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-of]");
-  if (b) { e.preventDefault(); OF[b.dataset.of] = b.dataset.v; OF.shown = OF_PAGE; renderOffers(); return; }
+  if (b) { e.preventDefault(); OF[b.dataset.of] = b.dataset.v; OF.shown = OF_PAGE; if (b.dataset.of === "tok" && $("ofTokPop")) openTokFilter(false); renderOffers(); return; }
   if (e.target.closest("#offersMoreBtn")) { OF.shown += OF_PAGE; renderOffers(); }
+  if (e.target.closest("#offersDeadBtn")) { OF.dead = !OF.dead; renderOffers(); }
 });
+// Amounts in the list are shortened so they fit on one line. The full amount is in the tooltip and in the summary before a fill.
+const listPx = (o) => { const t = priceStr(o.amountUsdc, o.amountToken, o.tok.decimals); return /,/.test(t) ? t.replace(/(\.\d\d)\d+$/, "$1") : t; };
+const shortAmt = (v, dec) => { const n = Number(ethers.formatUnits(v, dec)); return fmt(v, dec, n >= 1000 ? 2 : n >= 1 ? 4 : 8); };
 function renderOffers() {
   const open = offers.filter(isLive);
   $("stOpen").textContent = open.length; $("tabCount").textContent = open.length ? " " + open.length : "";
   if (!open.length) {
-    $("offersFilter").hidden = true; $("offersMore").hidden = true;
+    $("offersFilter").hidden = true; $("offersMore").hidden = true; $("offersDead").hidden = true;
     $("offersBody").innerHTML = `<tr><td colspan="8" class="empty">${EMPTY_MARK}No open offers right now. <a href="#create" data-go="create">Create the first one →</a></td></tr>`;
     return;
   }
   renderOfferFilter(open);
   const focus = (location.hash.match(/offer=(\d+)/) || [])[1];
   // "Buy" and "Sell" are from the taker's side, as in the table: Sell = the maker gives USDC.
-  const matches = open.filter(o => (OF.tok === "all" || (!o.tok.bad && o.tok.symbol === OF.tok)) && (OF.side === "all" || (OF.side === "sell") === !!o.makerGivesUsdc));
+  const hit = open.filter(o => (OF.tok === "all" || (!o.tok.bad && sameAddr(o.token, OF.tok))) && (OF.side === "all" || (OF.side === "sell") === !!o.makerGivesUsdc));
+  $("offers").classList.toggle("compact", open.length > OF_COMPACT);
+  // Once there's a list to work through, offers this wallet can't take wait at the end, behind a link.
+  const dead = open.length > 4 ? hit.filter(cantFill) : [], can = sortOffers(hit.filter(o => !dead.includes(o)), ofSort(open));
+  const matches = OF.dead ? can.concat(dead) : can;
+  $("offersDead").hidden = !dead.length;
+  if (dead.length) $("offersDeadBtn").textContent = OF.dead ? "Hide the ones you can't fill" : `Show ${dead.length} you can't fill right now`;
   let list = matches.slice(0, OF.shown);
   const f = focus && open.find(o => String(o.id) === focus);
   if (f && !list.includes(f)) list = [f, ...list];
@@ -1253,7 +1405,7 @@ function renderOffers() {
   $("offersMore").hidden = more <= 0;
   if (more > 0) $("offersMoreBtn").textContent = `Show ${Math.min(more, OF_PAGE)} more (${more} left)`;
   if (!list.length) {
-    $("offersBody").innerHTML = `<tr><td colspan="8" class="empty">No open offers match these filters. <a href="#" data-of="tok" data-v="all">Show all tokens</a></td></tr>`;
+    $("offersBody").innerHTML = `<tr><td colspan="8" class="empty">${dead.length ? "Nothing you can fill matches this." : "No open offers match this."} <a href="#" data-of="${OF.tok !== "all" ? "tok" : "side"}" data-v="all">${OF.tok !== "all" ? "Show all tokens" : "Show buy and sell"}</a></td></tr>`;
     return;
   }
   // Each row is built on its own: one odd offer can't blank the whole table or stop "My offers" (CHORD-07).
@@ -1271,21 +1423,22 @@ function renderOffers() {
     else if (forMe) action = `<button class="btn small primary" data-accept="${o.id}">Accept</button>`;
     else action = `<button class="btn small primary" data-fill="${o.id}">Fill</button> <button class="btn small ghost" data-counter="${o.id}" title="Propose your own price to this maker">Counter</button>`;
     // Side from the taker's point of view
-    const side = o.makerGivesUsdc
-      ? `<span class="side sell">Sell ${esc(o.tok.symbol)}</span>`
-      : `<span class="side buy">Buy ${esc(o.tok.symbol)}</span>`;
+    // ("You buy" = you get the token and pay USDC). Your own offers say what you're doing instead.
+    const side = mine ? `<span class="side own">${o.makerGivesUsdc ? "Buying" : "Selling"} <b>${esc(o.tok.symbol)}</b></span>`
+      : o.makerGivesUsdc ? `<span class="side sell" title="You give ${esc(o.tok.symbol)} and get USDC">You sell <b>${esc(o.tok.symbol)}</b></span>`
+      : `<span class="side buy" title="You pay USDC and get ${esc(o.tok.symbol)}">You buy <b>${esc(o.tok.symbol)}</b></span>`;
     return `<tr id="offer-${o.id}" class="${o.id === focusId ? "focus" : ""}${o.ready === false ? " stale" : ""}">
       <td class="num faint c-id">${o.id}</td>
       <td class="c-side">${side}${priv ? ' <span class="tag">private</span>' : ""}</td>
-      <td class="num" data-l="Amount"><span class="asset">${coin(o.tok.symbol, o.token)}${fmt(o.amountToken, o.tok.decimals)} ${link("address/" + o.token, o.tok.symbol)}${tokenTag(o.tok.symbol, o.token)}${safetyTag(o.token)}</span></td>
+      <td class="num" data-l="Amount"><span class="asset" title="${fmt(o.amountToken, o.tok.decimals, 18)} ${esc(o.tok.symbol)}">${coin(o.tok.symbol, o.token)}${shortAmt(o.amountToken, o.tok.decimals)} ${link("address/" + o.token, o.tok.symbol)}${tokenTag(o.tok.symbol, o.token)}${safetyTag(o.token)}</span></td>
       <td class="num" data-l="For"><span class="asset">${coin("USDC", CFG.usdc)}${fmt(o.amountUsdc, 6)} <span class="faint">USDC</span></span></td>
-      <td class="num" data-l="Price"><span>${priceStr(o.amountUsdc, o.amountToken, o.tok.decimals)}${(() => {
+      <td class="num" data-l="Price"><span title="${priceStr(o.amountUsdc, o.amountToken, o.tok.decimals)} USDC per ${esc(o.tok.symbol)}">${listPx(o)}${(() => {
         const v = vsMarket(offerPx(o.amountUsdc, o.amountToken, o.tok.decimals), o.token); if (!v) return "";
         // good for the taker: buying below market, or selling above it
         const good = o.makerGivesUsdc ? v.pct > 0.05 : v.pct < -0.05;
         return `<span class="vsm ${Math.abs(v.pct) >= 10 ? "far" : good ? "good" : ""}" title="Market ${pxFmt(v.m.px)} USD (${v.m.src})">${pctStr(v.pct)}</span>`;
       })()}</span></td>
-      <td data-l="Maker"><span class="who">${ident(o.maker)}${link("address/" + o.maker, short(o.maker))}</span></td>
+      <td data-l="Maker"><span class="who"><a href="${CFG.explorer}/address/${o.maker}" target="_blank" rel="noopener" class="mono mk" title="See ${short(o.maker)} on the explorer">${ident(o.maker)}<span>${short(o.maker)}</span></a></span></td>
       <td class="num faint" data-l="Expires">${expiryStr(o.expiresAt)}</td>
       <td class="c-act" style="text-align:right">${action}</td>
     </tr>`;
@@ -1809,6 +1962,16 @@ $("cSend").addEventListener("click", sendCounter);
 $("topupDlg")?.addEventListener("click", (e) => { if (e.target === $("topupDlg")) $("topupDlg").close(); });
 
 /* ---------- row actions ---------- */
+// What this fill does, with the exact amounts: the wallet's own window often shows only "fillOffer" and a number.
+function fillSummary(o) {
+  const d = o.tok.decimals, sym = o.tok.symbol, usdcFee = o.amountUsdc * BigInt(o.feeBpsAtCreation || 0) / 10000n;
+  const tok = `${fmt(o.amountToken, d, 18)} ${sym}`, usd = (v) => `${fmt(v, 6)} USDC`;
+  const pay = o.makerGivesUsdc ? tok : usd(o.amountUsdc), get = o.makerGivesUsdc ? usd(o.amountUsdc - usdcFee) : tok;
+  const fee = o.makerGivesUsdc && usdcFee > 0n ? ` (after the ${fmt(usdcFee, 6)} USDC fee)` : "";
+  const p = dealPct(o), off = p === null ? "No market price to compare with." : Math.abs(p) < 0.05 ? "That's the market price." : `That's ${Math.abs(p).toFixed(1)}% ${p > 0 ? "better" : "worse"} for you than the market price.`;
+  return { text: `You pay: ${pay}\nYou get: ${get}${fee}\n\nPrice: ${priceStr(o.amountUsdc, o.amountToken, d)} USDC per ${sym}. ${off}${p !== null && p <= -5 ? " Check it's what you want." : ""}\n\nIt settles in one transaction and can't be undone.`,
+    title: `${o.makerGivesUsdc ? "Sell" : "Buy"} ${sym}: offer #${o.id}`, ok: o.makerGivesUsdc ? `Sell ${sym}` : `Buy ${sym}`, no: "Go back" };
+}
 async function doFill(id) {
   const o = offers.find(x => x.id === id); if (!o) return;
   if (NET === "mainnet" && (await regionReady).blocked) { toast(REGION_MSG, "bad"); return; }
@@ -1845,6 +2008,8 @@ async function doFill(id) {
     }
     if (bal !== null && bal < g.need && (await ask(`After this fill you won't hold enough ${payLabel} to back your own ${g.count} open offer${g.count > 1 ? "s" : ""} on it. ${g.count > 1 ? "They" : "It"} will stop being fillable until you top up, and topping up later would make ${g.count > 1 ? "them" : "it"} fillable again at the old price.\n\nYou can cancel your offers in "My offers".`, { title: "Your own offers would be short", ok: "Fill anyway", no: "Don't fill" })) !== "ok") return;
   }
+  const sum = fillSummary(o);
+  if ((await ask(sum.text, sum)) !== "ok") return;
   const ok = await approveIfNeeded(payToken, g.need, payLabel + (g.count ? ` (this fill + ${g.count} of your open offers)` : ""));
   if (!ok) return;
   const otc = new ethers.Contract(CFG.otc, OTC_ABI, signer);
@@ -2020,7 +2185,7 @@ function arrivedWithToken() {
   if (!WANT_TOK || WANT_TOK.done) return;
   WANT_TOK.done = true;
   const mine = offers.filter(isLive).find((o) => !o.tok.bad && sameAddr(o.token, WANT_TOK.addr));
-  if (mine) { OF.tok = mine.tok.symbol; OF.shown = OF_PAGE; renderOffers(); if (!location.hash) setTab("offers"); }
+  if (mine) { OF.tok = mine.token.toLowerCase(); OF.shown = OF_PAGE; renderOffers(); if (!location.hash) setTab("offers"); }
   else if (!location.hash) setTab("create");
 }
 
