@@ -168,11 +168,12 @@ img.coin{object-fit:cover;background:#fff}
 #mktStrip span i{font-style:normal;display:inline-flex;align-items:center}
 .picks button .tlogo{margin-right:5px}
 .who{display:inline-flex;align-items:center;gap:8px}
+.who .mk{display:inline-flex;align-items:center;gap:8px}
 .who svg{border-radius:5px;flex:none}
 .side{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;padding:3px 8px;border-radius:6px;font-weight:500}
 .side b{font-weight:inherit}
 .side::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
-.side.buy{color:var(--ok);background:var(--ok-soft)} .side.sell{color:var(--gold-2);background:var(--gold-soft)}
+.side{white-space:nowrap}.side.own{color:var(--muted);background:rgba(255,255,255,.06)}.side.buy{color:#7fdcb4;background:rgba(87,192,148,.16)} .side.sell{color:var(--gold-2);background:var(--gold-soft)}
 .tag{font-size:11px;color:var(--muted);border:1px solid var(--line-2);border-radius:6px;padding:2px 7px}
 .tag.warn{color:#f0a48f;border-color:rgba(224,122,106,.45);background:var(--bad-soft)}
 .tag.unl{color:var(--faint)}
@@ -408,8 +409,8 @@ html::before{display:none}
   #offers tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--panel-2,rgba(255,255,255,.02))}
   #offers tbody td{display:block;border:0;padding:0;white-space:normal}
   #offers tbody td.c-id{display:none}
-  #offers tbody td.c-side{grid-column:1;align-self:center;font-size:15px}
-  #offers tbody td.c-act{grid-column:2;grid-row:1;align-self:center}
+  #offers tbody td.c-side{grid-column:1;align-self:center;display:flex;align-items:center;gap:6px;font-size:15px}
+  #offers tbody td.c-act{grid-column:2;grid-row:1;align-self:center;display:flex;align-items:center;gap:6px}
   #offers tbody td[data-l]{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px}
   #offers tbody td[data-l]::before{content:attr(data-l);color:var(--faint);font:500 12px Inter,sans-serif;text-transform:uppercase;letter-spacing:.7px}
   #offers tbody td[data-l] > *{min-width:0;overflow-wrap:anywhere;text-align:right}
@@ -450,7 +451,7 @@ html::before{display:none}
 /* More than eight offers: one line each instead of cards, so they can be compared. Two lines on a phone. */
 @container offers (max-width: 980px){
   #offers.compact tbody{display:block;padding:0}
-  #offers.compact tbody tr{border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:9px 16px;gap:2px 14px;align-items:center;grid-template-columns:78px minmax(0,1.25fr) minmax(0,.95fr) minmax(0,1.05fr) 22px 38px 146px}
+  #offers.compact tbody tr{border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:9px 16px;gap:2px 14px;align-items:center;grid-template-columns:92px minmax(0,1.25fr) minmax(0,.95fr) minmax(0,1.05fr) 22px 38px 150px}
   #offers.compact tbody tr:last-child{border-bottom:0}
   #offers.compact tbody td,#offers.compact tbody td.c-side,#offers.compact tbody td.c-act,#offers.compact tbody td[data-l]{grid-column:auto;grid-row:auto;display:flex;align-items:center;justify-content:flex-start;gap:4px;font-size:13px;min-width:0}
   #offers.compact tbody td.c-act{justify-content:flex-end}
@@ -458,7 +459,7 @@ html::before{display:none}
   #offers.compact tbody td[data-l]::before{content:none}
   #offers.compact tbody td[data-l] > *{text-align:left;overflow-wrap:normal;white-space:nowrap}
   #offers.compact tbody td[data-l="Price"] .vsm{display:block;margin:1px 0 0}
-  #offers.compact tbody td[data-l="Maker"] a{display:none}
+  #offers.compact tbody td[data-l="Maker"] .mk span{display:none}
   #offers.compact .side b{display:none}
   #offers.compact .asset{gap:7px}
   #offers.compact .c-act .btn.small{padding:6px 10px}
@@ -1376,7 +1377,7 @@ document.addEventListener("click", e => {
   if (e.target.closest("#offersMoreBtn")) { OF.shown += OF_PAGE; renderOffers(); }
   if (e.target.closest("#offersDeadBtn")) { OF.dead = !OF.dead; renderOffers(); }
 });
-// Amounts in the list are shortened so they fit on one line. The full amount is in the tooltip and in the fill window.
+// Amounts in the list are shortened so they fit on one line. The full amount is in the tooltip and in the summary before a fill.
 const listPx = (o) => { const t = priceStr(o.amountUsdc, o.amountToken, o.tok.decimals); return /,/.test(t) ? t.replace(/(\.\d\d)\d+$/, "$1") : t; };
 const shortAmt = (v, dec) => { const n = Number(ethers.formatUnits(v, dec)); return fmt(v, dec, n >= 1000 ? 2 : n >= 1 ? 4 : 8); };
 function renderOffers() {
@@ -1422,9 +1423,10 @@ function renderOffers() {
     else if (forMe) action = `<button class="btn small primary" data-accept="${o.id}">Accept</button>`;
     else action = `<button class="btn small primary" data-fill="${o.id}">Fill</button> <button class="btn small ghost" data-counter="${o.id}" title="Propose your own price to this maker">Counter</button>`;
     // Side from the taker's point of view
-    const side = o.makerGivesUsdc
-      ? `<span class="side sell">Sell <b>${esc(o.tok.symbol)}</b></span>`
-      : `<span class="side buy">Buy <b>${esc(o.tok.symbol)}</b></span>`;
+    // ("You buy" = you get the token and pay USDC). Your own offers say what you're doing instead.
+    const side = mine ? `<span class="side own">${o.makerGivesUsdc ? "Buying" : "Selling"} <b>${esc(o.tok.symbol)}</b></span>`
+      : o.makerGivesUsdc ? `<span class="side sell" title="You give ${esc(o.tok.symbol)} and get USDC">You sell <b>${esc(o.tok.symbol)}</b></span>`
+      : `<span class="side buy" title="You pay USDC and get ${esc(o.tok.symbol)}">You buy <b>${esc(o.tok.symbol)}</b></span>`;
     return `<tr id="offer-${o.id}" class="${o.id === focusId ? "focus" : ""}${o.ready === false ? " stale" : ""}">
       <td class="num faint c-id">${o.id}</td>
       <td class="c-side">${side}${priv ? ' <span class="tag">private</span>' : ""}</td>
@@ -1436,7 +1438,7 @@ function renderOffers() {
         const good = o.makerGivesUsdc ? v.pct > 0.05 : v.pct < -0.05;
         return `<span class="vsm ${Math.abs(v.pct) >= 10 ? "far" : good ? "good" : ""}" title="Market ${pxFmt(v.m.px)} USD (${v.m.src})">${pctStr(v.pct)}</span>`;
       })()}</span></td>
-      <td data-l="Maker"><span class="who">${ident(o.maker)}${link("address/" + o.maker, short(o.maker))}</span></td>
+      <td data-l="Maker"><span class="who"><a href="${CFG.explorer}/address/${o.maker}" target="_blank" rel="noopener" class="mono mk" title="See ${short(o.maker)} on the explorer">${ident(o.maker)}<span>${short(o.maker)}</span></a></span></td>
       <td class="num faint" data-l="Expires">${expiryStr(o.expiresAt)}</td>
       <td class="c-act" style="text-align:right">${action}</td>
     </tr>`;
@@ -1960,6 +1962,16 @@ $("cSend").addEventListener("click", sendCounter);
 $("topupDlg")?.addEventListener("click", (e) => { if (e.target === $("topupDlg")) $("topupDlg").close(); });
 
 /* ---------- row actions ---------- */
+// What this fill does, with the exact amounts: the wallet's own window often shows only "fillOffer" and a number.
+function fillSummary(o) {
+  const d = o.tok.decimals, sym = o.tok.symbol, usdcFee = o.amountUsdc * BigInt(o.feeBpsAtCreation || 0) / 10000n;
+  const tok = `${fmt(o.amountToken, d, 18)} ${sym}`, usd = (v) => `${fmt(v, 6)} USDC`;
+  const pay = o.makerGivesUsdc ? tok : usd(o.amountUsdc), get = o.makerGivesUsdc ? usd(o.amountUsdc - usdcFee) : tok;
+  const fee = o.makerGivesUsdc && usdcFee > 0n ? ` (after the ${fmt(usdcFee, 6)} USDC fee)` : "";
+  const p = dealPct(o), off = p === null ? "No market price to compare with." : Math.abs(p) < 0.05 ? "That's the market price." : `That's ${Math.abs(p).toFixed(1)}% ${p > 0 ? "better" : "worse"} for you than the market price.`;
+  return { text: `You pay: ${pay}\nYou get: ${get}${fee}\n\nPrice: ${priceStr(o.amountUsdc, o.amountToken, d)} USDC per ${sym}. ${off}${p !== null && p <= -5 ? " Check it's what you want." : ""}\n\nIt settles in one transaction and can't be undone.`,
+    title: `${o.makerGivesUsdc ? "Sell" : "Buy"} ${sym}: offer #${o.id}`, ok: o.makerGivesUsdc ? `Sell ${sym}` : `Buy ${sym}`, no: "Go back" };
+}
 async function doFill(id) {
   const o = offers.find(x => x.id === id); if (!o) return;
   if (NET === "mainnet" && (await regionReady).blocked) { toast(REGION_MSG, "bad"); return; }
@@ -1996,6 +2008,8 @@ async function doFill(id) {
     }
     if (bal !== null && bal < g.need && (await ask(`After this fill you won't hold enough ${payLabel} to back your own ${g.count} open offer${g.count > 1 ? "s" : ""} on it. ${g.count > 1 ? "They" : "It"} will stop being fillable until you top up, and topping up later would make ${g.count > 1 ? "them" : "it"} fillable again at the old price.\n\nYou can cancel your offers in "My offers".`, { title: "Your own offers would be short", ok: "Fill anyway", no: "Don't fill" })) !== "ok") return;
   }
+  const sum = fillSummary(o);
+  if ((await ask(sum.text, sum)) !== "ok") return;
   const ok = await approveIfNeeded(payToken, g.need, payLabel + (g.count ? ` (this fill + ${g.count} of your open offers)` : ""));
   if (!ok) return;
   const otc = new ethers.Contract(CFG.otc, OTC_ABI, signer);
