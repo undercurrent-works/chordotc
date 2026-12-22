@@ -5,7 +5,7 @@
 | | Address |
 |---|---|
 | ChordOTC (verified) | `0x112a05D335c36881887568Ce924CcaEB0c52F097` |
-| Owner and fee wallet: ChordOTC Treasury Safe (2 of 2) | `0xc3FC2A5D1E7e2F5d597bE891e4BC36F117D9d4B6` |
+| Owner and fee wallet: ChordOTC Treasury Safe (2 of 3, three hardware wallets) | `0xc3FC2A5D1E7e2F5d597bE891e4BC36F117D9d4B6` |
 | Deployer | `0xBE7ee8E66082d81Ec9Ae5C4E30D29A44eDaB3AE7` |
 
 - **Beta caps per offer (since 17 Dec 2026):** 5,000 USDC, 5,000 EURC, 1 XAUm, 0.5 WETH, 0.02 cirBTC, 80 LINK, 1,500 VIRTUAL, 135,000 ARGUS, 20,000,000 ARCUS.
@@ -53,7 +53,7 @@ Budget: about **10 USDC** in Chord_Deployer and **2–3 USDC** in Chord_Taker. D
 Safe officially supports Arc mainnet (chain 5042).
 
 1. Open https://app.safe.global, connect MetaMask, pick network **Arc**, then **Create account**.
-2. Owners: at least two wallets you control on **separate devices or seed phrases**, for example a hardware wallet plus a second MetaMask. Threshold: **2 of 2**, or 2 of 3 if you add a backup owner.
+2. Owners: at least two wallets you control on **separate devices or seed phrases**, for example a hardware wallet plus a second MetaMask. Threshold: **2 of 3** (the live Safe since 22 Dec 2026; it started as 2 of 2).
 3. Note the Safe address. It becomes the contract **owner** and the **fee wallet**.
 
 ## 2. Deploy ChordOTC (Remix + MetaMask, as on testnet)

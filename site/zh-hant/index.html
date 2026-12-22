@@ -241,7 +241,7 @@ if (Date.now() >= Date.UTC(2027, 0, 1)) document.getElementById("feeNote").inner
 (function () {
   var CHORD = "0xcDAA3E1A661B59f7eA9d8804c971C12D2A0dE5c4", USDC = "0x3600000000000000000000000000000000000000";
   /* Our own wallets (deployer, test taker, Safe and its signers) never count as usage. */
-  var OURS = ["0xBE7ee8E66082d81Ec9Ae5C4E30D29A44eDaB3AE7", "0x5667383e4739f300eC387C172E4AF3F52dF88B8B", "0xc3FC2A5D1E7e2F5d597bE891e4BC36F117D9d4B6", "0xd0FCF19b227f03caDfd6F05aE97DC5b8282052B7"];
+  var OURS = ["0xBE7ee8E66082d81Ec9Ae5C4E30D29A44eDaB3AE7", "0x5667383e4739f300eC387C172E4AF3F52dF88B8B", "0xc3FC2A5D1E7e2F5d597bE891e4BC36F117D9d4B6", "0xd0FCF19b227f03caDfd6F05aE97DC5b8282052B7", "0xA874Ff1255379E01F6596cDB0EE631891Fe27767"];
   var SHOW_TRADES_FROM = 5; /* trade numbers appear once other wallets have filled this many */
   var nf = new Intl.NumberFormat("zh-TW");
   var set = function (id, v) { var el = document.getElementById(id); if (el) el.textContent = v; };
