@@ -226,7 +226,7 @@ html::before{display:none}
     <p class="lede pt-lede">Cadence plugs Claude, or any AI agent that speaks MCP, into Arc. Ask in plain English for wallet
       balances, live Uniswap quotes, rug alarms, payment links and open OTC offers. It reads and prepares; it never
       holds keys or signs anything.</p>
-    <ul class="facts"><li>Free</li><li>Open source</li><li>Read-only</li><li>No sign-up or API key</li><li>10 free tools</li><li>2 Pro tools</li></ul>
+    <ul class="facts"><li>Free</li><li>Open source</li><li>Read-only</li><li>No sign-up or API key</li><li>11 free tools</li><li>2 Pro tools</li></ul>
     <div class="start">
     <div class="start-h">Start in a minute</div>
     <div class="endpoint">
@@ -235,7 +235,7 @@ html::before{display:none}
       <button class="copy" data-copy="#ep" type="button">Copy</button>
     </div>
     <div class="jump">
-      <a class="btn quiet" href="#tools">Free tools <span>10 · $0</span></a>
+      <a class="btn quiet" href="#tools">Free tools <span>11 · $0</span></a>
       <a class="btn gold" href="#pro">Pro tools <span>$0.005 a call</span></a>
       <a class="btn quiet" href="#connect">How to connect</a>
     </div>
@@ -297,7 +297,7 @@ html::before{display:none}
   </section>
 
   <section id="tools">
-    <h2>The 10 tools</h2>
+    <h2>The 11 free tools</h2>
     <p class="sub">Each one reads public Arc data, builds a link, or prepares an unsigned transaction.</p>
     <table>
       <thead><tr><th>Tool</th><th>What it does</th></tr></thead>
@@ -310,6 +310,7 @@ html::before{display:none}
         <tr><td><code>crescent_check_payment</code></td><td class="what">Which of up to 20 links or invoices are paid, unpaid or overdue, with part payments and overpayments flagged</td></tr>
         <tr><td><code>chord_offers</code></td><td class="what">Open <a href="../">Chord OTC</a> offers, newest first, with expiry and whether each can be filled now</td></tr>
         <tr><td><code>chord_offer</code></td><td class="what">One offer in detail, plus what a taker needs to approve first</td></tr>
+        <tr><td><code>chord_stats</code></td><td class="what">How much Chord OTC is used, counted from the chain: filled trades and USDC volume by month, offers made and active wallets</td></tr>
         <tr><td><code>chord_prepare</code></td><td class="what">Unsigned transactions to create, fill or cancel a Chord OTC offer, with a plain-English summary. Checks balance, approval, caps and pause first. Not offered to US/UK persons or in restricted countries: create and fill need the user's confirmation and are refused from those countries</td></tr>
         <tr><td><code>chord_token_check</code></td><td class="what">A code check of any Arc token: upgradeable, mint, pause, blocklist or tax powers, and live transfer tax</td></tr>
       </tbody>
