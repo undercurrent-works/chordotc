@@ -1,6 +1,6 @@
 # Chord OTC
 
-> Non-custodial peer-to-peer OTC desk on Circle's Arc network (mainnet, chain ID 5042). For stablecoins like EURC, tokenized gold (XAUm), cirBTC, WETH and Arc ecosystem tokens against USDC, open to any wallet with no sign-up. A maker names an exact price; a taker fills it; both sides move wallet to wallet in one transaction. No order book, no slippage, and the contract never holds funds between trades. Fee-free until 31 December 2026, then a flat 0.25%. Not for US or UK persons. Mainnet beta: not independently audited, offers capped at 5,000 USDC, 5,000 EURC or 1 XAUm (gold), about 1,000 USDC worth for other tokens.
+> Non-custodial peer-to-peer OTC desk on Circle's Arc network (mainnet, chain ID 5042). For stablecoins like EURC, tokenized gold (XAUm), cirBTC, WETH and Arc ecosystem tokens against USDC, open to any wallet with no sign-up. A maker names an exact price; a taker fills it; both sides move wallet to wallet in one transaction. No order book, no slippage, and the contract never holds funds between trades. Fee-free until 31 December 2026, then a flat 0.25%. Not for persons in the US, the UK or mainland China. Mainnet beta: not independently audited, offers capped at 5,000 USDC, 5,000 EURC or 1 XAUm (gold), about 1,000 USDC worth for other tokens.
 
 Built by Undercurrent Works. Contact: hello@chordotc.com · X: @chordotc
 
@@ -21,4 +21,4 @@ Built by Undercurrent Works. Contact: hello@chordotc.com · X: @chordotc
 
 - [Security review](https://github.com/undercurrent-works/chordotc/blob/main/SECURITY_REVIEW.md): in-house review, Olympix pre-audit scan and Proovant findings, with fixes.
 - [Source and tests](https://github.com/undercurrent-works/chordotc): contract source (ChordOTCv2.sol v2.1), Foundry and Python fuzz tests, Arc mainnet fork tests.
-- Live contract: 0xcDAA3E1A661B59f7eA9d8804c971C12D2A0dE5c4 on Arc mainnet, owned by a 2-of-2 hardware-wallet Safe.
+- Live contract: 0xcDAA3E1A661B59f7eA9d8804c971C12D2A0dE5c4 on Arc mainnet, owned by a 2-of-3 hardware-wallet Safe.

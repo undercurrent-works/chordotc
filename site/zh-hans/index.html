@@ -108,10 +108,11 @@ footer{max-width:1320px;margin:0 auto;padding:22px 28px 40px;border-top:1px soli
 @media (max-width:760px){
   main{padding:0 16px 40px}
   .hero{padding:36px 0 34px}
-  .hero h1{font-size:40px}
+  .hero h1{font-size:min(40px,9.4vw)}
   .hero p{font-size:16.5px;margin-bottom:22px;color:var(--text)}
   .note{font-size:14px;color:var(--muted)}
-  .cta .b{flex:1}
+  .cta .b{flex:1 1 auto;padding:13px 12px;white-space:nowrap}
+  .hero p.cn{margin:12px 0 0;font-size:14px;color:var(--muted)}
   section.blk{padding:24px 18px;border-radius:14px;margin-bottom:14px}
   .blk h2{font-size:26px}
   .blk .sub{font-size:15px;margin-bottom:18px}
@@ -161,7 +162,7 @@ body{font-family:Inter,"PingFang SC","PingFang TC","Microsoft YaHei","Noto Sans 
       <a class="b gold" href="/desk/">打开交易台</a>
       <a class="b" href="/how-it-works/">运作方式（英文）</a>
     </div>
-    <div class="note"><span id="feeNote">2026 年 12 月 31 日前<b>手续费 0%</b></span> · 第一次用？<a href="/try/">先在测试网免费练习</a></div>
+    <div class="note"><span id="feeNote"><b>手续费 0%</b>，截至 2026 年 12 月 31 日</span> · 第一次用？<a href="/try/">先在测试网免费练习</a></div>
     <p class="cn">Chord 不向中国大陆、美国或英国的用户提供服务。</p>
   </section></div>
 

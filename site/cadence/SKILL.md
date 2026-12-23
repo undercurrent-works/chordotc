@@ -43,8 +43,8 @@ their app instead of guessing.
    approval first when needed) with a plain-English summary. Show the summary and amounts, and tell the user to
    check them in their own wallet before signing. Do not submit transactions yourself.
 3. **Ask about eligibility, never assume it.** Before `chord_prepare` with `create` or `fill`, ask the user to
-   confirm they are not a US or UK person and are not in, or ordinarily resident in, the US, the UK, Cuba, Iran,
-   North Korea or Syria. Only then pass `eligibility_confirmed: true`. If they can't confirm, don't prepare the
+   confirm they are not a US or UK person and are not in, or ordinarily resident in, the US, the UK,
+   mainland China, Cuba, Iran, North Korea or Syria. Only then pass `eligibility_confirmed: true`. If they can't confirm, don't prepare the
    trade. Cancelling their own offers is always allowed.
 4. **Go by address, not name.** Arc has look-alike tokens using real names. Trust the addresses Cadence returns
    for listed tokens; for anything else, run `chord_token_check` first and mention what it finds.

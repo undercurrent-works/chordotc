@@ -156,6 +156,7 @@ td.num{font-family:var(--mono);font-size:12.5px}
 .mkt .mkh small{font-weight:400;color:var(--faint);font-size:11px}
 .mkt .mkg{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;flex-basis:100%}
 .mkt .mkg span{display:inline-flex;align-items:center;gap:6px} /* name, logo and price on one line (Dec 2026) */
+@media (min-width:761px){.mkt .mkg{position:relative;padding-left:98px}.mkt .mkg em{position:absolute;left:0;top:3px}} /* a second line of rates starts under the first, not under the label */
 .mkt-warn{color:var(--bad)!important}
 .asset{display:inline-flex;align-items:center;gap:8px}
 .coin{width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;font:600 10.5px Inter;color:#fff;flex:none;
@@ -1314,16 +1315,17 @@ function dealPct(o) {
   const v = vsMarket(offerPx(o.amountUsdc, o.amountToken, o.tok.decimals), o.token);
   return v ? (o.makerGivesUsdc ? v.pct : -v.pct) : null;
 }
+// Offers this wallet can't fill right now go last, whatever the order (Dec 2026).
 // The order is worked out when the list or the sort changes, not on every price tick, so a row never moves under a finger.
 let ofRank = new Map(), ofKey = "";
 function sortOffers(list, how) {
   const deals = how === "best" ? new Map(list.map(o => [o.id, dealPct(o)])) : null;
-  const key = how + "|" + list.map(o => o.id).join() + "|" + (deals ? [...deals.values()].filter(v => v !== null).length : "");
+  const key = how + "|" + list.map(o => o.id + (cantFill(o) ? "x" : "")).join() + "|" + (deals ? [...deals.values()].filter(v => v !== null).length : "");
   if (key !== ofKey) {
     const end = o => o.expiresAt === 0n ? Infinity : Number(o.expiresAt), num = v => v === null ? -Infinity : v;
     const by = { new: (a, b) => b.id - a.id, big: (a, b) => (b.amountUsdc > a.amountUsdc ? 1 : b.amountUsdc < a.amountUsdc ? -1 : b.id - a.id),
       end: (a, b) => (end(a) === end(b) ? b.id - a.id : end(a) - end(b)), best: (a, b) => { const x = num(deals.get(a.id)), y = num(deals.get(b.id)); return x === y ? b.id - a.id : y - x; } }[how];
-    ofRank = new Map([...list].sort(by).map((o, i) => [o.id, i])); ofKey = key;
+    ofRank = new Map([...list].sort((a, b) => cantFill(a) - cantFill(b) || by(a, b)).map((o, i) => [o.id, i])); ofKey = key;
   }
   return [...list].sort((a, b) => ofRank.get(a.id) - ofRank.get(b.id));
 }

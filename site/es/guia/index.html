@@ -81,7 +81,7 @@ h2{scroll-margin-top:16px}
 html::before{opacity:.3}
 .langs{display:block;margin-bottom:8px}.langs b{color:var(--gold-2);font-weight:500}.langs a{color:var(--faint)}
 </style>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"How to do an OTC trade on Arc","description":"A step-by-step guide to peer-to-peer OTC trading on Circle's Arc network with Chord OTC: making an offer, filling one, private block trades, fees and limits.","datePublished":"2026-11-27","dateModified":"2026-11-27","author":{"@type":"Organization","name":"Chord OTC","url":"https://chordotc.com/"},"publisher":{"@type":"Organization","name":"Chord OTC","logo":{"@type":"ImageObject","url":"https://chordotc.com/icon-512.png"}},"mainEntityOfPage":"https://chordotc.com/guides/otc-on-arc/","image":"https://chordotc.com/og-mainnet.png?v=3"},{"@type":"HowTo","name":"Make an OTC offer on Arc with Chord OTC","totalTime":"PT5M","supply":[{"@type":"HowToSupply","name":"A browser wallet"},{"@type":"HowToSupply","name":"About 0.10 USDC on Arc for gas"}],"step":[{"@type":"HowToStep","name":"Connect","text":"Open chordotc.com and press Connect wallet. The site adds Arc (chain ID 5042) to your wallet."},{"@type":"HowToStep","name":"Choose a side","text":"In Create offer, choose I give USDC to buy a token or I give token to sell one."},{"@type":"HowToStep","name":"Set the terms","text":"Pick the token, enter what you give and what you want, and choose when the offer expires."},{"@type":"HowToStep","name":"Approve","text":"Press Approve so the contract can move your side only if the offer is filled. Nothing is transferred."},{"@type":"HowToStep","name":"Create the offer","text":"Press Create offer and confirm. Share the offer link with your counterparty."}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"How to do an OTC trade on Arc","description":"A step-by-step guide to peer-to-peer OTC trading on Circle's Arc network with Chord OTC: making an offer, filling one, private block trades, fees and limits.","datePublished":"2026-11-27","dateModified":"2026-12-23","author":{"@type":"Organization","name":"Chord OTC","url":"https://chordotc.com/"},"publisher":{"@type":"Organization","name":"Chord OTC","logo":{"@type":"ImageObject","url":"https://chordotc.com/icon-512.png"}},"mainEntityOfPage":"https://chordotc.com/guides/otc-on-arc/","image":"https://chordotc.com/og-mainnet.png?v=3"},{"@type":"HowTo","name":"Make an OTC offer on Arc with Chord OTC","totalTime":"PT5M","supply":[{"@type":"HowToSupply","name":"A browser wallet"},{"@type":"HowToSupply","name":"About 0.10 USDC on Arc for gas"}],"step":[{"@type":"HowToStep","name":"Connect","text":"Open chordotc.com and press Connect wallet. The site adds Arc (chain ID 5042) to your wallet."},{"@type":"HowToStep","name":"Choose a side","text":"In Create offer, choose I give USDC to buy a token or I give token to sell one."},{"@type":"HowToStep","name":"Set the terms","text":"Pick the token, enter what you give and what you want, and choose when the offer expires."},{"@type":"HowToStep","name":"Approve","text":"Press Approve so the contract can move your side only if the offer is filled. Nothing is transferred."},{"@type":"HowToStep","name":"Create the offer","text":"Press Create offer and confirm. Share the offer link with your counterparty."}]}]}</script>
 <link rel="stylesheet" href="/suite.css?v=20261222a">
 </head>
 <body>
@@ -104,7 +104,7 @@ html::before{opacity:.3}
 <article>
   <div class="eyebrow pt-eyebrow">Guía · Arc mainnet</div>
   <h1 class="pt-title">Cómo hacer una operación OTC <em>en Arc</em></h1>
-  <p class="meta">Actualizada el 13 de diciembre de 2026 · unos 4 minutos de lectura</p>
+  <p class="meta">Actualizada el 23 de diciembre de 2026 · unos 4 minutos de lectura</p>
   <p class="lede pt-lede">Una operación OTC en Arc toma unos cinco minutos: una parte fija un precio exacto, la otra lo acepta, y ambas partes se liquidan de billetera a billetera en una sola transacción. Esta guía te lo explica paso a paso en <a href="/es/">Chord OTC</a>, una mesa entre pares en la red Arc de Circle.</p>
   <ul class="toc">
     <li><a href="#need">Qué necesitas</a></li><li><a href="#make">Crear una oferta</a></li><li><a href="#fill">Tomar una oferta</a></li><li><a href="#more">Ofertas privadas, comisiones, límites</a></li><li><a href="#testnet">Pruébalo en testnet</a></li><li><a href="#safety">Antes de operar</a></li>
@@ -117,7 +117,7 @@ html::before{opacity:.3}
   <h2 id="need">Qué necesitas</h2>
   <p>Basta con una billetera de navegador y un poco de USDC en Arc mainnet.</p>
   <ul class="plain">
-    <li><strong>Una billetera.</strong> MetaMask, Rabby o cualquier billetera de navegador. Al pulsar <b>Connect wallet</b> en la mesa, el sitio agrega Arc (chain ID 5042) a tu billetera por ti.</li>
+    <li><strong>Una billetera.</strong> MetaMask, Rabby o cualquier billetera de navegador. También puedes usar una billetera del teléfono (Trust, MetaMask móvil, OKX y más de 300) con WalletConnect. Al pulsar <b>Connect wallet</b> en la mesa, el sitio agrega Arc (chain ID 5042) a tu billetera por ti.</li>
     <li><strong>USDC para el gas.</strong> Arc usa USDC como token de gas, así que guarda unos 0.10 USDC además de lo que vayas a operar.</li>
     <li><strong>El activo que vas a dar.</strong> Si vendes un token por USDC, necesitas el token. Si compras, necesitas los USDC.</li>
     <li><strong>¿Aún no tienes USDC en Arc?</strong> Tráelo desde otra red con CCTP, el puente oficial de Circle. Un <a href="/guides/usdc-any-chain/">enlace de Crescent incluso se puede pagar directamente desde Base, Ethereum o Arbitrum</a> (guía en inglés).</li>
@@ -151,7 +151,7 @@ html::before{opacity:.3}
     <li><strong>Cancelar.</strong> Cancela una oferta abierta cuando quieras desde <b>My offers</b> (mis ofertas). Como tus fondos nunca salieron de tu billetera, no hay nada que retirar.</li>
     <li><strong>Comisiones.</strong> Sin comisión hasta el 31 de diciembre de 2026; después, un 0.25% fijo sobre el lado en USDC. El gas se paga en USDC y suele ser una fracción de centavo.</li>
     <li><strong>Límites.</strong> Chord está en beta en mainnet y aún no tiene una auditoría independiente, así que cada oferta tiene un tope: hasta 5,000 USDC, 5,000 EURC o 1 XAUm (una onza de oro), y unos 1,000 USDC para otros tokens (19,000 MXNB, 0.5 WETH y similares).</li>
-    <li><strong>Quién puede usarla.</strong> Cualquiera con una billetera en Arc, excepto personas de EE. UU. y del Reino Unido. No hay registro.</li>
+    <li><strong>Quién puede usarla.</strong> Cualquiera con una billetera en Arc, excepto personas de EE. UU., del Reino Unido, de China continental y de algunos otros lugares (<a href="/how-it-works/">ver la lista, en inglés</a>). No hay registro.</li>
   </ul>
 
   <h2 id="testnet">Pruébalo primero en testnet</h2>
