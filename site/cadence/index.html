@@ -318,12 +318,12 @@ html::before{display:none}
 
   <section id="pro">
     <h2>Pro tools</h2>
-    <p class="sub">Deeper reports an agent pays for itself, a fraction of a cent per call in USDC on Arc. No account, no subscription.</p>
+    <p class="sub">Deeper reports an agent pays for itself, a fraction of a cent per call in USDC on Arc or Base. No account, no subscription.</p>
     <div class="pro">
       <div><b><code>pro_wallet_report</code><span>$0.005</span></b><p>Every token an address holds with USD estimates and scam flags, wallet or contract (e.g. a Safe), its 20 latest transfers with counterparties, and its open Chord OTC offers.</p></div>
       <div><b><code>pro_token_report</code><span>$0.005</span></b><p>The full code check, plus holders, supply, 24h volume, the top 10 holders by type (burn, pool, contract, wallet), how concentrated it is, and Riptide rug alarms in the last 30 days.</p></div>
     </div>
-    <p class="how">Payment uses <a href="https://x402.org" target="_blank" rel="noopener">x402</a>: the agent signs a USDC authorization for the exact price, Circle settles it on Arc, and the report comes back with the transaction. If the report fails, nothing is charged. Agents with an x402 wallet pay on their own over MCP, or over plain HTTP at <code>/x402/&lt;tool&gt;</code>.</p>
+    <p class="how">Payment uses <a href="https://x402.org" target="_blank" rel="noopener">x402</a>: the agent signs a USDC authorization for the exact price, Circle settles it on Arc or Base, whichever the agent chose, and the report comes back with the transaction. If the report fails, nothing is charged. Agents with an x402 wallet pay on their own over MCP, or over plain HTTP at <code>/x402/&lt;tool&gt;</code>.</p>
     <div class="try" id="try">
       <h3>Try one from your wallet</h3>
       <p class="how" style="margin:0">Pays $0.005 USDC on Arc from your own wallet. You sign one authorization for exactly that amount; nothing else can be moved.</p>
