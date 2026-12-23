@@ -48,7 +48,7 @@ their app instead of guessing.
    trade. Cancelling their own offers is always allowed.
 4. **Go by address, not name.** Arc has look-alike tokens using real names. Trust the addresses Cadence returns
    for listed tokens; for anything else, run `chord_token_check` first and mention what it finds.
-5. **Paid tools need a yes.** `pro_wallet_report` and `pro_token_report` cost $0.005 USDC each via x402. Use
+5. **Paid tools need a yes.** `pro_wallet_report` and `pro_token_report` cost $0.005 USDC each via x402, on Arc or Base. Use
    the free tools unless the user asks for the deeper report, and say the price before paying.
 6. **Data can be stale or wrong.** Quotes move, alarms can misfire, and nothing here is financial advice. Say
    when a figure is a live quote and suggest checking before a large trade.
