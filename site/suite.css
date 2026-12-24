@@ -9,8 +9,11 @@ header.suite a.scta:hover{filter:brightness(1.06)}
 .sbrandbtn img{width:32px;height:32px;display:block;filter:drop-shadow(0 2px 8px rgba(0,0,0,.5))}
 .sbrandbtn span{font:600 24px/1 var(--serif,'Cormorant Garamond',serif);letter-spacing:.3px;white-space:nowrap}
 .sbrandbtn b{font-weight:600;background:var(--metal,linear-gradient(135deg,#f3dc9a,#d9b45a 38%,#b48a35 62%,#e6c97d));-webkit-background-clip:text;background-clip:text;color:transparent}
-.sbrandbtn .chev{width:14px;height:14px;color:var(--faint,#8d887c);transition:transform .2s;flex:none}
-.sbrandbtn[aria-expanded="true"] .chev{transform:rotate(180deg)}
+/* The site menu: three lines in a small box, a cross while it's open (Dec 2026: the old arrow was easy to miss). */
+.sbrandbtn .chev{flex:none;box-sizing:border-box;width:32px;height:32px;padding:6px;border:1px solid rgba(217,180,90,.32);border-radius:9px;background:rgba(217,180,90,.07);color:var(--gold-2,#ecd08a);fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.sbrandbtn:hover .chev,.sbrandbtn[aria-expanded="true"] .chev{border-color:var(--gold,#d9b45a)}
+.sbrandbtn .mshut,.sbrandbtn[aria-expanded="true"] .mopen{display:none}
+.sbrandbtn[aria-expanded="true"] .mshut{display:inline}
 .smenu{position:absolute;top:calc(100% + 12px);left:0;width:280px;max-height:calc(100vh - 96px);overflow:auto;background:#121413;border:1px solid rgba(217,180,90,.22);border-radius:14px;padding:8px;box-shadow:0 28px 56px -18px rgba(0,0,0,.75);z-index:30}
 .smenu[hidden]{display:none}
 .smgrp{padding:4px 2px 8px;border-bottom:1px solid rgba(217,180,90,.1)}
@@ -110,3 +113,7 @@ dialog.smail::backdrop{background:rgba(4,6,5,.65);backdrop-filter:blur(2px)}
   .sbrandbtn{gap:7px}.sbrandbtn span{font-size:18px}.sbrandbtn img{width:25px;height:25px}
   header.suite a.scta,header.suite .btn.primary{padding:8px 10px;font-size:13px}
 }
+
+/* Small phones: the menu box is wider than the old arrow, so it and the button give a little (Dec 2026). */
+@media (max-width:360px){.sbrandbtn .chev{width:28px;height:28px;padding:5px}}
+@media (max-width:340px){header.suite a.scta{padding:8px 8px;font-size:12px}.sbrandbtn{gap:6px}.sbrandbtn span{font-size:17px}}
