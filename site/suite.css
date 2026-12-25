@@ -117,3 +117,6 @@ dialog.smail::backdrop{background:rgba(4,6,5,.65);backdrop-filter:blur(2px)}
 /* Small phones: the menu box is wider than the old arrow, so it and the button give a little (Dec 2026). */
 @media (max-width:360px){.sbrandbtn .chev{width:28px;height:28px;padding:5px}}
 @media (max-width:340px){header.suite a.scta{padding:8px 8px;font-size:12px}.sbrandbtn{gap:6px}.sbrandbtn span{font-size:17px}}
+
+/* Links inside sentences are underlined, so they don't rely on colour alone (Dec 2026). */
+html main p a:not([class]),html main span a:not([class]),html main small a:not([class]),html main td.empty a{text-decoration:underline;text-underline-offset:2px}
