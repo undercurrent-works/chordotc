@@ -1012,6 +1012,8 @@ const looksLikeKnown = (sym) => {
 /* ---------- token safety (read straight from the token's code; same checks as Pelagic) ---------- */
 const SLOT_IMPL = "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc";   // EIP-1967 implementation
 const SLOT_BEACON = "0xa3f0ad74e5423aebfd80d3ef4346578335a9a72aeaee59ff6cb3582b35133d50"; // EIP-1967 beacon
+const SLOT_OLD = "0x7050c9e0f4ca769c69bd3a8ef740bc37934f8e2c036e5a723fd8ee048ed3f8c3";    // OpenZeppelin's older slot: Circle's EURC and cirBTC use it
+const SLOT_1822 = "0xc5f16f0fcc639fa48a6947836d9850f504798523bf8c9a3a87d5876cf622bcf7";   // EIP-1822
 const POWERS = [
   { key: "mint", bad: true, say: "mint new tokens", sels: ["40c10f19", "a0712d68", "4e6ec247", "449a52f8", "cc872b66"] },
   { key: "block", bad: true, say: "block wallets", sels: ["f9f92be4", "44337ea1", "153b0d1e", "455a4396", "342aa8b5", "9c0db5f3", "ffecf516", "00b8cf2a", "a0e38492", "8d1fdf2f"] },
@@ -1030,6 +1032,27 @@ function selectorsIn(code) {
   }
   return out;
 }
+// What a contract's own code says about the code it runs. null: it has its own transfer(), or never hands its calls to
+// other code. Otherwise it's a proxy: { to } when the address is written into its code and nothing is looked up, so it can
+// never change (every shape of minimal clone too), or {} when it has to look the address up somewhere.
+function proxyOf(code) {
+  let h = (code || "0x").slice(2).toLowerCase();
+  if (h.includes("a9059cbb")) return null; // transfer(address,uint256)
+  const clone = h.length < 1000 && /73([0-9a-f]{40})5af4/.exec(h); // PUSH20 address, GAS, DELEGATECALL
+  if (clone) return { to: "0x" + clone[1] };
+  const tail = parseInt(h.slice(-4), 16) * 2 + 4; // the compiler's note at the end is data, not code
+  if (tail < h.length && /^a[1-4]/.test(h.slice(-tail))) h = h.slice(0, -tail);
+  let hands = false, looks = false;
+  const at = new Set();
+  for (let i = 0; i < h.length;) {
+    const op = parseInt(h.substr(i, 2), 16), n = op >= 0x60 && op <= 0x7f ? (op - 0x5f) * 2 : 0, v = h.substr(i + 2, n);
+    i += 2 + n;
+    if (op === 0xf4) hands = true; // DELEGATECALL
+    if ([0x54, 0x5c, 0xf1, 0xf2, 0xfa].includes(op)) looks = true; // reads storage, or asks another contract
+    if (/^(0{24})?[0-9a-f]{40}$/.test(v) && !/f{40}$/.test(v) && BigInt("0x" + v) > 2n ** 80n) at.add(v.slice(-40));
+  }
+  return !hands ? null : !looks && at.size === 1 ? { to: "0x" + [...at][0] } : {};
+}
 const safetyCache = new Map();
 // Returns { flags: [{level:"bad"|"warn", text}], clean: bool } for an unlisted token; listed tokens aren't checked.
 function tokenSafety(addr) {
@@ -1038,19 +1061,25 @@ function tokenSafety(addr) {
   const p = (async () => {
     const code = await readProvider.getCode(addr);
     if (!code || code === "0x") return { flags: [{ level: "bad", text: "no contract at this address" }], clean: false };
-    const [impl, beacon] = await Promise.all([readProvider.getStorage(addr, SLOT_IMPL), readProvider.getStorage(addr, SLOT_BEACON)]);
-    let logic = code, upgradeable = false;
-    if (BigInt(impl) > 0n) { upgradeable = true; logic = await readProvider.getCode("0x" + impl.slice(26)); }
-    else if (BigInt(beacon) > 0n) {
-      upgradeable = true;
-      try { const bi = await readProvider.call({ to: "0x" + beacon.slice(26), data: "0x5c60da1b" }); logic = await readProvider.getCode("0x" + bi.slice(26)); } catch {}
+    const at = (w) => (w && w.length >= 66 && BigInt(w.slice(0, 66)) > 0n ? "0x" + w.slice(26, 66) : null);
+    const ask = async (to) => { try { return at(await readProvider.call({ to, data: "0x5c60da1b" })); } catch { return null; } }; // implementation()
+    let logic = code, upgradeable = false, hidden = false;
+    const own = proxyOf(code);
+    if (own && own.to) { logic = await readProvider.getCode(own.to); hidden = logic === "0x"; } // a fixed copy: read the code it runs
+    else {
+      const [impl, beacon, old, uups] = (await Promise.all([SLOT_IMPL, SLOT_BEACON, SLOT_OLD, SLOT_1822].map((x) => readProvider.getStorage(addr, x)))).map(at);
+      const direct = impl || old || uups, known = !!direct || !!beacon;
+      const to = direct || (known || own ? await ask(beacon || addr) : null), real = to ? await readProvider.getCode(to) : "0x";
+      if (real !== "0x") logic = real; else hidden = known || !!own;
+      upgradeable = known || (!!own && !hidden);
     }
-    const sels = selectorsIn(logic); if (upgradeable) for (const x of selectorsIn(code)) sels.add(x);
+    const sels = selectorsIn(logic); if (logic !== code) for (const x of selectorsIn(code)) sels.add(x);
     let owner = null;
     try { const r = await readProvider.call({ to: addr, data: "0x8da5cb5b" }); if (r && r.length >= 66) owner = ("0x" + r.slice(26, 66)).toLowerCase(); } catch {}
     const renounced = owner !== null && ZERO_RENOUNCED.has(owner) && !sels.has("91d14854"); // no roles either
     const flags = [];
     if (upgradeable) flags.push({ level: "warn", text: "upgradeable: its code can be replaced" });
+    if (hidden) flags.push({ level: "bad", text: "a proxy whose real code couldn't be read, so nobody can say what it does" });
     if (!renounced) for (const pw of POWERS) if (pw.sels.some((x) => sels.has(x))) flags.push({ level: pw.bad ? "bad" : "warn", text: "the owner can " + pw.say });
     const taxSels = TAX_GETTERS.filter((x) => sels.has(x));
     for (const x of taxSels) {
