@@ -1032,13 +1032,26 @@ function selectorsIn(code) {
   }
   return out;
 }
-// True when a contract hands its calls to other code (DELEGATECALL) and has no transfer() of its own: a proxy, wherever
-// it keeps the address of its real code. (WETH on Arc asks a factory for it.)
-function forwardsCalls(code) {
-  const h = (code || "0x").slice(2).toLowerCase();
-  if (h.includes("a9059cbb")) return false; // transfer(address,uint256)
-  for (let i = 0; i < h.length;) { const op = parseInt(h.substr(i, 2), 16); i += 2; if (op === 0xf4) return true; if (op >= 0x60 && op <= 0x7f) i += (op - 0x5f) * 2; }
-  return false;
+// What a contract's own code says about the code it runs. null: it has its own transfer(), or never hands its calls to
+// other code. Otherwise it's a proxy: { to } when the address is written into its code and nothing is looked up, so it can
+// never change (every shape of minimal clone too), or {} when it has to look the address up somewhere.
+function proxyOf(code) {
+  let h = (code || "0x").slice(2).toLowerCase();
+  if (h.includes("a9059cbb")) return null; // transfer(address,uint256)
+  const clone = h.length < 1000 && /73([0-9a-f]{40})5af4/.exec(h); // PUSH20 address, GAS, DELEGATECALL
+  if (clone) return { to: "0x" + clone[1] };
+  const tail = parseInt(h.slice(-4), 16) * 2 + 4; // the compiler's note at the end is data, not code
+  if (tail < h.length && /^a[1-4]/.test(h.slice(-tail))) h = h.slice(0, -tail);
+  let hands = false, looks = false;
+  const at = new Set();
+  for (let i = 0; i < h.length;) {
+    const op = parseInt(h.substr(i, 2), 16), n = op >= 0x60 && op <= 0x7f ? (op - 0x5f) * 2 : 0, v = h.substr(i + 2, n);
+    i += 2 + n;
+    if (op === 0xf4) hands = true; // DELEGATECALL
+    if ([0x54, 0x5c, 0xf1, 0xf2, 0xfa].includes(op)) looks = true; // reads storage, or asks another contract
+    if (/^(0{24})?[0-9a-f]{40}$/.test(v) && !/f{40}$/.test(v) && BigInt("0x" + v) > 2n ** 80n) at.add(v.slice(-40));
+  }
+  return !hands ? null : !looks && at.size === 1 ? { to: "0x" + [...at][0] } : {};
 }
 const safetyCache = new Map();
 // Returns { flags: [{level:"bad"|"warn", text}], clean: bool } for an unlisted token; listed tokens aren't checked.
@@ -1051,16 +1064,14 @@ function tokenSafety(addr) {
     const at = (w) => (w && w.length >= 66 && BigInt(w.slice(0, 66)) > 0n ? "0x" + w.slice(26, 66) : null);
     const ask = async (to) => { try { return at(await readProvider.call({ to, data: "0x5c60da1b" })); } catch { return null; } }; // implementation()
     let logic = code, upgradeable = false, hidden = false;
-    const clone = /^0x363d3d373d3d3d363d73([0-9a-f]{40})5af43d82803e903d91602b57fd5bf3$/i.exec(code); // a fixed copy: read the code it copies
-    if (clone) logic = await readProvider.getCode("0x" + clone[1]);
+    const own = proxyOf(code);
+    if (own && own.to) { logic = await readProvider.getCode(own.to); hidden = logic === "0x"; } // a fixed copy: read the code it runs
     else {
       const [impl, beacon, old, uups] = (await Promise.all([SLOT_IMPL, SLOT_BEACON, SLOT_OLD, SLOT_1822].map((x) => readProvider.getStorage(addr, x)))).map(at);
-      const direct = impl || old || uups, proxy = !!direct || !!beacon || forwardsCalls(code);
-      const to = direct || (proxy ? await ask(beacon || addr) : null);
-      const real = to ? await readProvider.getCode(to) : "0x";
-      if (real !== "0x") logic = real; else hidden = proxy;
-      // An address written into the token's own code can't change; one it looks up can.
-      upgradeable = !!direct || !!beacon || (proxy && !hidden && !code.toLowerCase().includes(to.slice(2).toLowerCase()));
+      const direct = impl || old || uups, known = !!direct || !!beacon;
+      const to = direct || (known || own ? await ask(beacon || addr) : null), real = to ? await readProvider.getCode(to) : "0x";
+      if (real !== "0x") logic = real; else hidden = known || !!own;
+      upgradeable = known || (!!own && !hidden);
     }
     const sels = selectorsIn(logic); if (logic !== code) for (const x of selectorsIn(code)) sels.add(x);
     let owner = null;
