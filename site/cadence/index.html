@@ -200,7 +200,7 @@ html::before{display:none}
 }
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Cadence","url":"https://chordotc.com/cadence/","applicationCategory":"DeveloperApplication","operatingSystem":"Any (MCP over HTTP)","description":"MCP server for Circle's Arc mainnet: live balances, Uniswap quotes, rug alarms, payment links and Chord OTC offers for Claude and other AI agents. Free tools, plus paid wallet and token reports via x402.","offers":[{"@type":"Offer","price":"0","priceCurrency":"USD","name":"Free tools"},{"@type":"Offer","price":"0.005","priceCurrency":"USD","name":"Pro report, per call"}],"publisher":{"@type":"Organization","name":"Chord OTC","url":"https://chordotc.com/"}}</script>
-<link rel="stylesheet" href="/suite.css?v=20261224a">
+<link rel="stylesheet" href="/suite.css?v=20261225a">
 </head>
 <body>
 <header class="suite">
@@ -231,7 +231,7 @@ html::before{display:none}
     <div class="start-h">Start in a minute</div>
     <div class="endpoint">
       <span class="label">MCP endpoint</span>
-      <code id="ep">https://mcp.chordotc.com/mcp</code>
+      <code id="ep" tabindex="0">https://mcp.chordotc.com/mcp</code>
       <button class="copy" data-copy="#ep" type="button">Copy</button>
     </div>
     <div class="jump">
@@ -262,7 +262,7 @@ html::before{display:none}
     <p class="sub">One URL, no account. Paste one prompt into your agent, or pick your app below.</p>
     <div class="agentsetup">
       <div class="ash"><h3>Let your agent set it up</h3><p>For Claude Code, Codex, Cursor and other agents that can change their own settings. It connects Cadence and reads the <a href="/cadence/SKILL.md">skill file</a>, which tells the agent which tool to use and the safety rules: no keys, you sign every trade.</p></div>
-      <div class="codebox"><pre id="prompt">Connect the Cadence MCP server to yourself: https://mcp.chordotc.com/mcp (streamable HTTP, no API key). Use your client's own way of adding an MCP server, then list its tools to check it works. Then read https://chordotc.com/cadence/SKILL.md and follow it whenever I ask about Arc.</pre><button class="copy" data-copy="#prompt" type="button">Copy</button></div>
+      <div class="codebox"><pre tabindex="0" id="prompt">Connect the Cadence MCP server to yourself: https://mcp.chordotc.com/mcp (streamable HTTP, no API key). Use your client's own way of adding an MCP server, then list its tools to check it works. Then read https://chordotc.com/cadence/SKILL.md and follow it whenever I ask about Arc.</pre><button class="copy" data-copy="#prompt" type="button">Copy</button></div>
     </div>
     <div class="steps">
       <div class="step">
@@ -271,7 +271,7 @@ html::before{display:none}
       </div>
       <div class="step">
         <h3>Claude Code</h3>
-        <div class="codebox"><pre id="cc">claude mcp add --transport http cadence https://mcp.chordotc.com/mcp</pre><button class="copy" data-copy="#cc" type="button">Copy</button></div>
+        <div class="codebox"><pre tabindex="0" id="cc">claude mcp add --transport http cadence https://mcp.chordotc.com/mcp</pre><button class="copy" data-copy="#cc" type="button">Copy</button></div>
       </div>
       <div class="step">
         <h3>ChatGPT (web only)</h3>
@@ -280,7 +280,7 @@ html::before{display:none}
       <div class="step">
         <h3>Cursor, VS Code and other MCP apps</h3>
         <p>Add a remote (streamable HTTP) server to the app's MCP config:</p>
-        <div class="codebox"><pre id="json">{
+        <div class="codebox"><pre tabindex="0" id="json">{
   "mcpServers": {
     "cadence": { "url": "https://mcp.chordotc.com/mcp" }
   }
@@ -289,7 +289,7 @@ html::before{display:none}
       <div class="step">
         <h3>Your own agent</h3>
         <p>It's plain JSON-RPC over HTTPS. List the tools:</p>
-        <div class="codebox"><pre id="curl">curl -s -X POST https://mcp.chordotc.com/mcp \
+        <div class="codebox"><pre tabindex="0" id="curl">curl -s -X POST https://mcp.chordotc.com/mcp \
   -H 'content-type: application/json' \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'</pre><button class="copy" data-copy="#curl" type="button">Copy</button></div>
       </div>
@@ -337,7 +337,7 @@ html::before{display:none}
         <a class="btn quiet" id="tTx" target="_blank" rel="noopener" style="display:none">See the payment</a>
       </div>
       <p class="status" id="tStatus"></p>
-      <pre id="out"></pre>
+      <pre tabindex="0" id="out"></pre>
     </div>
   </section>
 

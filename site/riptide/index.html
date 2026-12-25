@@ -105,7 +105,7 @@ footer{max-width:980px;margin:0 auto;padding:0 16px 40px;color:var(--muted);font
   <section class="card">
     <h2>Right now</h2>
     <p class="sub" id="latestSub">Latest check</p>
-    <div class="tablewrap"><table>
+    <div class="tablewrap" tabindex="0"><table>
       <thead><tr><th>Pair</th><th class="n">Size</th><th class="n">Arc buy</th><th class="n">Arc sell</th><th class="n">Compared with: bid / ask</th><th>Against</th><th class="n">Best gap</th><th class="n">After costs</th><th>Would trade?</th></tr></thead>
       <tbody id="latestBody"><tr><td colspan="9" class="empty">Loading…</td></tr></tbody>
     </table></div>
@@ -125,7 +125,7 @@ footer{max-width:980px;margin:0 auto;padding:0 16px 40px;color:var(--muted);font
   <section class="card">
     <h2>Totals by pair</h2>
     <p class="sub" id="sumSub">For the selected period.</p>
-    <div class="tablewrap"><table>
+    <div class="tablewrap" tabindex="0"><table>
       <thead><tr><th>Pair</th><th class="n">Size</th><th class="n">Checks</th><th class="n">Would trade</th><th class="n">Share of time</th><th class="n">Average best gap</th><th class="n">Best after costs</th><th class="n">Paper result</th></tr></thead>
       <tbody id="sumBody"><tr><td colspan="8" class="empty">Loading…</td></tr></tbody>
     </table></div>
@@ -134,7 +134,7 @@ footer{max-width:980px;margin:0 auto;padding:0 16px 40px;color:var(--muted);font
   <section class="card">
     <h2>Moments it would have traded</h2>
     <p class="sub">Newest first, up to 200. Each one is a single check where a gap beat every cost counted below.</p>
-    <div class="tablewrap"><table>
+    <div class="tablewrap" tabindex="0"><table>
       <thead><tr><th>Time</th><th>Pair</th><th class="n">Size</th><th>Direction</th><th class="n">After costs</th><th class="n">Paper result</th></tr></thead>
       <tbody id="oppBody"><tr><td colspan="6" class="empty">Loading…</td></tr></tbody>
     </table></div>
@@ -144,7 +144,7 @@ footer{max-width:980px;margin:0 auto;padding:0 16px 40px;color:var(--muted);font
   <section class="card">
     <h2>Rug alarm</h2>
     <p class="sub" id="rugSub">Every watched pool is read every 5 minutes. A sudden price drop or a large share of liquidity pulled between two checks is logged here, and that pair is paused so it can't count as a trade.</p>
-    <div class="tablewrap"><table>
+    <div class="tablewrap" tabindex="0"><table>
       <thead><tr><th>Time</th><th>Pair</th><th>Pool</th><th>What happened</th><th class="n">Change</th></tr></thead>
       <tbody id="rugBody"><tr><td colspan="5" class="empty">Loading…</td></tr></tbody>
     </table></div>
@@ -153,13 +153,13 @@ footer{max-width:980px;margin:0 auto;padding:0 16px 40px;color:var(--muted);font
   <section class="card">
     <h2>Coin watch</h2>
     <p class="sub">Arc-native coins with no exchange listing. Faze (faze.fun) is a memecoin launchpad on Arc: each coin starts on a bonding curve and, if it fills, "graduates" into a locked Uniswap v4 pool. Riptide reads these coins' pools every 5 minutes, along with ArcStocks (ASTOCK), and logs every Faze launch and graduation. Monitoring only: these are thin, volatile memecoins, and nothing here is a signal to buy.</p>
-    <div class="tablewrap"><table>
+    <div class="tablewrap" tabindex="0"><table>
       <thead><tr><th>Coin</th><th>Pool</th><th class="n">Price</th><th class="n">24 h</th><th class="n">Pool liquidity, 24 h</th></tr></thead>
       <tbody id="fazeBody"><tr><td colspan="5" class="empty">Loading…</td></tr></tbody>
     </table></div>
     <h3 style="font-size:22px;margin:20px 0 4px;color:var(--gold-2)">Launches and graduations</h3>
     <p class="sub" id="fazeEvSub">Read straight from Faze's contracts on Arc. Each newly graduated pool is added to the rug alarm for a week.</p>
-    <div class="tablewrap"><table>
+    <div class="tablewrap" tabindex="0"><table>
       <thead><tr><th>Time</th><th>What happened</th><th>Coin</th><th>Paired with</th><th class="n">Seeded</th></tr></thead>
       <tbody id="fazeEvBody"><tr><td colspan="5" class="empty">Loading…</td></tr></tbody>
     </table></div>
