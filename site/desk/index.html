@@ -1012,6 +1012,8 @@ const looksLikeKnown = (sym) => {
 /* ---------- token safety (read straight from the token's code; same checks as Pelagic) ---------- */
 const SLOT_IMPL = "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc";   // EIP-1967 implementation
 const SLOT_BEACON = "0xa3f0ad74e5423aebfd80d3ef4346578335a9a72aeaee59ff6cb3582b35133d50"; // EIP-1967 beacon
+const SLOT_OLD = "0x7050c9e0f4ca769c69bd3a8ef740bc37934f8e2c036e5a723fd8ee048ed3f8c3";    // OpenZeppelin's older slot: Circle's EURC and cirBTC use it
+const SLOT_1822 = "0xc5f16f0fcc639fa48a6947836d9850f504798523bf8c9a3a87d5876cf622bcf7";   // EIP-1822
 const POWERS = [
   { key: "mint", bad: true, say: "mint new tokens", sels: ["40c10f19", "a0712d68", "4e6ec247", "449a52f8", "cc872b66"] },
   { key: "block", bad: true, say: "block wallets", sels: ["f9f92be4", "44337ea1", "153b0d1e", "455a4396", "342aa8b5", "9c0db5f3", "ffecf516", "00b8cf2a", "a0e38492", "8d1fdf2f"] },
@@ -1030,6 +1032,14 @@ function selectorsIn(code) {
   }
   return out;
 }
+// True when a contract hands its calls to other code (DELEGATECALL) and has no transfer() of its own: a proxy, wherever
+// it keeps the address of its real code. (WETH on Arc asks a factory for it.)
+function forwardsCalls(code) {
+  const h = (code || "0x").slice(2).toLowerCase();
+  if (h.includes("a9059cbb")) return false; // transfer(address,uint256)
+  for (let i = 0; i < h.length;) { const op = parseInt(h.substr(i, 2), 16); i += 2; if (op === 0xf4) return true; if (op >= 0x60 && op <= 0x7f) i += (op - 0x5f) * 2; }
+  return false;
+}
 const safetyCache = new Map();
 // Returns { flags: [{level:"bad"|"warn", text}], clean: bool } for an unlisted token; listed tokens aren't checked.
 function tokenSafety(addr) {
@@ -1038,19 +1048,27 @@ function tokenSafety(addr) {
   const p = (async () => {
     const code = await readProvider.getCode(addr);
     if (!code || code === "0x") return { flags: [{ level: "bad", text: "no contract at this address" }], clean: false };
-    const [impl, beacon] = await Promise.all([readProvider.getStorage(addr, SLOT_IMPL), readProvider.getStorage(addr, SLOT_BEACON)]);
-    let logic = code, upgradeable = false;
-    if (BigInt(impl) > 0n) { upgradeable = true; logic = await readProvider.getCode("0x" + impl.slice(26)); }
-    else if (BigInt(beacon) > 0n) {
-      upgradeable = true;
-      try { const bi = await readProvider.call({ to: "0x" + beacon.slice(26), data: "0x5c60da1b" }); logic = await readProvider.getCode("0x" + bi.slice(26)); } catch {}
+    const at = (w) => (w && w.length >= 66 && BigInt(w.slice(0, 66)) > 0n ? "0x" + w.slice(26, 66) : null);
+    const ask = async (to) => { try { return at(await readProvider.call({ to, data: "0x5c60da1b" })); } catch { return null; } }; // implementation()
+    let logic = code, upgradeable = false, hidden = false;
+    const clone = /^0x363d3d373d3d3d363d73([0-9a-f]{40})5af43d82803e903d91602b57fd5bf3$/i.exec(code); // a fixed copy: read the code it copies
+    if (clone) logic = await readProvider.getCode("0x" + clone[1]);
+    else {
+      const [impl, beacon, old, uups] = (await Promise.all([SLOT_IMPL, SLOT_BEACON, SLOT_OLD, SLOT_1822].map((x) => readProvider.getStorage(addr, x)))).map(at);
+      const direct = impl || old || uups, proxy = !!direct || !!beacon || forwardsCalls(code);
+      const to = direct || (proxy ? await ask(beacon || addr) : null);
+      const real = to ? await readProvider.getCode(to) : "0x";
+      if (real !== "0x") logic = real; else hidden = proxy;
+      // An address written into the token's own code can't change; one it looks up can.
+      upgradeable = !!direct || !!beacon || (proxy && !hidden && !code.toLowerCase().includes(to.slice(2).toLowerCase()));
     }
-    const sels = selectorsIn(logic); if (upgradeable) for (const x of selectorsIn(code)) sels.add(x);
+    const sels = selectorsIn(logic); if (logic !== code) for (const x of selectorsIn(code)) sels.add(x);
     let owner = null;
     try { const r = await readProvider.call({ to: addr, data: "0x8da5cb5b" }); if (r && r.length >= 66) owner = ("0x" + r.slice(26, 66)).toLowerCase(); } catch {}
     const renounced = owner !== null && ZERO_RENOUNCED.has(owner) && !sels.has("91d14854"); // no roles either
     const flags = [];
     if (upgradeable) flags.push({ level: "warn", text: "upgradeable: its code can be replaced" });
+    if (hidden) flags.push({ level: "bad", text: "a proxy whose real code couldn't be read, so nobody can say what it does" });
     if (!renounced) for (const pw of POWERS) if (pw.sels.some((x) => sels.has(x))) flags.push({ level: pw.bad ? "bad" : "warn", text: "the owner can " + pw.say });
     const taxSels = TAX_GETTERS.filter((x) => sels.has(x));
     for (const x of taxSels) {
