@@ -404,11 +404,11 @@ html body > w3m-modal{position:fixed!important;z-index:2147483000!important} /* 
       <div class="err" id="actErr"></div>
       <div id="actOut" hidden>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0 6px"><h3 style="font:600 22px var(--serif);margin:0">Balances</h3><label class="invtoggle" style="margin:0"><input type="checkbox" id="hideZero" checked> Hide zero balances</label></div>
-        <div class="tablewrap"><table><thead><tr><th>Token</th><th class="num">Balance</th></tr></thead><tbody id="balBody"></tbody></table></div>
+        <div class="tablewrap" tabindex="0"><table><thead><tr><th>Token</th><th class="num">Balance</th></tr></thead><tbody id="balBody"></tbody></table></div>
         <div id="invBox">
           <h3 style="font:600 22px var(--serif);margin:22px 0 4px">Your links and invoices</h3>
           <p class="note" id="invNote" style="margin-top:0"></p>
-          <div class="tablewrap" id="invWrap"><table><thead><tr><th>Invoice or link</th><th>Due</th><th class="num">Amount</th><th>Status</th><th>Paid</th><th></th></tr></thead><tbody id="invBody"></tbody></table></div>
+          <div class="tablewrap" id="invWrap" tabindex="0"><table><thead><tr><th>Invoice or link</th><th>Due</th><th class="num">Amount</th><th>Status</th><th>Paid</th><th></th></tr></thead><tbody id="invBody"></tbody></table></div>
           <div class="addlink"><input id="addLinkIn" placeholder="Add a Crescent link made elsewhere (another browser, or an AI agent)" autocomplete="off" spellcheck="false" aria-label="Crescent link to add"><button class="btn small" id="addLinkBtn" type="button">Add</button></div>
           <div class="err" id="addLinkErr"></div>
           <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:4px">
@@ -432,7 +432,7 @@ html body > w3m-modal{position:fixed!important;z-index:2147483000!important} /* 
           <button class="btn small" id="csvBtn" disabled>Download statement (CSV)</button>
         </div>
         <p class="note" id="rangeNote" style="margin-top:0"></p>
-        <div class="tablewrap"><table><thead><tr><th>Time</th><th>Token</th><th class="num">Amount</th><th>Counterparty</th><th>Tx</th></tr></thead><tbody id="txBody"></tbody></table></div>
+        <div class="tablewrap" tabindex="0"><table><thead><tr><th>Time</th><th>Token</th><th class="num">Amount</th><th>Counterparty</th><th>Tx</th></tr></thead><tbody id="txBody"></tbody></table></div>
         <div class="row" style="margin-top:12px"><button class="btn small" id="olderBtn" hidden>Load older</button></div>
       </div>
       <p class="note">Read-only: nothing is connected or signed. Links you make here are remembered in this browser only, so you can see which are paid; nothing is sent anywhere. Only the tokens listed on Chord OTC are shown, matched by contract address. Arc has look-alike tokens with the same names, so always check the address.</p>
