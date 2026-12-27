@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What shipped, with proof · Chord OTC</title>
+<meta name="description" content="Everything Chord OTC has shipped on Arc, with a link to the proof. What is live, who controls it, and every change the Safe has ever made.">
+<meta name="theme-color" content="#0a2a20">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="canonical" href="https://chordotc.com/shipped/">
+<meta property="og:title" content="What shipped, with proof · Chord OTC">
+<meta property="og:site_name" content="Chord OTC">
+<meta property="og:description" content="Everything Chord OTC has shipped on Arc, each with its proof on the chain, and who controls what.">
+<meta property="og:image" content="https://chordotc.com/og-mainnet.png?v=3">
+<meta property="og:url" content="https://chordotc.com/shipped/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@chordotc">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#090a0a; --panel:#111312; --panel-2:#171a19; --line:#232624; --line-2:#2f3331;
+  --text:#f6f2e8; --muted:#cfc9ba; --faint:#b5afa1;
+  --gold:#d9b45a; --gold-2:#ecd08a; --gold-3:#a87d2c; --gold-ink:#1b1406; --gold-soft:rgba(217,180,90,.11);
+  --em:#1d6b50; --em-2:#2f8f6c; --em-deep:#0a2a20; --em-soft:rgba(47,143,108,.14);
+  --ok:#57c094; --ok-soft:rgba(87,192,148,.13); --bad:#e07a6a; --bad-soft:rgba(224,122,106,.12);
+  --radius:12px;
+  --serif:"Cormorant Garamond",Georgia,"Times New Roman",serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --metal:linear-gradient(135deg,#f3dc9a 0%,#d9b45a 38%,#b48a35 62%,#e6c97d 100%);
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;color:var(--text);font:14px/1.55 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;
+  background:
+    radial-gradient(1100px 620px at 8% -8%, rgba(29,107,80,.30), transparent 62%),
+    radial-gradient(900px 520px at 100% 0%, rgba(168,125,44,.10), transparent 60%),
+    radial-gradient(900px 700px at 50% 120%, rgba(10,42,32,.55), transparent 70%),
+    var(--bg);
+  background-attachment:fixed}
+/* fine grain texture */
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.07;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+body > *{position:relative;z-index:1}
+button,input,select{font:inherit;color:inherit}
+a{color:var(--gold);text-decoration:none} a:hover{text-decoration:underline}
+.mono{font-family:var(--mono);font-size:12.5px}
+.muted{color:var(--muted)} .faint{color:var(--faint)}
+.spacer{flex:1}
+.btn{border:1px solid var(--line-2);background:var(--panel-2);border-radius:9px;padding:8px 14px;cursor:pointer;transition:border-color .15s,background .15s,transform .15s,filter .15s;white-space:nowrap}
+.btn:hover{border-color:#4a4f4c}
+.btn:disabled{opacity:.42;cursor:not-allowed}
+.btn.primary{background:var(--metal);color:var(--gold-ink);border-color:transparent;font-weight:600;box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 6px 18px -8px rgba(217,180,90,.55)}
+.btn.primary:hover:not(:disabled){filter:brightness(1.06);transform:translateY(-1px)}
+.btn.small{padding:5px 11px;font-size:12.5px}
+.btn.ghost{background:transparent}
+.btn.danger{color:var(--bad);border-color:rgba(224,122,106,.35);background:transparent}
+.eyebrow{font-size:11.5px;letter-spacing:3.2px;text-transform:uppercase;color:var(--gold);display:flex;align-items:center;gap:10px}
+.eyebrow::before{content:"";width:28px;height:1px;background:var(--gold);opacity:.6}
+.lede{color:var(--muted);font-size:15.5px;max-width:560px;margin:0}
+.panel{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.022),rgba(255,255,255,0) 120px),var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;
+  box-shadow:0 20px 40px -28px rgba(0,0,0,.7)}
+.panel::before{content:"";position:absolute;left:18px;right:18px;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(217,180,90,.55),transparent)}
+.panel-h{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.panel-h h2{font:600 21px/1.1 var(--serif);letter-spacing:.2px;margin:0}
+.panel-h .sub{font-size:12px;color:var(--faint)}
+.panel-b{padding:16px 18px}
+.tested{display:grid;grid-template-columns:repeat(3,1fr);gap:0}
+.tested-panel{margin-top:18px}
+.check{padding:18px 18px 20px;border-top:1px solid var(--line);display:flex;flex-direction:column}
+.check:nth-child(-n+3){border-top:0}
+.check:not(:nth-child(3n+1)){border-left:1px solid var(--line)}
+.check h4{margin:0 0 4px;font:600 16px var(--serif);display:flex;align-items:center;gap:8px}
+.check h4 svg{flex:none}
+.check p{margin:0 0 12px;font-size:12.5px;color:var(--muted)}
+.check a{margin-top:auto}
+.check a{font-size:12px;color:var(--gold);text-decoration:none}
+.check a:hover{text-decoration:underline}
+.check.warn h4{color:var(--muted)}
+.check p+p{color:var(--text)}
+.partner-btn{margin-top:auto;font-size:12.5px}
+.partner-rules{margin:0;padding:14px 18px 16px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+dialog.contact{border:1px solid var(--line-2);border-radius:14px;background:var(--panel);color:var(--text);padding:0;width:min(400px,calc(100vw - 32px));box-shadow:0 24px 70px rgba(0,0,0,.6)}
+dialog.contact::backdrop{background:rgba(4,6,5,.65);backdrop-filter:blur(2px)}
+.cbox{padding:22px;position:relative}
+.cbox h3{margin:0 0 4px;font:600 24px/1.1 var(--serif)}
+.cbox .subj{margin:0 0 16px;font-size:12.5px;color:var(--muted)}
+.cbox .subj b{color:var(--gold-2);font-weight:500}
+.cbox .addr{display:flex;align-items:center;gap:8px;background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:9px 10px 9px 12px;margin-bottom:12px}
+.cbox .addr code{flex:1;font:13px var(--mono)}
+.cbox a.copt{display:block;text-align:center;margin-top:8px;padding:10px 14px;border-radius:9px;border:1px solid var(--line-2);background:var(--panel-2);color:var(--text);text-decoration:none!important;font-weight:500}
+.cbox a.copt.main{background:var(--metal);color:var(--gold-ink);border-color:transparent;font-weight:600}
+.cbox .x{position:absolute;top:10px;right:10px;width:32px;height:32px;border:0;background:transparent;color:var(--muted);font-size:22px;cursor:pointer}
+.cbox .hint{margin:12px 0 0;text-align:center;font-size:11.5px;color:var(--faint)}
+@media (max-width:640px){.tested-sub{display:none}}
+/* collapsible sections: a one-line summary, full detail on click */
+.fold > summary{cursor:pointer;list-style:none;flex-wrap:wrap;row-gap:8px;border-bottom:0}
+.fold > summary::-webkit-details-marker{display:none}
+.fold[open] > summary{border-bottom:1px solid var(--line)}
+.fold > summary:hover h2{color:var(--gold-2)}
+.fold > summary:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+.fold .chev{color:var(--faint);transition:transform .2s;flex:none}
+.fold[open] .chev{transform:rotate(180deg)}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-left:8px}
+.pills span{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);padding:3px 10px;border:1px solid var(--line-2);border-radius:999px;background:rgba(255,255,255,.015)}
+.pills span.w{color:var(--faint)}
+.fold[open] .pills{display:none}
+@media (max-width:640px){.pills{margin-left:0;order:5;width:100%}}
+@media (max-width:900px){.tested{grid-template-columns:1fr}.check{border-left:0!important;border-top:1px solid var(--line)!important}.check:first-child{border-top:0!important}}
+footer{max-width:1320px;margin:0 auto;padding:22px 28px 34px;color:var(--faint);font-size:12px;display:flex;align-items:center;gap:18px;flex-wrap:wrap;border-top:1px solid var(--line)}
+footer img{width:22px;height:22px;opacity:.8}
+footer .legal{flex-basis:100%;font-size:11px;line-height:1.5}
+main{max-width:1100px;margin:0 auto;padding:0 28px 48px}
+.phero{padding:34px 0 22px}
+.phero h1{font:500 44px/1.06 var(--serif);margin:14px 0 12px}
+.phero h1 em{font-style:normal;background:var(--metal);-webkit-background-clip:text;background-clip:text;color:transparent}
+.phero .lede{max-width:640px}
+.panel + .panel{margin-top:18px}
+.listing{padding:16px 18px;font-size:13px;color:var(--muted)}
+@media (max-width:760px){main{padding:0 16px 32px} .phero{padding:22px 0 16px} .phero h1{font-size:32px}}
+/* Long-read page: keep the strings backdrop faint so text and tables stay easy to read. */
+html::before{opacity:.3}
+.wwc{border:1px solid var(--line,#232624);border-radius:12px;padding:16px 18px;background:var(--panel-2,#171a19)}
+.wwc b{font-size:17px}.wwc-tag{font-size:12px;color:var(--faint,#b5afa1);margin-left:6px}
+.wwc p{margin:8px 0 10px;color:var(--muted,#cfc9ba);font-size:14.5px;line-height:1.55}
+.wwc-more{margin:14px 0 0;font-size:14px;color:var(--muted,#cfc9ba)}
+
+/* Roadmap timeline */
+.rm{list-style:none;margin:0;padding:6px 18px 8px}
+.rm li{position:relative;display:grid;grid-template-columns:112px 1fr;gap:18px;padding:12px 0 12px}
+.rm li + li{border-top:1px solid var(--line)}
+.rm .when{font:500 12.5px/1.5 var(--mono);color:var(--gold-2);padding-top:1px}
+.rm b{display:block;font-weight:600;font-size:14.5px}
+.rm p{margin:3px 0 0;color:var(--muted);font-size:13.5px}
+.rm .tag{display:inline-block;margin-left:8px;font:500 11px/1 Inter;letter-spacing:.08em;text-transform:uppercase;padding:4px 8px;border-radius:999px;vertical-align:2px}
+.tag.live{color:var(--ok);background:var(--ok-soft)}
+.tag.open{color:var(--gold-2);background:var(--gold-soft)}
+.phase{display:inline-flex;align-items:center;gap:8px}
+.phase i{width:10px;height:10px;border-radius:50%;display:block}
+.phase i.done{background:var(--ok)}
+.phase i.now{background:var(--gold);box-shadow:0 0 10px rgba(217,180,90,.7)}
+.phase i.next{border:2px solid var(--gold);}
+.phase i.later{border:2px solid var(--line-2)}
+.rm-note{margin:0;padding:14px 18px 16px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+@media (max-width:640px){.rm li{grid-template-columns:1fr;gap:4px}}
+/* What shipped: status words, live values and proof links */
+.st{display:inline-block;font:600 11px/1 Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:5px 9px;border-radius:999px;border:1px solid var(--line-2);color:var(--muted);white-space:nowrap}
+.st.live{color:var(--ok);background:var(--ok-soft);border-color:transparent}
+.st.next{color:var(--gold-2);background:var(--gold-soft);border-color:transparent}
+.sh li{grid-template-columns:112px 1fr auto;align-items:start}.sh .st{justify-self:start}.sh li>div{font-size:14px}
+.proof{font-size:13px;white-space:nowrap;padding-top:1px}
+.words{margin:0;padding:12px 18px 16px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}.words b{color:var(--text);font-weight:600}
+.ctl{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.ctl>div{padding:16px 18px}.ctl>div+div{border-left:1px solid var(--line)}
+.ctl h3{margin:0 0 8px;font:600 14.5px Inter,sans-serif}
+.ctl ul{margin:0;padding-left:18px;color:var(--muted);font-size:13.5px;line-height:1.65}
+.now{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--line)}
+.now>div{padding:14px 18px;border-top:1px solid var(--line)}.now>div:not(:nth-child(3n+1)){border-left:1px solid var(--line)}.now>div:nth-child(-n+3){border-top:0}
+.now dt{font-size:12.5px;color:var(--faint)}.now dd{margin:3px 0 0;font-size:16px;font-weight:600}
+.now dl,.now{margin:0}
+.liveat{font-size:12.5px;color:var(--muted)}
+.newer{margin:0;padding:12px 18px;color:var(--gold-2);font-size:13.5px;border-bottom:1px solid var(--line)}
+@media (max-width:640px){.sh li{grid-template-columns:1fr;gap:5px}.sh .st{justify-self:start}.ctl{grid-template-columns:1fr}.ctl>div+div{border-left:0;border-top:1px solid var(--line)}
+ .now{grid-template-columns:1fr 1fr}.now>div,.now>div:not(:nth-child(3n+1)){border-left:0;border-top:1px solid var(--line)}.now>div:nth-child(even){border-left:1px solid var(--line)}.now>div:nth-child(-n+2){border-top:0}}
+</style>
+<link rel="stylesheet" href="/suite.css?v=20261225a">
+</head>
+<body>
+<header class="suite">
+  <div class="sbrand">
+    <button type="button" class="sbrandbtn" id="suiteBtn" aria-expanded="false" aria-haspopup="menu" aria-controls="suiteMenu" aria-label="Chord OTC menu"><img src="/logo.svg" alt=""><span>Chord <b>OTC</b></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="mopen" d="M4 7h16M4 12h16M4 17h16"/><path class="mshut" d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <div class="smenu" id="suiteMenu" role="menu" hidden>
+      <div class="smgrp"><b>OTC desk</b><a href="/">What is Chord OTC?</a><a href="/desk/#offers">Open offers</a><a href="/desk/#create">Create an offer</a><a href="/try/">Try it free on testnet</a><a href="/guides/otc-on-arc/">How to trade OTC on Arc</a></div>
+      <div class="smgrp"><b>Trust</b><a href="/how-it-works/">How it works</a><a href="/how-it-works/#tested">How it's tested</a><a href="https://github.com/undercurrent-works/chordotc/blob/main/SECURITY_REVIEW.md" target="_blank" rel="noopener">Security review</a><a href="/how-it-works/#faq">Questions</a><a href="/shipped/">What shipped, with proof</a><a href="/partners/">Partners</a><a href="/roadmap/">Roadmap</a></div>
+      <div class="smgrp"><b>Older offers</b><a href="/v2/">v2 offers (before the v2.1 upgrade)</a><a href="/v1/">v1 offers (the original escrow)</a></div>
+      <div class="smgrp"><b>Apps</b><a href="/crescent/">Crescent: payment links and invoices</a><a href="/cadence/">Cadence: Arc data for AI agents</a><a href="/riptide/" target="_blank" rel="noopener">Riptide: Arc market monitor</a></div>
+      <div class="smsoc"><a href="https://x.com/chordotc" target="_blank" rel="noopener" aria-label="Chord OTC on X"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a><a href="https://github.com/undercurrent-works/chordotc" target="_blank" rel="noopener" aria-label="Source on GitHub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4 1.5-4-2-6-2.5m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg></a><a href="mailto:hello@chordotc.com" aria-label="Email hello@chordotc.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg></a></div>
+    </div>
+  </div>
+  <nav class="stabs" aria-label="Chord apps"><a data-suite="home" href="/">Home</a><a data-suite="desk" href="/desk/">OTC desk</a><a data-suite="crescent" href="/crescent/">Crescent</a><a data-suite="cadence" href="/cadence/">Cadence</a><a data-suite="partners" href="/partners/">Partners</a></nav>
+  <span class="spacer"></span>
+  <a class="scta" href="/desk/">Open the desk</a>
+</header>
+
+<main>
+  <section class="phero">
+    <div class="eyebrow">What shipped · Chord OTC</div>
+    <h1>Don't take our word, <em>check it.</em></h1>
+    <p class="lede">Everything Chord has shipped on Arc, each with a link to the proof. Then who controls it, read live from the chain, and every change its Safe has ever made.</p>
+  </section>
+
+  <section class="panel">
+    <div class="panel-h"><h2>Where things stand</h2></div>
+    <ol class="rm sh">
+      <li><span class="st live">Live</span><div><b>Chord OTC v2.1, the desk</b><p>Fixed-price trades between two wallets, settled in one transaction.</p></div><a class="proof" href="https://explorer.arc.io/address/0xcDAA3E1A661B59f7eA9d8804c971C12D2A0dE5c4" target="_blank" rel="noopener">Contract ↗</a></li>
+      <li><span class="st live">Live</span><div><b>Crescent</b><p>Payment links and invoices in USDC and EURC. It has no contract of its own: the payer pays the seller directly.</p></div><a class="proof" href="/crescent/">Open it</a></li>
+      <li><span class="st live">Live</span><div><b>Cadence</b><p>Read-only Arc data for AI assistants. It can't move anything.</p></div><a class="proof" href="/cadence/">Open it</a></li>
+      <li><span class="st live">Live</span><div><b>Riptide</b><p>Watches Arc's pools for price gaps, sudden drops and pulled liquidity.</p></div><a class="proof" href="/riptide/">Open it</a></li>
+      <li><span class="st ">Retired</span><div><b>ChordOTC v1 and v2</b><p>Paused by the Safe when the next version took over. v1 takes no new offers, but old ones can still be filled or cancelled.</p></div><span class="proof"><a href="/v1/">v1</a> · <a href="/v2/">v2</a></span></li>
+      <li><span class="st next">Next</span><div><b>Independent audit</b><p>Zealynx reviews the live contract, once it's funded.</p></div><a class="proof" href="/roadmap/">Roadmap</a></li>
+    </ol>
+    <p class="words"><b>Live</b>: on Arc mainnet and open to use. <b>Retired</b>: replaced by a newer version. <b>Next</b>: not started yet.</p>
+  </section>
+
+  <section class="panel" id="control">
+    <div class="panel-h"><h2>Who controls what</h2><span class="spacer"></span><span class="liveat" id="liveAt" aria-live="polite">Reading Arc…</span></div>
+    <p class="newer" id="newer" hidden></p>
+    <dl class="now">
+      <div><dt>Contract's owner</dt><dd id="vOwner">–</dd></div>
+      <div><dt>Signatures for any change</dt><dd id="vSign">–</dd></div>
+      <div><dt>Fee on a new offer</dt><dd id="vFee">–</dd></div>
+      <div><dt>Most USDC in one offer</dt><dd id="vCap">–</dd></div>
+      <div><dt>Trading</dt><dd id="vPause">–</dd></div>
+      <div><dt>USDC held by the contract</dt><dd id="vHeld">–</dd></div>
+    </dl>
+    <div class="ctl">
+      <div><h3>What the Safe can do</h3><ul><li>Set the fee for new offers, up to 3% and never more</li><li>Choose where the fee goes</li><li>Set the largest size for one offer</li><li>Pause new offers and fills</li><li>Hand control to a new owner, who has to accept it</li></ul></div>
+      <div><h3>What nobody can do, us included</h3><ul><li>Move your funds outside a trade you agreed to</li><li>Change the price or the fee of an offer already made</li><li>Stop you cancelling your offer, even when paused</li><li>Change the contract's code: it can't be upgraded</li></ul></div>
+    </div>
+    <p class="rm-note">The website is a separate matter: it runs on Cloudflare, and Undercurrent Works can change it at any time. Its <a href="https://github.com/undercurrent-works/chordotc/" target="_blank" rel="noopener">code</a> is public, and the contract works without it. <a href="https://explorer.arc.io/address/0xcDAA3E1A661B59f7eA9d8804c971C12D2A0dE5c4" target="_blank" rel="noopener">The contract ↗</a> · <a href="https://explorer.arc.io/address/0xc3FC2A5D1E7e2F5d597bE891e4BC36F117D9d4B6" target="_blank" rel="noopener">The Safe ↗</a></p>
+  </section>
+
+  <section class="panel">
+    <div class="panel-h"><h2>Shipped</h2><span class="sub">2026, newest first</span></div>
+    <ol class="rm sh">
+      <li><span class="when">22 Dec</span><div><b>Admin Safe is now 2 of 3</b><p>Any change to the contract's settings needs two of three separate hardware wallets, so losing one can't lock Chord out.</p></div><a class="proof" href="https://explorer.arc.io/tx/0x89ed98038f905e69f835ba054897c6ffe13d030a2ed412cc1ec725f18c2e29fa" target="_blank" rel="noopener">See it on Arc ↗</a></li>
+      <li><span class="when">22 Dec</span><div><b>Desk ready for many offers</b><p>Search by token, sort by best price, and see the exact amounts before you fill.</p></div><a class="proof" href="https://github.com/undercurrent-works/chordotc/pull/174" target="_blank" rel="noopener">See the code ↗</a></li>
+      <li><span class="when">20 Dec</span><div><b>Pay a Crescent link from a phone</b><p>WalletConnect works in a normal phone browser.</p></div><a class="proof" href="https://github.com/undercurrent-works/chordotc/pull/167" target="_blank" rel="noopener">See the code ↗</a></li>
+      <li><span class="when">19 Dec</span><div><b>Australian dollar and Brazilian real</b><p>AUDF (Forte) and BRLA (Avenia), both Circle partner stablecoins, listed. Their own size limits were set on 22 Dec; the 5,000 limit on the USDC side applied from the start. Eight currencies on the desk alongside USDC.</p></div><a class="proof" href="https://explorer.arc.io/tx/0x5cddfe2f071e6702c1db8ed4341b3f0b67b878216bd95688af00537df452ae7b" target="_blank" rel="noopener">See it on Arc ↗</a></li>
+      <li><span class="when">19 Dec</span><div><b>Crescent: describe it, translated invoices, safety check</b><p>Type an invoice in one sentence and the form fills itself. Payers can read invoices in 12 languages. Every link is checked for wrong or copycat addresses before paying.</p></div><a class="proof" href="https://github.com/undercurrent-works/chordotc/pull/151" target="_blank" rel="noopener">See the code ↗</a></li>
+      <li><span class="when">18 Dec</span><div><b>Post-quantum key record</b><p>Two of the Safe's owners registered their post-quantum keys in Circle's PQ Registry. It's a dated record; it doesn't protect funds by itself.</p></div><a class="proof" href="https://explorer.arc.io/tx/0xf26c67a8923cbf11a63e817508b39bf13e70441a5579ef6cf2e00f2a5f490250" target="_blank" rel="noopener">See it on Arc ↗</a></li>
+      <li><span class="when">18 Dec</span><div><b>Counter-offers</b><p>Answer an offer with your own price from the desk.</p></div><a class="proof" href="https://github.com/undercurrent-works/chordotc/pull/142" target="_blank" rel="noopener">See the code ↗</a></li>
+      <li><span class="when">17 Dec</span><div><b>Gold: XAUm listed</b><p>Matrixdock Gold (one token is one troy ounce). USDC and EURC limits raised to 5,000 per offer.</p></div><a class="proof" href="https://explorer.arc.io/tx/0xd3556f1eaa4f4f7c52949c07ed876c30f562e3d24010ecea4334c6c319b6ccd2" target="_blank" rel="noopener">See it on Arc ↗</a></li>
+      <li><span class="when">11 Dec</span><div><b>Canadian dollar, South African rand and Korean won</b><p>QCAD, ZARU and KRW1 listed, making six currencies on the desk alongside USDC.</p></div><a class="proof" href="https://explorer.arc.io/tx/0xa54daeaa5a51bc2d24797d577a033ad6328b1ad28c93a237a544c24bd07ee100" target="_blank" rel="noopener">See it on Arc ↗</a></li>
+      <li><span class="when">4 Dec</span><div><b>Crescent: pay from another chain</b><p>Payment links can be paid in USDC from other chains through Circle's bridge.</p></div><a class="proof" href="https://github.com/undercurrent-works/chordotc/pull/85" target="_blank" rel="noopener">See the code ↗</a></li>
+      <li><span class="when">24 Nov</span><div><b>ChordOTC v2.1 live</b><p>Fixes from two pre-audit security scans: committed amounts, a maker's maximum fee, and fills that can't leave your own offers short.</p></div><a class="proof" href="https://explorer.arc.io/tx/0xa42b08530f59c4e193e1da854e68682381d5fe3349abe939c453f0e44924b64d" target="_blank" rel="noopener">See it on Arc ↗</a></li>
+      <li><span class="when">21 Nov</span><div><b>British pound and Mexican peso</b><p>GBPA and MXNB listed.</p></div><a class="proof" href="https://explorer.arc.io/tx/0xa774c9cd745f22bda86b859d7c0dcc70a3315118c6929036f4f59010a28cd5b8" target="_blank" rel="noopener">See it on Arc ↗</a></li>
+      <li><span class="when">20 Nov</span><div><b>Crescent invoices</b><p>Line items, due dates and a live paid check, printable.</p></div><a class="proof" href="https://github.com/undercurrent-works/chordotc/pull/48" target="_blank" rel="noopener">See the code ↗</a></li>
+      <li><span class="when">19 Nov</span><div><b>ChordOTC v2: funds are never held</b><p>Offers stay in the maker's wallet until filled; both sides settle wallet to wallet in one transaction. This link is our own first test trade: two transfers, neither through the contract.</p></div><a class="proof" href="https://explorer.arc.io/tx/0xede82d08ef3b564650ab1a62121b2213f3170c28082329ec549ec7cb26a53af3" target="_blank" rel="noopener">See it on Arc ↗</a></li>
+      <li><span class="when">8 Nov</span><div><b>Beta limits raised 10&times;</b><p>To about 1,000 USDC per offer.</p></div><a class="proof" href="https://explorer.arc.io/tx/0x3ac41fec81bd9c51eb9668418fc05da24e7a628f51bde082e8e6fd43b21a8acb" target="_blank" rel="noopener">See it on Arc ↗</a></li>
+      <li><span class="when">October</span><div><b>Crescent, Cadence and Riptide</b><p>Crescent makes USDC and EURC payment links. Cadence gives AI agents read-only Arc data. Riptide watches Arc's pools.</p></div><a class="proof" href="/cadence/">Open Cadence</a></li>
+      <li><span class="when">21 Oct</span><div><b>LINK, VIRTUAL, ARGUS and ARCUS</b><p>Listed alongside USDC, EURC, WETH and cirBTC.</p></div><a class="proof" href="https://explorer.arc.io/tx/0x5f2768333ff9e81cd3f065142447ff224692356ca05197addadd94097c52d1f0" target="_blank" rel="noopener">See it on Arc ↗</a></li>
+      <li><span class="when">14 Oct</span><div><b>Chord OTC live on Arc mainnet</b><p>Owned by a Safe multisig from day one.</p></div><a class="proof" href="https://explorer.arc.io/tx/0x5ec468bde3338829e0597737468200f26bbff16769f2c223df1312cfc465d176" target="_blank" rel="noopener">See it on Arc ↗</a></li>
+    </ol>
+    <p class="rm-note">What comes next is on the <a href="/roadmap/">roadmap</a>.</p>
+  </section>
+
+  <details class="panel fold" id="safe">
+    <summary class="panel-h"><h2>Every change the Safe has made</h2><span class="spacer"></span><span class="sub">17 so far</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+    <ol class="rm sh">
+      <li><span class="when">22 Dec</span><div>Set size limits for AUDF and BRLA</div><a class="proof" href="https://explorer.arc.io/tx/0x5cddfe2f071e6702c1db8ed4341b3f0b67b878216bd95688af00537df452ae7b" target="_blank" rel="noopener">See it on Arc ↗</a></li>
+      <li><span class="when">22 Dec</span><div>Added a third hardware wallet to the Safe</div><a class="proof" href="https://explorer.arc.io/tx/0x89ed98038f905e69f835ba054897c6ffe13d030a2ed412cc1ec725f18c2e29fa" target="_blank" rel="noopener">See it on Arc ↗</a></li>
+      <li><span class="when">17 Dec</span><div>Raised USDC and EURC limits to 5,000, set gold to 1 ounce</div><a class="proof" href="https://explorer.arc.io/tx/0xd3556f1eaa4f4f7c52949c07ed876c30f562e3d24010ecea4334c6c319b6ccd2" target="_blank" rel="noopener">See it on Arc ↗</a></li>
+      <li><span class="when">15 Dec</span><div>Put the fee back to 0%, six minutes later</div><a class="proof" href="https://explorer.arc.io/tx/0xc5772486e3ffdaeae7bba2c51780698c481be473cfe00c2bcb0f9737f02ea840" target="_blank" rel="noopener">See it on Arc ↗</a></li>
+      <li><span class="when">15 Dec</span><div>Set the fee to 0.25%, ahead of time</div><a class="proof" href="https://explorer.arc.io/tx/0x5f55d0e3f13b4ee5360970cd384672b1973f7c4d00fcec14dd4cc2961720b1d7" target="_blank" rel="noopener">See it on Arc ↗</a></li>
+      <li><span class="when">11 Dec</span><div>Set size limits for QCAD, ZARU and KRW1</div><a class="proof" href="https://explorer.arc.io/tx/0xa54daeaa5a51bc2d24797d577a033ad6328b1ad28c93a237a544c24bd07ee100" target="_blank" rel="noopener">See it on Arc ↗</a></li>
+      <li><span class="when">24 Nov</span><div>Paused v2</div><a class="proof" href="https://explorer.arc.io/tx/0x49c96220029443c6e8173d92180222b09601f1f49db9807c65a9ee234bf732b2" target="_blank" rel="noopener">See it on Arc ↗</a></li>
+      <li><span class="when">24 Nov</span><div>Set size limits for GBPA and MXNB on v2.1</div><a class="proof" href="https://explorer.arc.io/tx/0x1f6f4cb01ad2e5e43763fb774d5a036b612306505993bd4d47aee3aaf8b5dd07" target="_blank" rel="noopener">See it on Arc ↗</a></li>
+      <li><span class="when">24 Nov</span><div>Took ownership of v2.1</div><a class="proof" href="https://explorer.arc.io/tx/0x62a48abbe875f7fa2ed787c0db23dd11dec6d3f2845d9a6cfa0f173eaf0fba1b" target="_blank" rel="noopener">See it on Arc ↗</a></li>
+      <li><span class="when">21 Nov</span><div>Set size limits for GBPA and MXNB on v2</div><a class="proof" href="https://explorer.arc.io/tx/0xa774c9cd745f22bda86b859d7c0dcc70a3315118c6929036f4f59010a28cd5b8" target="_blank" rel="noopener">See it on Arc ↗</a></li>
+      <li><span class="when">19 Nov</span><div>Paused v1</div><a class="proof" href="https://explorer.arc.io/tx/0xca155e02261edefc566ffda30feb386e5a2e19212a01f9bb6cadcbf55485604e" target="_blank" rel="noopener">See it on Arc ↗</a></li>
+      <li><span class="when">19 Nov</span><div>An empty transaction to itself: nothing changed</div><a class="proof" href="https://explorer.arc.io/tx/0x9dd964ee274a7ea5c4d8b74e91d576ffb104e1c27d9e53137467343fe9fb8e8c" target="_blank" rel="noopener">See it on Arc ↗</a></li>
+      <li><span class="when">19 Nov</span><div>Took ownership of v2</div><a class="proof" href="https://explorer.arc.io/tx/0xaa47489ebadcf2bed8c5cddc84cdfb9a4b20a6af968a7aafbb11c53886bb863c" target="_blank" rel="noopener">See it on Arc ↗</a></li>
+      <li><span class="when">19 Nov</span><div>Set the v1 fee to 0%</div><a class="proof" href="https://explorer.arc.io/tx/0xe41df53cfcfd6062683ba58720c4fdd640c80aa30591900d43090bd30c3ad229" target="_blank" rel="noopener">See it on Arc ↗</a></li>
+      <li><span class="when">8 Nov</span><div>Raised eight size limits 10&times;</div><a class="proof" href="https://explorer.arc.io/tx/0x3ac41fec81bd9c51eb9668418fc05da24e7a628f51bde082e8e6fd43b21a8acb" target="_blank" rel="noopener">See it on Arc ↗</a></li>
+      <li><span class="when">21 Oct</span><div>Set size limits for LINK, VIRTUAL, ARGUS and ARCUS</div><a class="proof" href="https://explorer.arc.io/tx/0x5f2768333ff9e81cd3f065142447ff224692356ca05197addadd94097c52d1f0" target="_blank" rel="noopener">See it on Arc ↗</a></li>
+      <li><span class="when">14 Oct</span><div>Took ownership of v1</div><a class="proof" href="https://explorer.arc.io/tx/0x781303de3ebcc36ab3db9a6bda047ce68bad42d30f076bb9535cb2dd5925daac" target="_blank" rel="noopener">See it on Arc ↗</a></li>
+    </ol>
+    <p class="rm-note">All 17 transactions since the Safe was made on 14 Oct 2026, including the ones that changed nothing. Each version's first settings were made by the wallet that deployed it, just before it handed control to the Safe.</p>
+  </details>
+</main>
+
+<footer>
+  <span class="legal">Built on Arc&trade;. Chord OTC is independent and not made or endorsed by Circle. Arc is a trademark of Circle Internet Group, Inc. and/or its affiliates.</span>
+</footer>
+<nav class="sbottom" aria-label="Chord apps"><a data-suite="home" href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5"/><path d="M6.5 10v9h11v-9"/></svg><span>Home</span></a><a data-suite="desk" href="/desk/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"/></svg><span>Desk</span></a><a data-suite="crescent" href="/crescent/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 14.5A8 8 0 1 1 9.5 4.5a6.5 6.5 0 0 0 10 10Z"/></svg><span>Crescent</span></a><a data-suite="cadence" href="/cadence/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M6 19v-6M12 19V6M18 19v-9"/></svg><span>Cadence</span></a><a data-suite="partners" href="/partners/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.6"/><path d="M15.5 14.2c2.4-.4 4.4 1.1 5 4.8"/></svg><span>Partners</span></a></nav>
+<script src="/suite.js?v=20261215b" defer></script>
+<script>
+/* Who controls what, read live from Arc. One request with ten small reads; if Arc doesn't answer, the page says so. */
+(function () {
+  var C = "0xcDAA3E1A661B59f7eA9d8804c971C12D2A0dE5c4", SAFE = "0xc3FC2A5D1E7e2F5d597bE891e4BC36F117D9d4B6", USDC = "0x3600000000000000000000000000000000000000", LISTED = 17;
+  var $ = function (id) { return document.getElementById(id); }, pad = function (a) { return a.slice(2).toLowerCase().padStart(64, "0"); };
+  var ask = [[C, "0x8da5cb5b"], [C, "0x24a9d853"], [C, "0x5c975abb"], [C, "0x8848bfa6" + pad(USDC)], [USDC, "0x70a08231" + pad(C)], [SAFE, "0xe75235b8"], [SAFE, "0xa0e67e2b"], [SAFE, "0xaffed0e0"]];
+  function read(left) {
+    return fetch("https://rpc.mainnet.arc.io", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(ask.map(function (a, i) { return { jsonrpc: "2.0", id: i, method: "eth_call", params: [{ to: a[0], data: a[1] }, "latest"] }; })) })
+      .then(function (r) { return r.json(); }).then(function (j) {
+        var v = []; j.forEach(function (x) { v[x.id] = x.result; });
+        for (var i = 0; i < ask.length; i++) if (!/^0x[0-9a-f]{64}/i.test(v[i] || "")) throw 0;
+        return v;
+      }).catch(function (e) { if (!left) throw e; return new Promise(function (r) { setTimeout(r, 1500); }).then(function () { return read(left - 1); }); });
+  }
+  read(3).then(function (v) {
+    var n = function (i) { return Number(BigInt(v[i])); }, safe = v[0].slice(-40).toLowerCase() === SAFE.slice(2).toLowerCase();
+    $("vOwner").textContent = safe ? "Chord's Safe" : "0x" + v[0].slice(-40, -36) + "…" + v[0].slice(-4);
+    $("vSign").textContent = n(5) + " of " + Number(BigInt("0x" + v[6].slice(66, 130)));
+    $("vFee").textContent = +(n(1) / 100).toFixed(2) + "%";
+    $("vCap").textContent = n(3) ? (n(3) / 1e6).toLocaleString("en-US") + " USDC" : "No limit";
+    $("vPause").textContent = n(2) ? "Paused" : "Open";
+    $("vHeld").textContent = (n(4) / 1e6).toLocaleString("en-US") + " USDC";
+    $("liveAt").textContent = "Read from Arc at " + new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+    var more = n(7) - LISTED;
+    if (more > 0) { $("newer").innerHTML = "The Safe has made " + (more === 1 ? "1 change" : more + " changes") + ' since the list below was written. <a href="https://explorer.arc.io/address/' + SAFE + '" target="_blank" rel="noopener">See them on Arc ↗</a>'; $("newer").hidden = false; }
+  }).catch(function () { $("liveAt").innerHTML = 'Arc didn\'t answer just now. <a href="https://explorer.arc.io/address/' + C + '" target="_blank" rel="noopener">Read it on the explorer ↗</a>'; });
+})();
+</script>
+</body>
+</html>
