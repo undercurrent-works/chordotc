@@ -910,13 +910,13 @@ async function connect() {
     signer = await bp.getSigner();
     account = await signer.getAddress();
     $("connectBtn").textContent = short(account);
-    document.querySelectorAll(".crescent-link").forEach((a) => { a.href = "crescent/#activity=" + account; });
+    document.querySelectorAll(".crescent-link").forEach((a) => { a.href = "/crescent/#activity=" + account; });
     $("createHint").textContent = "";
     renderOffers(); renderMine(); await readForm(); updateSummary();
   } catch (e) { toast(errMsg(e), "bad"); }
 }
 if (window.ethereum) {
-  window.ethereum.on?.("accountsChanged", () => { signer = null; account = null; document.querySelectorAll(".crescent-link").forEach((a) => { a.href = "crescent/"; }); $("connectBtn").textContent = "Connect wallet"; connect(); });
+  window.ethereum.on?.("accountsChanged", () => { signer = null; account = null; document.querySelectorAll(".crescent-link").forEach((a) => { a.href = "/crescent/"; }); $("connectBtn").textContent = "Connect wallet"; connect(); });
   window.ethereum.on?.("chainChanged", () => location.reload());
 }
 
