@@ -550,7 +550,7 @@ html::before{display:none}
 </header>
 <div class="banner" id="legacyBanner" hidden><strong>Previous contract (v2).</strong> Fill or cancel offers made before the upgrade here. New offers are made on <a href="/desk/">the main desk</a>. Offers from the original escrow are on the <a href="/v1/">v1 page</a>.</div>
 <div class="banner bad" id="regionBanner" hidden><strong>Not available in your region.</strong> Chord OTC isn't offered in the US, the UK, mainland China, Cuba, Iran, North Korea or Syria, so creating and filling offers is switched off. You can still browse, and cancel any offers of your own. <a href="/how-it-works/#regions">Why</a></div>
-<div class="banner" id="banner"><span class="bshort"><strong>Beta</strong> · unaudited · not for the US, UK or mainland China · <button type="button" class="bmore" aria-expanded="false" aria-controls="bLong">More</button></span><span class="blong" id="bLong"><strong>Beta.</strong> <span id="promoInline" hidden><strong>0% fees until 31 Dec.</strong> </span>Unaudited contracts, per-offer limits. Trade only what you can afford to lose. Not for persons in the US, the UK or mainland China (create and fill are switched off there). <a href="/try/">Practise on testnet</a> · <a href="/guides/otc-on-arc/">Guide</a></span></div>
+<div class="banner" id="banner"><span class="bshort"><strong>Beta</strong> · unaudited · not for the US, UK or mainland China · <button type="button" class="bmore" aria-expanded="false" aria-controls="bLong">More</button></span><span class="blong" id="bLong"><strong>Beta.</strong> <span id="promoInline" hidden><strong>0% fees until 31 Dec.</strong> </span><span id="nyInline" hidden><strong>January: the first 5 trades of 1,000 USDC or more get their fee back.</strong> <a href="/how-it-works/#new-year">Rules</a>. </span>Unaudited contracts, per-offer limits. Trade only what you can afford to lose. Not for persons in the US, the UK or mainland China (create and fill are switched off there). <a href="/try/">Practise on testnet</a> · <a href="/guides/otc-on-arc/">Guide</a></span></div>
 
 <main>
   <section class="deskbar">
@@ -1209,6 +1209,8 @@ function showFee() {
   if (promo) $("feePill").textContent = "0% fee in beta (0.25% after)";
   else $("feePill").innerHTML = `Flat <span id="feeInline">${pct.replace(".00%", "%")}</span> fee`;
   if ($("promoInline")) $("promoInline").hidden = !promo;
+  // New year offer: January 2027 (UTC), once the fee is on. Take this out when all five refunds have been paid.
+  const t = Date.now(); if ($("nyInline")) $("nyInline").hidden = NET !== "mainnet" || feeBps === 0n || t < Date.UTC(2027, 0, 1) || t >= Date.UTC(2027, 1, 1);
 }
 function saveSnap() {
   try {
