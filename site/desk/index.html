@@ -1222,7 +1222,7 @@ function loadSnap() {
     if (!j || !Array.isArray(j.offers) || Date.now() - j.at > 7 * 864e5) return;
     feeBps = BigInt(j.fee); showFee();
     offers = j.offers.map(o => { const c = { ...o }; big.forEach(k => c[k] = BigInt(o[k])); return c; });
-    offers.forEach(o => { if (o.status === 2 || o.status === 3) settled.set(o.id, o); });
+    offers.forEach(o => { if ((o.status === 2 || o.status === 3) && o.tok.symbol !== "?") settled.set(o.id, o); });
     renderOffers(); renderMine(); applyFocus();
   } catch {}
 }
@@ -1264,7 +1264,7 @@ async function loadOffers() {
     }));
     if (olderTo === null) olderTo = first - 1;
     if (older.length) { older = (await Promise.all(older.filter(o => o.id < first).map(o => readOffer(o.id)))).filter(isLive); rows.push(...older); }
-    rows.forEach(o => { if (o.status === 2 || o.status === 3) settled.set(o.id, o); });
+    rows.forEach(o => { if ((o.status === 2 || o.status === 3) && o.tok.symbol !== "?") settled.set(o.id, o); }); // "?": its token couldn't be read this time, so try again next time
     // Funds stay in the maker's wallet, so an open offer can go stale (maker moved funds or revoked approval).
     await Promise.all(rows.filter(isLive).map(async o => { o.ready = await otcRead.offerReady(o.id).catch(() => true); }));
     offers = rows; offersRead = true;
@@ -1512,7 +1512,7 @@ function renderOffers() {
     else if (SANCTIONED && SANCTIONED.has(o.maker.toLowerCase())) action = `<span class="tag" title="The maker's wallet is on a sanctions list.">Blocked</span>`;
     else if (o.ready === false) action = `<span class="tag" title="The maker no longer has the funds or approval for this offer, so a fill would fail. It comes back if they top up.">Not fillable</span>`;
     else if (priv && !forMe) action = `<span class="tag">Private</span>`;
-    else if (forMe) action = `<button class="btn small primary" data-accept="${o.id}">Accept</button>`;
+    else if (forMe) action = `<button class="btn small primary" data-accept="${o.id}">Accept</button> <button class="btn small ghost" data-counter="${o.id}" title="Propose your own price to this maker">Counter</button>`;
     else action = `<button class="btn small primary" data-fill="${o.id}">Fill</button> <button class="btn small ghost" data-counter="${o.id}" title="Propose your own price to this maker">Counter</button>`;
     // Side from the taker's point of view
     // ("You buy" = you get the token and pay USDC). Your own offers say what you're doing instead.
@@ -1549,7 +1549,7 @@ function renderMine() {
   const forHtml = forMe.length ? `<div class="forme"><h3>Offers for you (${forMe.length})</h3><p class="hint2">Quotes, counter-offers and private offers only you can accept. They expire on their own if you don't.</p>${forMe.map(forMeRow).join("")}</div>` : "";
   $("myOffers").innerHTML = forHtml + (mine.length ? mine.map(o => { try {
     const live = o.status === 1;
-    if (o.tok.bad) return `<div class="list-item"><span class="mono faint">#${o.id}</span><span class="grow">Offer in an unsupported token ${link("address/" + o.token, short(o.token))}</span>${live ? `<button class="btn small danger" data-cancel="${o.id}">Cancel</button>` : ""}</div>`;
+    if (o.tok.bad) return `<div class="list-item"><span class="mono faint">#${o.id}</span><span class="grow">${o.tok.symbol === "?" ? "Couldn't read this offer's token just now" : "Offer in an unsupported token"} ${link("address/" + o.token, short(o.token))}</span>${live ? `<button class="btn small danger" data-cancel="${o.id}">Cancel</button>` : ""}</div>`;
     const gives = o.makerGivesUsdc ? `${fmt(o.amountUsdc, 6)} USDC` : `${fmt(o.amountToken, o.tok.decimals)} ${esc(o.tok.symbol)}`;
     const wants = o.makerGivesUsdc ? `${fmt(o.amountToken, o.tok.decimals)} ${esc(o.tok.symbol)}` : `${fmt(o.amountUsdc, 6)} USDC`;
     const to = live && isLive(o) && o.taker !== ZERO ? `Private for ${short(o.taker)}${o.expiresAt ? ", expires in " + expiryStr(o.expiresAt) : ""}. ` : "";
@@ -1590,7 +1590,7 @@ function forMeRow(o) { try {
   let vs = "";
   if (mineTo) {
     const diff = (offerPx(o.amountUsdc, o.amountToken, d) / offerPx(mineTo.amountUsdc, mineTo.amountToken, d) - 1) * 100;
-    vs = ` · counter to your #${mineTo.id}, ${Math.abs(diff) < 0.05 ? "same price" : (diff > 0 ? "+" : "−") + Math.abs(diff).toFixed(Math.abs(diff) < 10 ? 1 : 0) + "% vs your price"}`;
+    vs = ` · ${Math.abs(diff) < 0.05 ? `same price as your #${mineTo.id}` : `${Math.abs(diff).toFixed(Math.abs(diff) < 10 ? 1 : 0)}% ${diff > 0 ? "above" : "below"} your #${mineTo.id}`}`;
   }
   return `<div class="list-item"><span class="mono faint">#${o.id}</span>
     <span class="grow">${short(o.maker)} gives ${gives} <span class="faint">for</span> ${wants}<br><span class="faint" style="font-size:12px">${priceStr(o.amountUsdc, o.amountToken, d)} USDC per ${sym}${vs} · expires in ${expiryStr(o.expiresAt)}</span></span>
@@ -1678,8 +1678,9 @@ async function acceptCounter(id) {
   const c = offers.find(x => x.id === id); if (!c) return;
   if (!signer) { await connect(); if (!signer) return; }
   const mine = countered(c);
-  let choice = mine.length ? await ask(`This answers your open offer${mine.length > 1 ? "s" : ""} ${mine.map(o => "#" + o.id).join(", ")}, which use${mine.length > 1 ? "" : "s"} the same funds.\n\nCancel ${mine.length > 1 ? "them" : "it"} first, then accept (two transactions). Or accept only and keep ${mine.length > 1 ? "them" : "it"} open; you'll need enough to back both.`,
-    { title: "Accept counter-offer", ok: `Cancel ${mine.map(o => "#" + o.id).join(", ")}, then accept`, no: "Accept only" }) : "no";
+  const ids = mine.map((o) => "#" + o.id).join(", "), many = mine.length > 1;
+  let choice = mine.length ? await ask(`You also have ${many ? "open offers" : "an open offer"} of your own the same way round: ${ids}. ${many ? "They use" : "It uses"} the same balance.\n\nIf this trade replaces ${many ? "them" : "it"}, cancel ${many ? "them" : "it"} first (${mine.length + 1} transactions). Or accept only and keep ${many ? "them" : "it"} open; you'll need enough for both.`,
+    { title: "Accept this offer?", ok: `Cancel ${ids}, then accept`, no: "Accept only" }) : "no";
   if (!choice) return;
   if (choice === "ok" && !(await cancelAll(mine))) return;
   return doFill(id);
