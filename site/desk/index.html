@@ -262,7 +262,16 @@ dialog.contact::backdrop{background:rgba(4,6,5,.65);backdrop-filter:blur(2px)}
 .forme{border:1px solid rgba(217,180,90,.35);border-radius:12px;margin:0 0 14px;background:rgba(217,180,90,.05)}
 .forme h3{margin:0;padding:12px 14px 4px;font:600 17px var(--serif);color:var(--gold-2)}
 .forme .hint2{padding:0 14px 8px;font-size:12px;color:var(--faint);margin:0}
-.dtabs .n.hot{color:var(--gold-2);font-weight:600}
+.dtabs .n.hot{color:var(--gold-2);font-weight:600}.dtabs .on .n.hot{color:inherit}
+.forme .list-item{flex-wrap:wrap}.forme .list-item .grow{flex:1 1 240px}
+/* Quote requests (Dec 2026) */
+#quoteDlg{width:min(440px,calc(100vw - 32px))}
+#quoteDlg .seg{margin:14px 0 0}#quoteDlg .field #qUnit{flex:none;width:auto;max-width:45%;border-left:1px solid var(--line)}
+.qerr{margin:10px 0 0;font-size:13px;color:#f0a48f}.qerr:empty{display:none}
+.qmsg{margin:12px 0 0;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#0d0f0e;font-size:13px;line-height:1.5;color:var(--text);overflow-wrap:anywhere;user-select:all}
+.rqbox{border:1px solid rgba(217,180,90,.35);border-radius:12px;background:rgba(217,180,90,.05);padding:12px 14px;margin:0 0 16px;font-size:13.5px;line-height:1.5}
+.rqbox b{color:var(--gold-2)}.rqbox p{margin:0 0 8px}.rqbox p:last-of-type{color:var(--muted);font-size:12.5px}
+.rqlock :is(.seg button:not(.on),.sublabel,#tokenIn){opacity:.4}.rqlock :is(.seg,#tokBtn,#tokenIn,#takerIn){pointer-events:none}
 .cbox button.copt:disabled{opacity:.45;cursor:not-allowed}
 .banner.bad{color:#f1b4a6;background:rgba(200,90,70,.12)}
 .cbox h3{margin:0 0 4px;font:600 24px/1.1 var(--serif)}
@@ -572,6 +581,7 @@ html::before{display:none}
       <div class="panel-h">
         <h2>Open offers</h2>
         <span class="spacer"></span>
+        <button class="btn small" id="quoteBtn" type="button">Request a quote</button>
         <button class="btn small ghost" id="refreshBtn">Refresh</button>
       </div>
       <div class="ofilter" id="offersFilter" hidden></div>
@@ -597,6 +607,7 @@ html::before{display:none}
     <section class="panel create" id="create" data-pane="create">
       <div class="panel-h"><h2>Create offer</h2></div>
       <div class="panel-b">
+        <div class="rqbox" id="rqBox" role="status" hidden></div>
         <div class="seg" role="group" aria-label="What you give">
           <button id="segUsdc" class="on" type="button">I give USDC</button>
           <button id="segToken" type="button">I give token</button>
@@ -681,9 +692,36 @@ html::before{display:none}
     <div class="field"><input id="cWant" inputmode="decimal" autocomplete="off"><span class="unit" id="cWantUnit"></span></div>
     <p class="cprice" id="cPrice"></p>
     <label for="cExp">Valid for</label>
-    <div class="field"><select id="cExp"><option value="900">15 minutes</option><option value="1800" selected>30 minutes</option><option value="3600">1 hour</option></select></div>
+    <div class="field"><select id="cExp"><option value="900">15 minutes</option><option value="1800" selected>30 minutes</option><option value="3600">1 hour</option><option value="86400">24 hours</option></select></div>
     <button type="button" class="copt main" id="cSend" style="margin-top:16px">Send counter-offer</button>
     <p class="hint">Only this maker can accept it. Like any offer, it's backed by your own wallet, so you need to hold what you give. If it isn't accepted in time, it simply expires. Send the maker the link you get afterwards.</p>
+  </div>
+</dialog>
+<dialog class="contact" id="quoteDlg" aria-labelledby="quoteTitle">
+  <div class="cbox">
+    <button type="button" class="x" id="quoteClose" aria-label="Close">&times;</button>
+    <h3 id="quoteTitle">Request a quote</h3>
+    <div id="quoteForm">
+      <p class="subj">Say what you want to trade and send the link to someone who can give you a price.</p>
+      <div class="seg" role="group" aria-label="What you want to do"><button type="button" id="qBuy" class="on" aria-pressed="true">I want to buy</button><button type="button" id="qSell" aria-pressed="false">I want to sell</button></div>
+      <label for="qTok">Token</label>
+      <div class="field"><select id="qTok"></select></div>
+      <label for="qAmt">How much</label>
+      <div class="field"><input id="qAmt" inputmode="decimal" autocomplete="off" placeholder="0.0"><select id="qUnit" aria-label="Amount in"></select></div>
+      <label for="qExp">The request ends</label>
+      <div class="field"><select id="qExp"><option value="3600">In 1 hour</option><option value="86400" selected>In 24 hours</option><option value="604800">In 7 days</option></select></div>
+      <p class="qerr" id="qErr" role="alert"></p>
+      <button type="button" class="copt main" id="qMake" style="margin-top:16px">Make the link</button>
+      <p class="hint">Free, and no transaction. Only your wallet can accept the prices you get, and you don't have to accept any. The link contains your wallet address.</p>
+    </div>
+    <div id="quoteDone" hidden>
+      <p class="subj">Send this to one person or to several. Prices show under "Offers for you" in My offers, with this wallet connected.</p>
+      <p class="qmsg" id="qMsg"></p>
+      <button type="button" class="copt main" id="qCopy" style="margin-top:14px">Copy the message</button>
+      <button type="button" class="copt" id="qCopyLink">Copy only the link</button>
+      <button type="button" class="copt" id="qShare" hidden>Share&hellip;</button>
+      <button type="button" class="copt" id="qAgain">Change something</button>
+    </div>
   </div>
 </dialog>
 <dialog class="contact" id="topupDlg" aria-labelledby="topupTitle">
@@ -853,6 +891,8 @@ const OTC_ABI = [
   "function paused() view returns (bool)",
   "function getOffer(uint256) view returns (tuple(address maker,address taker,address token,uint256 amountUsdc,uint256 amountToken,bool makerGivesUsdc,uint8 status,uint64 createdAt,uint64 expiresAt,uint16 feeBpsAtCreation))",
   "function offerReady(uint256) view returns (bool)",
+  "function maxOfferAmount(address) view returns (uint256)",
+  "function committed(address,address) view returns (uint256)", // v2.1
   // v2.1 adds maxFeeBps to both create functions and feeBps to OfferCreated.
   `function createOfferGivingUsdc(address token,uint256 amountToken,uint256 amountUsdc,address taker,uint64 expiresAt${V21 ? ",uint16 maxFeeBps" : ""}) returns (uint256)`,
   `function createOfferGivingToken(address token,uint256 amountToken,uint256 amountUsdc,address taker,uint64 expiresAt${V21 ? ",uint16 maxFeeBps" : ""}) returns (uint256)`,
@@ -1182,7 +1222,7 @@ function loadSnap() {
     if (!j || !Array.isArray(j.offers) || Date.now() - j.at > 7 * 864e5) return;
     feeBps = BigInt(j.fee); showFee();
     offers = j.offers.map(o => { const c = { ...o }; big.forEach(k => c[k] = BigInt(o[k])); return c; });
-    offers.forEach(o => { if (o.status === 2 || o.status === 3) settled.set(o.id, o); });
+    offers.forEach(o => { if ((o.status === 2 || o.status === 3) && o.tok.symbol !== "?") settled.set(o.id, o); });
     renderOffers(); renderMine(); applyFocus();
   } catch {}
 }
@@ -1224,11 +1264,11 @@ async function loadOffers() {
     }));
     if (olderTo === null) olderTo = first - 1;
     if (older.length) { older = (await Promise.all(older.filter(o => o.id < first).map(o => readOffer(o.id)))).filter(isLive); rows.push(...older); }
-    rows.forEach(o => { if (o.status === 2 || o.status === 3) settled.set(o.id, o); });
+    rows.forEach(o => { if ((o.status === 2 || o.status === 3) && o.tok.symbol !== "?") settled.set(o.id, o); }); // "?": its token couldn't be read this time, so try again next time
     // Funds stay in the maker's wallet, so an open offer can go stale (maker moved funds or revoked approval).
     await Promise.all(rows.filter(isLive).map(async o => { o.ready = await otcRead.offerReady(o.id).catch(() => true); }));
-    offers = rows;
-    renderOffers(); renderMine(); updateSummary(); applyFocus(); saveSnap();
+    offers = rows; offersRead = true;
+    renderOffers(); renderMine(); updateSummary(); applyFocus(); saveSnap(); newForMe();
     loadOlder();
     arrivedWithToken();
     if (await checkTokens(rows.filter(isLive).map((o) => o.token))) renderOffers();
@@ -1236,6 +1276,27 @@ async function loadOffers() {
     $("offersBody").innerHTML = `<tr><td colspan="8" class="empty">Couldn't read offers from ${CFG.name} (${esc(errMsg(e)).slice(0, 120)}).</td></tr>`;
   }
 }
+/* ---------- a new offer for you (Dec 2026) ---------- */
+// Counter-offers and quotes can end within minutes, so the page says when one arrives: a message, and a number in the
+// tab's title until you come back to it. Offers that were already there when you connected don't count as new.
+const TITLE = document.title;
+let offersRead = false, seenFor = null, seenIds = new Set(), unseen = 0;
+function newForMe() {
+  if (!account || !offersRead) return;
+  const now = forMeOffers();
+  if (seenFor !== account) { seenFor = account; seenIds = new Set(now.map((o) => o.id)); titleCount(0); return; }
+  const fresh = now.filter((o) => !seenIds.has(o.id)); if (!fresh.length) return;
+  fresh.forEach((o) => seenIds.add(o.id));
+  const o = fresh[0], d = o.tok.decimals, gives = o.makerGivesUsdc ? `${fmt(o.amountUsdc, 6)} USDC` : `${fmt(o.amountToken, d)} ${o.tok.symbol}`, wants = o.makerGivesUsdc ? `${fmt(o.amountToken, d)} ${o.tok.symbol}` : `${fmt(o.amountUsdc, 6)} USDC`;
+  const el = toast(fresh.length > 1 ? `${fresh.length} new offers for you. Tap to see them.` : `New offer for you, #${o.id}: ${gives} for ${wants}. Tap to see it.`, "ok", null, true);
+  el.style.cursor = "pointer"; el.onclick = () => { el.remove(); titleCount(0); setTab("mine"); $("mine").scrollIntoView({ behavior: "smooth", block: "start" }); };
+  setTimeout(() => el.remove(), 60000);
+  titleCount(unseen + fresh.length);
+}
+function titleCount(n) { unseen = n; document.title = n ? `(${n}) ${TITLE}` : TITLE; }
+document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(() => titleCount(0), 4000); });
+document.addEventListener("click", () => { if (unseen) titleCount(0); }, true);
+
 /* ---------- shareable offer links ---------- */
 let focusId = 0, focusDone = false;
 function readFocus() { focusId = Number((location.hash.match(/offer=(\d+)/) || [])[1] || 0); focusDone = false; }
@@ -1451,7 +1512,7 @@ function renderOffers() {
     else if (SANCTIONED && SANCTIONED.has(o.maker.toLowerCase())) action = `<span class="tag" title="The maker's wallet is on a sanctions list.">Blocked</span>`;
     else if (o.ready === false) action = `<span class="tag" title="The maker no longer has the funds or approval for this offer, so a fill would fail. It comes back if they top up.">Not fillable</span>`;
     else if (priv && !forMe) action = `<span class="tag">Private</span>`;
-    else if (forMe) action = `<button class="btn small primary" data-accept="${o.id}">Accept</button>`;
+    else if (forMe) action = `<button class="btn small primary" data-accept="${o.id}">Accept</button> <button class="btn small ghost" data-counter="${o.id}" title="Propose your own price to this maker">Counter</button>`;
     else action = `<button class="btn small primary" data-fill="${o.id}">Fill</button> <button class="btn small ghost" data-counter="${o.id}" title="Propose your own price to this maker">Counter</button>`;
     // Side from the taker's point of view
     // ("You buy" = you get the token and pay USDC). Your own offers say what you're doing instead.
@@ -1485,14 +1546,14 @@ function renderMine() {
   const mine = [...all.filter(o => o.status === 1), ...all.filter(o => o.status !== 1).slice(0, 20)];
   const forMe = forMeOffers();
   $("mineCount").textContent = forMe.length ? " " + forMe.length : "";
-  const forHtml = forMe.length ? `<div class="forme"><h3>Offers for you (${forMe.length})</h3><p class="hint2">Counter-offers and private offers only you can accept. They expire on their own if you don't.</p>${forMe.map(forMeRow).join("")}</div>` : "";
+  const forHtml = forMe.length ? `<div class="forme"><h3>Offers for you (${forMe.length})</h3><p class="hint2">Quotes, counter-offers and private offers only you can accept. They expire on their own if you don't.</p>${forMe.map(forMeRow).join("")}</div>` : "";
   $("myOffers").innerHTML = forHtml + (mine.length ? mine.map(o => { try {
     const live = o.status === 1;
-    if (o.tok.bad) return `<div class="list-item"><span class="mono faint">#${o.id}</span><span class="grow">Offer in an unsupported token ${link("address/" + o.token, short(o.token))}</span>${live ? `<button class="btn small danger" data-cancel="${o.id}">Cancel</button>` : ""}</div>`;
+    if (o.tok.bad) return `<div class="list-item"><span class="mono faint">#${o.id}</span><span class="grow">${o.tok.symbol === "?" ? "Couldn't read this offer's token just now" : "Offer in an unsupported token"} ${link("address/" + o.token, short(o.token))}</span>${live ? `<button class="btn small danger" data-cancel="${o.id}">Cancel</button>` : ""}</div>`;
     const gives = o.makerGivesUsdc ? `${fmt(o.amountUsdc, 6)} USDC` : `${fmt(o.amountToken, o.tok.decimals)} ${esc(o.tok.symbol)}`;
     const wants = o.makerGivesUsdc ? `${fmt(o.amountToken, o.tok.decimals)} ${esc(o.tok.symbol)}` : `${fmt(o.amountUsdc, 6)} USDC`;
     const to = live && isLive(o) && o.taker !== ZERO ? `Private for ${short(o.taker)}${o.expiresAt ? ", expires in " + expiryStr(o.expiresAt) : ""}. ` : "";
-    const st = live && !isLive(o) ? "Expired" : to ? to + "Open" : live && o.ready === false ? "Open, but not fillable right now. Cancel it if you no longer want it: it becomes fillable again at this price if your balance and approval come back, including if someone else sends you the difference" : STATUS[o.status];
+    const st = live && !isLive(o) ? "Expired" + (V21 ? ". Cancel it to free the balance it still counts" : "") : to ? to + "Open" : live && o.ready === false ? "Open, but not fillable right now. Cancel it if you no longer want it: it becomes fillable again at this price if your balance and approval come back, including if someone else sends you the difference" : STATUS[o.status];
     return `<div class="list-item">
       <span class="mono faint">#${o.id}</span>
       <span class="grow">${gives} <span class="faint">for</span> ${wants}<br><span class="faint" style="font-size:12px">${st}</span></span>
@@ -1529,11 +1590,11 @@ function forMeRow(o) { try {
   let vs = "";
   if (mineTo) {
     const diff = (offerPx(o.amountUsdc, o.amountToken, d) / offerPx(mineTo.amountUsdc, mineTo.amountToken, d) - 1) * 100;
-    vs = ` · counter to your #${mineTo.id}, ${Math.abs(diff) < 0.05 ? "same price" : (diff > 0 ? "+" : "−") + Math.abs(diff).toFixed(Math.abs(diff) < 10 ? 1 : 0) + "% vs your price"}`;
+    vs = ` · ${Math.abs(diff) < 0.05 ? `same price as your #${mineTo.id}` : `${Math.abs(diff).toFixed(Math.abs(diff) < 10 ? 1 : 0)}% ${diff > 0 ? "above" : "below"} your #${mineTo.id}`}`;
   }
   return `<div class="list-item"><span class="mono faint">#${o.id}</span>
     <span class="grow">${short(o.maker)} gives ${gives} <span class="faint">for</span> ${wants}<br><span class="faint" style="font-size:12px">${priceStr(o.amountUsdc, o.amountToken, d)} USDC per ${sym}${vs} · expires in ${expiryStr(o.expiresAt)}</span></span>
-    <button class="btn small primary" data-accept="${o.id}">Accept</button></div>`;
+    <button class="btn small primary" data-accept="${o.id}">Accept</button> <button class="btn small ghost" data-counter="${o.id}" title="Propose your own price to this maker">Counter</button></div>`;
 } catch { return ""; } }
 let counterOf = null;
 function openCounter(id) {
@@ -1565,6 +1626,12 @@ function counterPx() {
   $("cPrice").textContent = `Your price: ${priceStr(a.amountUsdc, a.amountToken, d)} USDC per ${o.tok.symbol} (${Math.abs(diff) < 0.05 ? "the same as theirs" : (diff > 0 ? "+" : "−") + Math.abs(diff).toFixed(Math.abs(diff) < 10 ? 1 : 0) + "% vs theirs"})`;
   $("cSend").disabled = false;
 }
+// Cancels your own offers one by one. False as soon as one isn't cancelled.
+async function cancelAll(list) {
+  for (const x of list) { if (!(await send("Cancel #" + x.id, () => new ethers.Contract(CFG.otc, OTC_ABI, signer).cancelOffer(x.id)))) return false; myExtra = myExtra.filter((y) => y.id !== x.id); }
+  await loadOffers();
+  return true;
+}
 async function sendCounter() {
   const o = counterOf, a = counterAmounts(); if (!o || !a) return;
   $("counterDlg").close(); // close first, so "Before you trade" and the wallet never open on top of it
@@ -1575,6 +1642,15 @@ async function sendCounter() {
   if (await isSanctioned(o.maker)) { toast("This maker's wallet is on a sanctions list, so a counter-offer can't be made for it.", "bad"); return; }
   const giveTok = a.youGiveUsdc ? CFG.usdc : o.token, giveAmt = a.youGiveUsdc ? a.amountUsdc : a.amountToken;
   const label = a.youGiveUsdc ? "USDC" : o.tok.symbol, dec = a.youGiveUsdc ? 6 : o.tok.decimals;
+  // Going back and forth: your last price to this maker (or your own offer that they answered) uses the same funds.
+  const old = countered(o).filter((x) => sameAddr(x.taker, o.maker) || sameAddr(o.taker, account));
+  if (old.length) {
+    const ids = old.map((x) => "#" + x.id).join(", "), many = old.length > 1;
+    const c = await ask(`Your open offer${many ? "s" : ""} ${ids} use${many ? "" : "s"} the same funds as this one.\n\nCancel ${many ? "them" : "it"} first, then send the new price. Or keep ${many ? "them" : "it"} open too; you'll need enough to back both.`,
+      { title: "Replace your last price?", ok: `Cancel ${ids}, then send`, no: "Keep both" });
+    if (!c) return;
+    if (c === "ok" && !(await cancelAll(old))) return;
+  }
   const wait = toast("Counter-offer: checking your balance and open offers…", "", null, true);
   const g = await commitmentGuard(a.youGiveUsdc, o.token, giveAmt, label);
   wait.remove?.();
@@ -1602,13 +1678,11 @@ async function acceptCounter(id) {
   const c = offers.find(x => x.id === id); if (!c) return;
   if (!signer) { await connect(); if (!signer) return; }
   const mine = countered(c);
-  let choice = mine.length ? await ask(`This answers your open offer${mine.length > 1 ? "s" : ""} ${mine.map(o => "#" + o.id).join(", ")}, which use${mine.length > 1 ? "" : "s"} the same funds.\n\nCancel ${mine.length > 1 ? "them" : "it"} first, then accept (two transactions). Or accept only and keep ${mine.length > 1 ? "them" : "it"} open; you'll need enough to back both.`,
-    { title: "Accept counter-offer", ok: `Cancel ${mine.map(o => "#" + o.id).join(", ")}, then accept`, no: "Accept only" }) : "no";
+  const ids = mine.map((o) => "#" + o.id).join(", "), many = mine.length > 1;
+  let choice = mine.length ? await ask(`You also have ${many ? "open offers" : "an open offer"} of your own the same way round: ${ids}. ${many ? "They use" : "It uses"} the same balance.\n\nIf this trade replaces ${many ? "them" : "it"}, cancel ${many ? "them" : "it"} first (${mine.length + 1} transactions). Or accept only and keep ${many ? "them" : "it"} open; you'll need enough for both.`,
+    { title: "Accept this offer?", ok: `Cancel ${ids}, then accept`, no: "Accept only" }) : "no";
   if (!choice) return;
-  if (choice === "ok") {
-    for (const o of mine) { if (!(await send("Cancel #" + o.id, () => new ethers.Contract(CFG.otc, OTC_ABI, signer).cancelOffer(o.id)))) return; myExtra = myExtra.filter(x => x.id !== o.id); }
-    await loadOffers();
-  }
+  if (choice === "ok" && !(await cancelAll(mine))) return;
   return doFill(id);
 }
 
@@ -1660,7 +1734,8 @@ async function useProvider(p, wc) {
   if (await isSanctioned(account)) toast(SANCTION_MSG, "bad");
   document.querySelectorAll(".crescent-link").forEach((a) => { a.href = "crescent/#activity=" + account; });
   $("createHint").textContent = "";
-  renderOffers(); renderMine(); await readForm(); updateSummary();
+  renderOffers(); renderMine(); newForMe(); await readForm(); updateSummary();
+  if (qWaiting) { qWaiting = false; if (!document.querySelector("dialog[open]")) $("quoteDlg").showModal(); }
 }
 async function connectBrowser() {
   try { await window.ethereum.request({ method: "eth_requestAccounts" }); await useProvider(window.ethereum, false); }
@@ -1716,7 +1791,7 @@ async function send(label, fn) {
 // 2) the approval covers every open offer plus the new one, so filling one can't leave another unbacked.
 // Every open offer of yours, however old (Proovant CHORD-01). The desk table only reads the newest offers, so this
 // looks up your own from the OfferCreated log (maker is indexed); if the RPC won't serve that, it reads every offer.
-let myExtra = [], myExtraAt = 0;
+let myExtra = [], myExtraAt = 0, myExpired = [];
 async function myOpenOffers() {
   if (!account) return [];
   const me = account;
@@ -1740,6 +1815,7 @@ async function myOpenOffers() {
     out.push(...rows.filter(Boolean));
   }
   const mine = out.filter((o) => sameAddr(o.maker, me) && isLive(o));
+  myExpired = out.filter((o) => sameAddr(o.maker, me) && o.status === 1 && !isLive(o));
   await Promise.all(mine.filter((o) => o.ready === undefined).map(async (o) => { o.ready = await otcRead.offerReady(o.id).catch(() => true); }));
   myExtra = mine.filter((o) => !known.has(o.id)); myExtraAt = Date.now();
   return mine;
@@ -1756,7 +1832,21 @@ async function commitmentGuard(giveUsdc, tokenAddr, amount, label) {
     $("myOffers").scrollIntoView({ behavior: "smooth", block: "center" });
     return null;
   }
-  const committed = open.reduce((t, o) => t + (giveUsdc ? o.amountUsdc : o.amountToken), 0n);
+  let committed = open.reduce((t, o) => t + (giveUsdc ? o.amountUsdc : o.amountToken), 0n);
+  // v2.1 keeps counting an expired offer until its maker cancels it, so go by the contract's own number. Only when the
+  // expired ones are what stands in the way is there something to do about them.
+  const asset = giveUsdc ? CFG.usdc : tokenAddr, onChain = V21 ? await otcRead.committed(account, asset).catch(() => null) : null;
+  if (onChain !== null && onChain > committed) {
+    const dead = myExpired.filter((o) => o.makerGivesUsdc === giveUsdc && (giveUsdc || sameAddr(o.token, tokenAddr)));
+    const bal = await new ethers.Contract(asset, ERC20_ABI, readProvider).balanceOf(account).catch(() => null);
+    if (dead.length && bal !== null && bal < onChain + amount && bal >= committed + amount) {
+      const ids = dead.map((o) => "#" + o.id).join(", "), many = dead.length > 1;
+      if ((await ask(`Your offer${many ? "s" : ""} ${ids} ${many ? "have" : "has"} expired. Nobody can fill ${many ? "them" : "it"}, but the contract keeps ${fmt(onChain - committed, giveUsdc ? 6 : (await tokenInfo(tokenAddr)).decimals)} ${label} of your balance counted for ${many ? "them" : "it"} until you cancel.\n\nCancel ${many ? "them" : "it"} to use that ${label} now.`,
+        { title: `Cancel ${many ? "expired offers" : "an expired offer"} first`, ok: `Cancel ${ids}, then go on`, no: "Not now" })) !== "ok") return null;
+      return (await cancelAll(dead)) ? commitmentGuard(giveUsdc, tokenAddr, amount, label) : null;
+    }
+    committed = onChain;
+  }
   return { committed, need: committed + amount, count: open.length };
 }
 async function approveIfNeeded(tokenAddr, amount, label) {
@@ -1832,7 +1922,7 @@ function createButtons() {
   $("createConnect").hidden = !off; $("approveBtn").hidden = $("createBtn").hidden = off;
 }
 function updateSummary() {
-  createButtons();
+  createButtons(); drawRq();
   const sym = formTok ? formTok.symbol : "TOKEN";
   setUnit("giveUnit", mode === "usdc" ? "USDC" : sym, mode === "usdc" ? CFG.usdc : formTok?.addr);
   setUnit("wantUnit", mode === "usdc" ? sym : "USDC", mode === "usdc" ? formTok?.addr : CFG.usdc);
@@ -1892,6 +1982,13 @@ async function approveForOffer(p) {
   const giveUsdc = mode === "usdc";
   const g = await commitmentGuard(giveUsdc, formTok.addr, giveUsdc ? p.amountUsdc : p.amountToken, giveUsdc ? "USDC" : formTok.symbol);
   if (!g) return false;
+  // Say it before the wallet does: a failed transaction only says "transferFrom failed".
+  const gives = giveUsdc ? CFG.usdc : formTok.addr, dec = giveUsdc ? 6 : formTok.decimals, sym = giveUsdc ? "USDC" : formTok.symbol;
+  const held = await new ethers.Contract(gives, ERC20_ABI, readProvider).balanceOf(account).catch(() => null);
+  if (held !== null && held < g.need) {
+    toast(`You need ${fmt(g.need, dec)} ${sym} for this offer${g.count ? ` plus your ${g.count} open one${g.count > 1 ? "s" : ""}` : ""}; you hold ${fmt(held, dec)}.${NET === "testnet" ? " Get more from the test faucet, or lower the amount." : " Lower the amount, or top up."}`, "bad");
+    return false;
+  }
   // Arc pays gas in USDC from the same balance (Proovant CHORD-03): an offer that uses nearly all of it goes
   // unfillable after the wallet's next transaction, and anyone can then bring it back at this price by sending
   // the difference. So ask for a little to be kept aside.
@@ -1924,10 +2021,107 @@ async function doCreate() {
   if (rc) {
     let newId = 0;
     for (const lg of rc.logs) { try { const ev = otc.interface.parseLog(lg); if (ev && ev.name === "OfferCreated") newId = Number(ev.args.id); } catch {} }
-    $("giveIn").value = $("wantIn").value = ""; updateSummary(); await loadOffers(); readForm();
-    if (newId) copyLink(newId, p.taker !== ZERO ? ` (private: send it to ${short(p.taker)})` : " (send it to your counterparty)");
+    const quoted = RQ && RQ.ok && sameAddr(p.taker, RQ.who);
+    $("giveIn").value = $("wantIn").value = ""; if (quoted) clearRq(); updateSummary(); await loadOffers(); readForm();
+    if (newId && quoted) copyLink(newId, `. Your price is sent: it shows under "Offers for you" when ${short(p.taker)} opens the desk. Send them the link so they know`);
+    else if (newId) copyLink(newId, p.taker !== ZERO ? ` (private: send it to ${short(p.taker)})` : " (send it to your counterparty)");
   }
 }
+
+/* ---------- quote requests (Dec 2026) ---------- */
+// "Give me a price" as a link: what someone wants to trade and the wallet that asks. Nothing is stored or signed, and it
+// commits nobody. Whoever opens it types a price and makes an ordinary private offer (v2.1's taker field) that only the
+// asking wallet can accept. Listed tokens only: a stranger's link must never lead anyone to a look-alike token.
+//   #rq=1&t=<token>&s=buy|sell&a=<amount>&u=t|u (amount in the token or in USDC)&w=<asking wallet>&x=<ends, unix seconds>
+let RQ = null, rqRun = 0; // { ok, buy, addr, tok, amount, unit, who, ends } or { bad: why }
+const capOf = (a) => otcRead.maxOfferAmount(a).catch(() => 0n);
+const rqSay = (q) => q.unit === "t" ? `${q.buy ? "buy" : "sell"} ${q.amount} ${q.tok.symbol}` : `${q.buy ? "buy" : "sell"} ${q.tok.symbol} ${q.buy ? "with" : "for"} ${q.amount} USDC`;
+// The amount as typed or linked -> units, or a sentence saying what's wrong with it.
+async function rqAmount(text, unit, addr, tok) {
+  const t = String(text).trim().replace(/,/g, ""), dec = unit === "u" ? 6 : tok.decimals, sym = unit === "u" ? "USDC" : tok.symbol;
+  if (!/^\d{1,15}(\.\d{1,36})?$/.test(t)) return { bad: "Enter an amount, like 1000." };
+  let v; try { v = ethers.parseUnits(t, dec); } catch { return { bad: `${sym} uses at most ${dec} decimals.` }; }
+  if (v <= 0n) return { bad: "Enter an amount above zero." };
+  const cap = await capOf(unit === "u" ? CFG.usdc : addr);
+  return cap && v > cap ? { bad: `The limit is ${fmt(cap, dec)} ${sym} per offer during the beta.` } : { v, say: fmt(v, dec, dec) };
+}
+async function readRq() {
+  const my = ++rqRun;
+  if (!/(^#|&)rq=/.test(location.hash) || LEGACY_V2) { if (RQ) clearRq(); return; }
+  const h = new URLSearchParams(location.hash.slice(1)), t = h.get("t") || "", w = h.get("w") || "", s = h.get("s"), u = h.get("u"), x = h.get("x") || "";
+  const stop = (bad) => { if (my === rqRun) { RQ = { bad }; lockRq(false); updateSummary(); } };
+  if (h.get("rq") !== "1" || !ethers.isAddress(t) || !ethers.isAddress(w) || sameAddr(w, ZERO) || sameAddr(w, CFG.otc) || !["buy", "sell"].includes(s) || !["t", "u"].includes(u) || !/^\d{10}$/.test(x)) return stop("This quote request isn't complete. Ask for the link again.");
+  if (!isListed(t)) return stop(`This quote request is for a token that ${CFG.name} on Chord doesn't list, so it can't be used.`);
+  if (Number(x) * 1000 < Date.now()) return stop(`This quote request ended on ${new Date(Number(x) * 1000).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}. Ask for a new link.`);
+  if (await isSanctioned(w)) return stop("The wallet that asks is on a sanctions list, so an offer can't be made for it.");
+  let tok; try { tok = await tokenInfo(t); } catch { return stop(`Couldn't read this token on ${CFG.name} just now. Reload the page to try again.`); }
+  const a = await rqAmount(h.get("a") || "", u, t, tok);
+  if (my !== rqRun) return;
+  if (tok.bad || a.bad) return stop(a.bad || "This token isn't supported.");
+  const q = { ok: true, buy: s === "buy", addr: ethers.getAddress(t), tok, amount: a.say, unit: u, who: ethers.getAddress(w), ends: Number(x) };
+  // They buy the token: you give it and want USDC. They sell it: you give USDC.
+  const you = q.buy ? "token" : "usdc"; if (mode !== you) setMode(you);
+  $("tokenIn").value = q.addr; $("tokenIn").dispatchEvent(new Event("input"));
+  const plain = a.say.replace(/,/g, ""), theirs = (u === "t") === (you === "token") ? "giveIn" : "wantIn";
+  $("giveIn").value = $("wantIn").value = ""; $(theirs).value = plain;
+  $("takerIn").value = q.who; $("expiryIn").value = "3600";
+  RQ = q; lockRq(true); setTab("create"); await readForm(); updateSummary();
+}
+function lockRq(on) { document.querySelector(".panel.create").classList.toggle("rqlock", on); ["tokenIn", "takerIn"].forEach((id) => { $(id).readOnly = on; }); ["segUsdc", "segToken", "tokBtn"].forEach((id) => { $(id).disabled = on; }); }
+function clearRq() {
+  const had = RQ && RQ.ok; RQ = null; lockRq(false);
+  if (had) { $("takerIn").value = $("giveIn").value = $("wantIn").value = ""; $("expiryIn").value = "604800"; }
+  if (/(^#|&)rq=/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search + "#create");
+  drawRq();
+}
+function drawRq() {
+  const box = $("rqBox"); box.hidden = !RQ; if (!RQ) return;
+  const mine = RQ.ok && account && sameAddr(account, RQ.who), end = `<button type="button" class="btn small ghost" id="rqClear">Clear the request</button>`;
+  box.innerHTML = RQ.bad ? `<p>${esc(RQ.bad)}</p>${end}`
+    : mine ? `<p><b>This is your own request</b> to ${esc(rqSay(RQ))}.</p><p>Send the link to someone else: they type a price, and it shows under "Offers for you".</p>${end}`
+    : `<p><b><span class="mono">${short(RQ.who)}</span> wants to ${esc(rqSay(RQ))}.</b> Type how much ${RQ.unit === "t" ? "USDC" : esc(RQ.tok.symbol)} you ${(RQ.unit === "t") === RQ.buy ? "want" : "give"} below, then create the offer. Only that wallet can accept it.</p><p>It's a request, not a commitment: they can still say no. Your price stays open for 1 hour unless you change that under Options.</p>${end}`;
+  $("rqClear").onclick = () => { clearRq(); updateSummary(); };
+}
+
+// Asking for a price.
+let qBuy = true, qLink = "", qWaiting = false; // qWaiting: back to the form as soon as a wallet is chosen
+function qSide(buy) { qBuy = buy; $("qBuy").classList.toggle("on", buy); $("qSell").classList.toggle("on", !buy); $("qBuy").setAttribute("aria-pressed", buy); $("qSell").setAttribute("aria-pressed", !buy); }
+function qUnits() { const sym = CFG.listed[$("qTok").value] || "", was = $("qUnit").value; $("qUnit").innerHTML = `<option value="t">${esc(sym)}</option><option value="u">USDC</option>`; if (was) $("qUnit").value = was; }
+function openQuote() {
+  if (!$("qTok").options.length) {
+    $("qTok").innerHTML = KINDS.map(([lab, k]) => { const l = Object.entries(CFG.listed).filter(([a]) => kindOf(a) === k); return l.length ? `<optgroup label="${lab}">${l.map(([a, sym]) => `<option value="${a}">${esc(sym)}${listedName(a) ? " · " + esc(listedName(a)) : ""}</option>`).join("")}</optgroup>` : ""; }).join("");
+    qUnits();
+  }
+  $("qErr").textContent = ""; $("quoteForm").hidden = false; $("quoteDone").hidden = true;
+  $("quoteDlg").showModal();
+}
+async function makeQuote() {
+  const addr = $("qTok").value, unit = $("qUnit").value, say = (t) => { $("qErr").textContent = t; };
+  say(""); $("qMake").disabled = true;
+  try {
+    const tok = await tokenInfo(addr).catch(() => null); if (!tok) return say(`Couldn't read ${CFG.listed[addr]} on ${CFG.name} just now. Try again.`);
+    const a = await rqAmount($("qAmt").value, unit, addr, tok); if (a.bad) return say(a.bad);
+    // The link needs the wallet that may accept. The wallet's own windows must not open under this one.
+    if (!account) { $("quoteDlg").close(); await connect(); if (!account) { qWaiting = !$("walletMenu").hidden; return; } $("quoteDlg").showModal(); }
+    if (await isSanctioned(account)) return say(SANCTION_MSG);
+    if (NET === "mainnet") { $("quoteDlg").close(); if (!(await regionOk())) return; $("quoteDlg").showModal(); }
+    const ends = Math.floor(Date.now() / 1000) + Number($("qExp").value);
+    qLink = `${location.origin}${location.pathname}${NET === "testnet" ? "?net=testnet" : ""}#rq=1&t=${ethers.getAddress(addr)}&s=${qBuy ? "buy" : "sell"}&a=${a.say.replace(/,/g, "")}&u=${unit}&w=${account}&x=${ends}`;
+    const q = { buy: qBuy, tok, amount: a.say, unit };
+    $("qMsg").textContent = `Can you give me a price? I want to ${rqSay(q)} on Chord OTC${NET === "testnet" ? " (Arc testnet)" : ""}. Open this link and type your price. Only my wallet can accept it: ${qLink}`;
+    $("quoteForm").hidden = true; $("quoteDone").hidden = false; $("qShare").hidden = !navigator.share; $("qCopy").focus();
+  } finally { $("qMake").disabled = false; }
+}
+const qCopy = async (text, what) => { try { await navigator.clipboard.writeText(text); toast(what + " copied", "ok"); $("quoteDlg").close(); } catch { toast("Couldn't copy. Press and hold the text to copy it.", "bad"); } };
+$("quoteBtn").onclick = openQuote; $("quoteBtn").hidden = LEGACY_V2;
+$("qBuy").onclick = () => qSide(true); $("qSell").onclick = () => qSide(false);
+$("qAmt").addEventListener("input", () => { $("qErr").textContent = ""; }); $("qTok").onchange = qUnits; $("qMake").onclick = makeQuote;
+$("qAmt").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); makeQuote(); } });
+$("qCopy").onclick = () => qCopy($("qMsg").textContent, "Message"); $("qCopyLink").onclick = () => qCopy(qLink, "Link");
+$("qShare").onclick = () => navigator.share({ text: $("qMsg").textContent }).catch(() => {});
+$("qAgain").onclick = () => { $("quoteForm").hidden = false; $("quoteDone").hidden = true; };
+$("quoteClose").onclick = () => $("quoteDlg").close();
+$("quoteDlg").addEventListener("click", (e) => { if (e.target === $("quoteDlg")) $("quoteDlg").close(); });
 
 /* ---------- not enough USDC: point to Peach (issue #64) ---------- */
 // When a buyer is short on USDC but holds EURC, show Peach's estimate for swapping enough EURC, then link to Peach
@@ -2202,7 +2396,7 @@ const setTab = (t, scroll) => {
   if (scroll && matchMedia("(max-width:760px)").matches) document.querySelector(".dtabs").scrollIntoView({ block: "start", behavior: "smooth" });
 };
 document.addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (!b) return; e.preventDefault(); setTab(b.dataset.go, b.tagName === "A"); });
-const tabFromHash = () => { const h = location.hash; setTab(/offer=/.test(h) || h === "#offers" ? "offers" : h === "#create" ? "create" : h === "#mine" ? "mine" : document.body.dataset.tab || "offers"); };
+const tabFromHash = () => { const h = location.hash; setTab(/offer=/.test(h) || h === "#offers" ? "offers" : h === "#create" || /(^#|&)rq=/.test(h) ? "create" : h === "#mine" ? "mine" : document.body.dataset.tab || "offers"); };
 tabFromHash(); window.addEventListener("hashchange", tabFromHash);
 // Arriving from a token on the home page (/desk/?token=AUDF): that token is picked in Create straight away, and once
 // the offers are read the desk shows its open offers if there are any, or opens Create if there are none.
@@ -2227,7 +2421,7 @@ if (LEGACY_V2) {
   document.querySelector(".grid").style.gridTemplateColumns = "minmax(0,1fr)"; // no form here, so the offers take the full width
 }
 readFocus(); window.addEventListener("hashchange", () => { readFocus(); renderOffers(); applyFocus(); });
-readForm().then(updateSummary);
+readForm().then(updateSummary).then(readRq); window.addEventListener("hashchange", readRq);
 loadSnap();
 pollNet(); setInterval(pollNet, 15000);
 loadOffers(); setInterval(loadOffers, 30000);
