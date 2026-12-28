@@ -1981,6 +1981,13 @@ async function approveForOffer(p) {
   const giveUsdc = mode === "usdc";
   const g = await commitmentGuard(giveUsdc, formTok.addr, giveUsdc ? p.amountUsdc : p.amountToken, giveUsdc ? "USDC" : formTok.symbol);
   if (!g) return false;
+  // Say it before the wallet does: a failed transaction only says "transferFrom failed".
+  const gives = giveUsdc ? CFG.usdc : formTok.addr, dec = giveUsdc ? 6 : formTok.decimals, sym = giveUsdc ? "USDC" : formTok.symbol;
+  const held = await new ethers.Contract(gives, ERC20_ABI, readProvider).balanceOf(account).catch(() => null);
+  if (held !== null && held < g.need) {
+    toast(`You need ${fmt(g.need, dec)} ${sym} for this offer${g.count ? ` plus your ${g.count} open one${g.count > 1 ? "s" : ""}` : ""}; you hold ${fmt(held, dec)}.${NET === "testnet" ? " Get more from the test faucet, or lower the amount." : " Lower the amount, or top up."}`, "bad");
+    return false;
+  }
   // Arc pays gas in USDC from the same balance (Proovant CHORD-03): an offer that uses nearly all of it goes
   // unfillable after the wallet's next transaction, and anyone can then bring it back at this price by sending
   // the difference. So ask for a little to be kept aside.
