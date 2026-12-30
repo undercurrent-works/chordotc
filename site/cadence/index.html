@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cadence · Arc MCP server for AI agents (x402)</title>
-<meta name="description" content="Cadence is a free, read-only MCP server for Arc mainnet. Give Claude or any AI agent live Arc balances, Uniswap quotes, rug alarms, payment links and Chord OTC offers. No keys, nothing signed. By Chord OTC.">
+<meta name="description" content="Cadence is a free, read-only MCP server for Arc mainnet. Give Claude or any AI agent live Arc balances, swap quotes, rug alarms, payment links and Chord OTC offers. No keys, nothing signed. By Chord OTC.">
 <meta property="og:title" content="Cadence · Arc data for AI agents">
 <meta property="og:description" content="Live Arc balances, swap quotes, rug alarms, payment links and OTC offers for Claude and any AI agent. Free, open source, read-only. By Chord OTC.">
 <meta property="og:type" content="website">
@@ -199,7 +199,7 @@ html::before{display:none}
   .start .endpoint code{font-size:13px;overflow-wrap:anywhere;white-space:normal}
 }
 </style>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Cadence","url":"https://chordotc.com/cadence/","applicationCategory":"DeveloperApplication","operatingSystem":"Any (MCP over HTTP)","description":"MCP server for Circle's Arc mainnet: live balances, Uniswap quotes, rug alarms, payment links and Chord OTC offers for Claude and other AI agents. Free tools, plus paid wallet and token reports via x402.","offers":[{"@type":"Offer","price":"0","priceCurrency":"USD","name":"Free tools"},{"@type":"Offer","price":"0.005","priceCurrency":"USD","name":"Pro report, per call"}],"publisher":{"@type":"Organization","name":"Chord OTC","url":"https://chordotc.com/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Cadence","url":"https://chordotc.com/cadence/","applicationCategory":"DeveloperApplication","operatingSystem":"Any (MCP over HTTP)","description":"MCP server for Circle's Arc mainnet: live balances, swap quotes, rug alarms, payment links and Chord OTC offers for Claude and other AI agents. Free tools, plus paid wallet and token reports via x402.","offers":[{"@type":"Offer","price":"0","priceCurrency":"USD","name":"Free tools"},{"@type":"Offer","price":"0.005","priceCurrency":"USD","name":"Pro report, per call"}],"publisher":{"@type":"Organization","name":"Chord OTC","url":"https://chordotc.com/"}}</script>
 <link rel="stylesheet" href="/suite.css?v=20261225a">
 </head>
 <body>
@@ -224,7 +224,7 @@ html::before{display:none}
     <div class="pt-eyebrow"><img src="mark.svg" alt="">Cadence · Arc data for AI agents</div>
     <h1 class="pt-title">Arc data for <em>AI agents</em>.</h1>
     <p class="lede pt-lede">Cadence plugs Claude, or any AI agent that speaks MCP, into Arc. Ask in plain English for wallet
-      balances, live Uniswap quotes, rug alarms, payment links and open OTC offers. It reads and prepares; it never
+      balances, live swap quotes, rug alarms, payment links and open OTC offers. It reads and prepares; it never
       holds keys or signs anything.</p>
     <ul class="facts"><li>Free</li><li>Open source</li><li>Read-only</li><li>No sign-up or API key</li><li>11 free tools</li><li>2 Pro tools</li></ul>
     <div class="start">
@@ -248,7 +248,7 @@ html::before{display:none}
     <p class="sub">Your agent picks the right tool and answers from live data on Arc.</p>
     <div class="asks">
       <div class="ask"><q>What's in wallet 0x…? Any EURC?</q><small><code>arc_balances</code> · USDC, EURC, GBPA, MXNB, QCAD, ZARU, KRW1, AUDF, BRLA, WETH, cirBTC and more</small></div>
-      <div class="ask"><q>What would $1,000 of cirBTC cost on Arc right now?</q><small><code>arc_quote</code> · real Uniswap v3 quote with pool fee and slippage</small></div>
+      <div class="ask"><q>What would $1,000 of cirBTC cost on Arc right now?</q><small><code>arc_quote</code> · best route across Arc's exchanges, with pool fees and slippage</small></div>
       <div class="ask"><q>Any rug alarms on Arc today?</q><small><code>riptide_rug_alarms</code> · sudden price drops and pulled liquidity</small></div>
       <div class="ask"><q>Invoice Acme 3 hours of design at 60 USDC, due 31 January.</q><small><code>crescent_payment_link</code> · then <code>crescent_check_payment</code> to see which invoices are paid</small></div>
       <div class="ask"><q>What's open on Chord OTC?</q><small><code>chord_offers</code> · price, expiry, and whether it can be filled right now</small></div>
@@ -303,7 +303,7 @@ html::before{display:none}
       <thead><tr><th>Tool</th><th>What it does</th></tr></thead>
       <tbody>
         <tr><td><code>arc_balances</code></td><td class="what">Balances of USDC, EURC, GBPA, MXNB, QCAD, ZARU, KRW1, AUDF, BRLA, WETH, cirBTC and the other Chord-listed tokens for any Arc address</td></tr>
-        <tr><td><code>arc_quote</code></td><td class="what">A real Uniswap v3 quote on Arc (buy or sell), with pool fee and slippage</td></tr>
+        <tr><td><code>arc_quote</code></td><td class="what">What a swap on Arc would really return (buy or sell): the best route across its exchanges, with pool fees and slippage</td></tr>
         <tr><td><code>riptide_latest</code></td><td class="what">Riptide's latest price-gap check, after fees</td></tr>
         <tr><td><code>riptide_rug_alarms</code></td><td class="what">Riptide's rug alarms: sudden price drops and liquidity pulled from pools</td></tr>
         <tr><td><code>crescent_payment_link</code></td><td class="what">A <a href="../crescent/">Crescent</a> payment link or invoice (line items, due date) that anyone can pay straight to an address</td></tr>
@@ -312,7 +312,7 @@ html::before{display:none}
         <tr><td><code>chord_offer</code></td><td class="what">One offer in detail, plus what a taker needs to approve first</td></tr>
         <tr><td><code>chord_stats</code></td><td class="what">How much Chord OTC is used, counted from the chain: filled trades and USDC volume by month, offers made and active wallets</td></tr>
         <tr><td><code>chord_prepare</code></td><td class="what">Unsigned transactions to create, fill or cancel a Chord OTC offer, with a plain-English summary. Checks balance, approval, caps and pause first. Not offered to US/UK persons or in restricted countries: create and fill need the user's confirmation and are refused from those countries</td></tr>
-        <tr><td><code>chord_token_check</code></td><td class="what">A code check of any Arc token: upgradeable, mint, pause, blocklist or tax powers, and live transfer tax</td></tr>
+        <tr><td><code>chord_token_check</code></td><td class="what">Whether a token copies a listed name (or Variational's VAR), and a check of its code: upgradeable, mint, pause, blocklist or tax powers, and live transfer tax</td></tr>
       </tbody>
     </table>
   </section>
