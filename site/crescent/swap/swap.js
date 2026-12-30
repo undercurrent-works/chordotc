@@ -14,7 +14,6 @@
     WETH: { addr: "0x128cc466b61f542da60c70e3aa11c10e19b84edb", dec: 18, name: "Ether" },
     cirBTC: { addr: "0x171a4217b86a807a64eb94757db6849fb4bdbaa0", dec: 8, name: "Bitcoin" },
     XAUm: { addr: "0x178b01f61cbea1d2a5581fe1621be607835ec349", dec: 18, name: "Gold" },
-    LINK: { addr: "0x76a443768a5e3b8d1aed0105fc250877841deb40", dec: 18, name: "Chainlink" },
     VIRTUAL: { addr: "0x8c4252c87081c88c6ad57d6dd97e1cafebf842b7", dec: 18, name: "Virtuals" },
     ARGUS: { addr: "0xece5ca8bf9220718e5727754026757512212cb3c", dec: 18, name: "Argus" },
     ARCUS: { addr: "0xb7c934ff18730c24e6113bb4bc5a68feef16fd29", dec: 18, name: "Arcus" },
@@ -174,7 +173,7 @@
     $("out").innerHTML = s.done || (s.err ? `<p class="err">${esc(s.err)}</p>` : "") + (q ? (q.route ? details(q) : `<p class="swnote">No route for this swap on Arc right now. Try a smaller amount.</p>`) : "");
     const act = $("act"), btn = (id, txt, off) => `<button type="button" class="btn primary swgo" id="${id}"${off ? " disabled" : ""}>${txt}</button>`;
     if (!st) { act.innerHTML = btn("x", "Loading…", true); return; }
-    if (!on) { act.innerHTML = `<p class="swnote">${st.blocked ? "Crescent Swap isn't available in your region." : "Swaps aren't open yet."}</p>`; return; }
+    if (!on) { act.innerHTML = `<p class="swnote">${st.blocked ? "Crescent Swap isn't available in your region." : "Swaps are switched off just now. Try again later."}</p>`; return; }
     if (s.done) { act.innerHTML = btn("again", "New swap"); $("again").onclick = () => { reset(); s.amt = $("amt").value = ""; draw(); balance(); }; return; }
     const wait = { wallet: "Check your wallet…", firm: "Getting your final price…", mine: "Waiting for Arc…", wc: "Opening WalletConnect…" }[s.busy];
     if (wait) { act.innerHTML = btn("x", wait, true); return; }
