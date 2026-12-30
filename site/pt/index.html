@@ -95,7 +95,7 @@ section.blk{background:var(--panel);border:1px solid var(--line);border-radius:1
 .toks img{width:18px;height:18px;border-radius:50%;object-fit:cover;background:#fff;flex:none}
 .toks a:hover,.toks a:focus-visible{border-color:var(--gold);color:var(--gold)}
 .toks .more{color:var(--faint);font-family:Inter,sans-serif;border-style:dashed}
-.apps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.apps{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
 .apps a{display:block;background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:20px;text-decoration:none!important;transition:border-color .15s}
 .apps a:hover{border-color:rgba(217,180,90,.45)}
 .apps .go{display:inline-block;margin-top:12px;color:var(--gold);font-weight:600;font-size:14px}
@@ -211,9 +211,10 @@ footer{max-width:1320px;margin:0 auto;padding:22px 28px 40px;border-top:1px soli
 
   <section class="blk">
     <h2>Mais da Chord</h2>
-    <p class="sub">Pequenas ferramentas para a Arc, de uso gratuito.</p>
+    <p class="sub">Pequenas ferramentas para a Arc.</p>
     <div class="apps">
       <a href="/crescent/"><h3>Crescent</h3><p>Links de pagamento e faturas em USDC. Seu cliente pode pagar a partir de outra rede.</p><span class="go">Abrir Crescent →</span></a>
+      <a href="/crescent/swap/"><h3>Crescent Swap</h3><p>Troque um token da Arc por outro em um só passo. Nossa taxa é de 0,5%, e a 0x cobra mais 0,15%. Em inglês.</p><span class="go">Abrir Swap →</span></a>
       <a href="/cadence/"><h3>Cadence</h3><p>Dados da Arc ao vivo para assistentes de IA como o Claude: saldos, cotações e verificação de tokens.</p><span class="go">Configurar Cadence →</span></a>
       <a href="/riptide/" target="_blank" rel="noopener"><h3>Riptide</h3><p>Monitora os pools da Arc em busca de diferenças de preço, quedas bruscas e liquidez retirada.</p><span class="go">Abrir Riptide ↗</span></a>
     </div>
