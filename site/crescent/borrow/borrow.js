@@ -2,6 +2,7 @@
 // Crescent Borrow: borrow USDC on Arc with your bitcoin (cirBTC) as security, from your own wallet. NOT OPEN YET: until the
 // server says so (arc-mcp/src/crescent-borrow.js, BORROW_ON) this page is a calculator and never asks a wallet for anything.
 // Circle's Borrow Kit makes the loan, Morpho holds the bitcoin, the visitor signs. Crescent never holds anything.
+// Before it opens, also: Morpho's official "Powered by Morpho" badge (brand.morpho.org) and a Borrow line on /privacy/.
 // Rules it keeps: the cost and the price at which bitcoin gets sold are on screen before anyone signs; no loan starts with less
 // than a 33% cushion; every transaction is opened and checked first (guard.js); and paying back never depends on our server.
 (() => {
@@ -163,7 +164,7 @@
         + f.map((w, i) => `<button type="button" class="btn ${i ? "" : "primary "}swgo" data-w="${i}">${/^data:image\//.test(w.icon || "") ? `<img src="${esc(w.icon)}" alt="" width="20" height="20">` : ""}${w.wc ? "Use" : "Connect"} ${esc(w.name)}</button>`).join("");
       act.querySelectorAll("[data-w]").forEach((x) => { x.onclick = () => connect(f[+x.dataset.w]); });
     } else if (!open()) act.innerHTML = `<p class="swnote">${st.blocked ? "New loans aren't available in your region." : "New loans are closed just now."} You can manage a loan you already have below.</p>` + who;
-    else if (s.firm) act.innerHTML = `<label class="swtick"><input type="checkbox" id="ok"${s.ok ? " checked" : ""}> <span>I understand that if bitcoin reaches ${usd(s.firm.soldAt)}, mine can be sold without asking me, and that nobody will warn me.</span></label>` + btn("send", "Borrow: confirm in your wallet", !s.ok) + who;
+    else if (s.firm) act.innerHTML = `<label class="swtick"><input type="checkbox" id="ok"${s.ok ? " checked" : ""}> <span>I understand that if bitcoin reaches ${usd(s.firm.soldAt)}, mine can be sold without asking me, and that nobody will warn me. I accept <a href="/how-it-works/#regions" target="_blank">Crescent's terms</a> and <a href="https://morpho.org/disclaimers" target="_blank" rel="noopener">Morpho's disclaimer</a>.</span></label>` + btn("send", "Borrow: confirm in your wallet", !s.ok) + who;
     else {
       const a = toBase(s.amt, 6), v = a ? Number(a) / 1e6 : 0, less = q && s.own && s.own.btc < q.btc;
       act.innerHTML = btn("rev", owes ? "You already have a loan" : !v ? "Enter an amount" : v < st.min || v > st.max ? `Between ${st.min} and ${num(st.max, 0)} USDC for now` : less ? "Not enough bitcoin on Arc" : "Review loan", owes || !v || v < st.min || v > st.max || less || !q)

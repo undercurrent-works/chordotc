@@ -140,16 +140,16 @@ html body > w3m-modal{position:fixed!important;z-index:2147483000!important} /* 
     <dl>
       <div><dt>Your bitcoin can be sold</dt><dd>If its price falls to the red mark, others can pay off your loan and take bitcoin worth more than they paid. Nobody asks you first, and Crescent doesn't send warnings.</dd></div>
       <div><dt>More bitcoin means more room</dt><dd>You can add bitcoin or pay back some USDC at any time. Both move the red mark further away.</dd></div>
-      <div><dt>The interest moves</dt><dd>It's set by how much of the market is borrowed, and it can go up while your loan is open. There's no end date.</dd></div>
-      <div><dt>Who does what</dt><dd>Circle's kit makes the loan. Morpho's contract holds the bitcoin. Crescent never holds anything and can't touch your loan.</dd></div>
+      <div><dt>The interest moves</dt><dd>Morpho's market sets it, not us, from how much of the market is borrowed. It can go up while your loan is open. There's no end date.</dd></div>
+      <div><dt>Who does what</dt><dd>The loan is between you and Morpho's market, and Morpho's contract holds the bitcoin. Circle's kit connects the two. Crescent is only the screen: it doesn't make loans, set the interest or the price at which bitcoin is sold, or hold anything.</dd></div>
       <div><dt>Crescent's fee is 0.15%, once</dt><dd>Taken from the USDC you receive when the loan starts. Paying back is free, apart from a little gas.</dd></div>
       <div><dt>What cirBTC is</dt><dd>Circle's bitcoin token on Arc. If it, Morpho, Circle's contract or the price feed ever failed, you could lose money.</dd></div>
     </dl>
   </section>
 </main>
 
-<footer>
-  Crescent is an independent tool by Chord OTC. Not financial advice, and not a bank: loans are between you and Morpho's market. Not offered in the US, the UK, mainland China, Cuba, Iran, North Korea or Syria (<a href="/how-it-works/#regions">terms</a>). Built on Arc&trade;, not made or endorsed by Circle or Morpho. Arc is a trademark of Circle Internet Group, Inc. and/or its affiliates.
+<footer><span style="display:block;margin-bottom:6px"><a href="/how-it-works/#regions">Terms</a> · <a href="/privacy/">Privacy</a> · <a href="https://morpho.org/disclaimers" target="_blank" rel="noopener">Morpho's disclaimer</a> · 18+ only</span>
+  Crescent is an independent tool by Chord OTC. Not financial advice, not a bank and not a lender: loans are between you and Morpho's market. Not offered in the US, the UK, mainland China, Cuba, Iran, North Korea or Syria (<a href="/how-it-works/#regions">terms</a>). Built on Arc&trade;, not made or endorsed by Circle or Morpho. Arc is a trademark of Circle Internet Group, Inc. and/or its affiliates.
 </footer>
 
 <dialog id="attestDlg" aria-labelledby="attestTitle">
@@ -157,11 +157,11 @@ html body > w3m-modal{position:fixed!important;z-index:2147483000!important} /* 
     <button type="button" class="x" id="attestClose" aria-label="Close">&times;</button>
     <h2 id="attestTitle">Before you borrow</h2>
     <p>Asked once for each wallet.</p>
-    <label><input type="checkbox" id="attestBox"> <span>I'm not a US or UK person, I'm not in or ordinarily resident in the US, the UK, mainland China, Cuba, Iran, North Korea or Syria, and I'm not using Crescent from any of them.</span></label>
+    <label><input type="checkbox" id="attestBox"> <span>I'm 18 or older, I'm not a US or UK person, I'm not in or ordinarily resident in the US, the UK, mainland China, Cuba, Iran, North Korea or Syria, and I'm not using Crescent from any of them.</span></label>
     <button type="submit" class="btn primary swgo" id="attestOk" value="ok" disabled>Confirm and continue</button>
   </form>
 </dialog>
-<script src="borrow.js?v=20261230c"></script>
+<script src="borrow.js?v=20261230d"></script>
 <nav class="sbottom" aria-label="Chord apps"><a data-suite="home" href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5"/><path d="M6.5 10v9h11v-9"/></svg><span>Home</span></a><a data-suite="desk" href="/desk/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"/></svg><span>Desk</span></a><a data-suite="crescent" href="/crescent/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 14.5A8 8 0 1 1 9.5 4.5a6.5 6.5 0 0 0 10 10Z"/></svg><span>Crescent</span></a><a data-suite="cadence" href="/cadence/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M6 19v-6M12 19V6M18 19v-9"/></svg><span>Cadence</span></a><a data-suite="partners" href="/partners/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.6"/><path d="M15.5 14.2c2.4-.4 4.4 1.1 5 4.8"/></svg><span>Partners</span></a></nav>
 <script src="/suite.js?v=20261215b" defer></script>
 </body>
