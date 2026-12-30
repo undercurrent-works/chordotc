@@ -1045,8 +1045,12 @@ const skeleton = sym => [...String(sym || "").normalize("NFKD").replace(/[\p{M}\
   .map((ch) => CONFUSE[ch] || ch).join("").toUpperCase().replace(/[^A-Z0-9]/g, "");
 const KNOWN_SYMS = [...new Set(["USDC", "USDT", "EURC", "USYC", "DAI", "ETH", "WETH", "BTC", "WBTC", "CBBTC",
   ...Object.values(CFG.listed || {}).map(skeleton)])].filter((k) => k.length >= 3);
+// Variational's VAR is due on Arc on 20 January 2027, and no address was published when this was written (30 Dec 2026).
+// Whole name only ("VAR", "$VAR"), so LEVAR or VARIANT aren't flagged. Once VAR is listed by address, its copies are too.
+const looksLikeVar = (sym) => /^S?VAR$|VARIATIONAL/.test(skeleton(sym));
 const looksLikeKnown = (sym) => {
   const raw = String(sym || ""), sk = skeleton(raw);
+  if (looksLikeVar(raw)) return true;
   return /[^\x20-\x7e]/.test(raw) || /US[DT]|EUR|STABLE|CIRCLE|ARC/.test(sk) || KNOWN_SYMS.some((k) => sk.includes(k));
 };
 /* ---------- token safety (read straight from the token's code; same checks as Pelagic) ---------- */
@@ -1149,7 +1153,7 @@ async function checkTokens(addrs) {
 function tokenTag(sym, addr) {
   if (isListed(addr)) return "";
   return looksLikeKnown(sym)
-    ? ` <span class="tag warn" title="Not a listed token, but its name looks like one (or uses unusual characters). Any contract can use any name. Check the address.">imitation?</span>`
+    ? ` <span class="tag warn" title="${looksLikeVar(sym) && !isListed(addr) ? "Not confirmed as Variational's VAR. Any contract can use any name: get the official address from Variational's own docs." : "Not a listed token, but its name looks like one (or uses unusual characters). Any contract can use any name. Check the address."}">imitation?</span>`
     : ` <span class="tag unl" title="Not on the desk's token list. Check the contract address before trading.">unlisted</span>`;
 }
 // Official logos for USDC and the listed tokens only (files in /assets/tokens/). Unlisted tokens keep the plain coin.
