@@ -1,0 +1,4 @@
+// Circle's Borrow Kit for /crescent/borrow/, in one file served from our own site. Loaded only when someone is about to sign.
+export { BorrowKit } from "@circle-fin/borrow-kit";
+export { createViemAdapterFromProvider } from "@circle-fin/adapter-viem-v2/next"; // "next" can send several calls as one from an ordinary wallet on Arc
+export { createPublicClient, http, decodeFunctionData, parseAbi } from "viem";
