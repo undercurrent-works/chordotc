@@ -1,6 +1,6 @@
 ---
 name: cadence
-description: Live data and safe actions on Circle's Arc mainnet through the Cadence MCP server — wallet balances, Uniswap quotes, Riptide price gaps and rug alarms, Crescent payment links, token code checks, and Chord OTC offers with unsigned transactions for the user to sign. Use whenever the user asks about Arc tokens, wallets, prices, payments or OTC trades.
+description: Live data and safe actions on Circle's Arc mainnet through the Cadence MCP server — wallet balances, swap quotes, Riptide price gaps and rug alarms, Crescent payment links, token code checks, and Chord OTC offers with unsigned transactions for the user to sign. Use whenever the user asks about Arc tokens, wallets, prices, payments or OTC trades.
 ---
 
 # Cadence: Arc mainnet for agents
@@ -26,7 +26,7 @@ their app instead of guessing.
 | The user asks | Tool |
 |---|---|
 | What's in wallet 0x…? | `arc_balances` |
-| What would N USDC of a token cost, or what would selling N tokens return? | `arc_quote` (real Uniswap v3 quote with fee and slippage) |
+| What would N USDC of a token cost, or what would selling N tokens return? | `arc_quote` (best route across Arc's exchanges, with pool fees and slippage; may include a link where the user can do the swap from their own wallet) |
 | Are Arc prices out of line with the wider market? | `riptide_latest` |
 | Any rugs, crashes or pulled liquidity? | `riptide_rug_alarms` |
 | Is this token safe to touch? | `chord_token_check` (upgradeable, mint, pause, blocklist, tax powers, live transfer tax) |
