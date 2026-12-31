@@ -1,6 +1,6 @@
 /* Home (31 Dec 2026): a working example beside the opening ("the price you set"), and a shorter page on phones.
    Used by the five home pages with home-trade.js. */
-.hx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:56px;align-items:center}
+.hx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:56px;align-items:start}
 .hx .hero h1{font-size:54px;max-width:620px}
 .deal{position:relative;margin:44px 0;background:rgba(17,19,18,.93);border:1px solid var(--line-2);border-radius:18px;padding:20px 22px 22px;box-shadow:0 34px 80px -34px #000;font:400 15px/1.5 Inter,sans-serif;color:var(--text);min-width:0}
 .deal h2{font:500 25px/1.15 var(--serif);margin:0 0 13px}
@@ -24,6 +24,7 @@
 .deal small{display:block;margin:10px 0 0;font-size:12.5px;line-height:1.45;color:var(--faint);text-align:center}
 .deal :is(button,a,input):focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .ny{display:block;margin-top:5px;color:var(--text)}.ny a{white-space:nowrap}
+@media (min-width:901px){.hx .hero{padding-top:52px;padding-bottom:44px}}
 @media (max-width:1060px){.hx{grid-template-columns:minmax(0,1fr) minmax(0,384px);gap:32px}.hx .hero h1{font-size:44px}}
 @media (max-width:900px){.hx{grid-template-columns:minmax(0,1fr);gap:0}.hx .hero{padding-bottom:0}.deal{margin:26px 0 34px;max-width:560px}}
 @media (max-width:760px){
