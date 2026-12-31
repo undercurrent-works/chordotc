@@ -58,8 +58,11 @@
 
   // ---------------------------------------------------------------- wallets
   const wallets = new Map();
-  addEventListener("eip6963:announceProvider", (e) => { const d = e.detail; if (d && d.info && d.provider) { wallets.set(d.info.uuid, { name: String(d.info.name), icon: d.info.icon, p: d.provider }); if (!W) draw(); } });
+  addEventListener("eip6963:announceProvider", (e) => { const d = e.detail; if (d && d.info && d.provider) { wallets.set(d.info.uuid, { name: String(d.info.name), icon: d.info.icon, p: d.provider }); if (!W) draw(); resume(); } });
   const found = () => (wallets.size ? [...wallets.values()] : window.ethereum ? [{ name: "Browser wallet", p: window.ethereum }] : []);
+  // The desk and this page share one note of the wallet used last (its kind and name, in this browser only), so it stays
+  // connected between Chord's pages. Coming back only asks what the wallet already shares: nothing pops up.
+  const WKEY = "chord.wallet", wGet = () => { try { return localStorage.getItem(WKEY) || ""; } catch { return ""; } }, wSet = (v) => { try { v ? localStorage.setItem(WKEY, v) : localStorage.removeItem(WKEY); } catch {} };
   const PHONE = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
   let W = null; // { p, me, name, wc }
   const no = (e) => e && (e.code === 4001 || (e.data && e.data.originalError && e.data.originalError.code === 4001));
@@ -106,15 +109,36 @@
       }
       const acc = await p.request({ method: "eth_requestAccounts" });
       if (!acc || !acc[0]) return draw();
-      W = { p, name: w.name, me: String(acc[0]).toLowerCase(), wc: !!w.wc };
-      if (p.on && !p.crescentSwap) {
-        p.crescentSwap = true;
-        p.on("accountsChanged", (a) => { if (!W || W.p !== p) return; W = a && a[0] ? { ...W, me: String(a[0]).toLowerCase() } : null; changed(); });
-        p.on("chainChanged", () => { if (W && W.p === p) balance(); });
-        p.on("disconnect", () => { if (W && W.p === p && W.wc) { W = null; changed(); } });
-      }
-      balance(); await rightChain();
+      use(p, w, acc[0]); await rightChain();
     } catch (e) { oops(e); }
+  }
+  function use(p, w, a0) {
+    W = { p, name: w.name, me: String(a0).toLowerCase(), wc: !!w.wc }; wSet(w.wc ? "wc" : "browser:" + w.name);
+    if (p.on && !p.crescentSwap) {
+      p.crescentSwap = true;
+      p.on("accountsChanged", (a) => { if (!W || W.p !== p) return; W = a && a[0] ? { ...W, me: String(a[0]).toLowerCase() } : null; if (!W) wSet(""); changed(); });
+      p.on("chainChanged", () => { if (W && W.p === p) balance(); });
+      p.on("disconnect", () => { if (W && W.p === p && W.wc) { W = null; wSet(""); changed(); } });
+    }
+    balance();
+  }
+  let resuming = false;
+  async function resume() {
+    const was = wGet(); if (!was || W || resuming) return;
+    resuming = true;
+    try {
+      if (was === "wc") {
+        wcMod ||= await import("/vendor/reown/1.8.24/appkit.js");
+        const k = wcMod.init({ chainId: CHAIN, name: "Arc", rpc: RPC, explorer: EXP, projectId: WC_PROJECT });
+        for (let i = 0; i < 40 && !(k.getIsConnectedState() && k.getWalletProvider()); i++) await sleep(200);
+        const p = k.getIsConnectedState() && k.getWalletProvider(); if (!p) return wSet("");
+        const a = await p.request({ method: "eth_accounts" }); if (!W && a && a[0]) use(p, { name: "WalletConnect", wc: true }, a[0]);
+        return;
+      }
+      const name = was.slice(8), f = found(), w = f.find((x) => name && x.name === name) || (name ? null : f.find((x) => x.p === window.ethereum));
+      if (!w) return;
+      const a = await w.p.request({ method: "eth_accounts" }); if (!W && a && a[0]) use(w.p, w, a[0]);
+    } catch { /* the Connect buttons still work */ } finally { resuming = false; }
   }
   // Another account: any quote on screen was made for the old one, so drop it, unless a transaction is already on its way.
   function changed() { if (!s.done && !["wallet", "mine"].includes(s.busy)) { n++; s.firm = null; s.busy = ""; } s.bal = s.gas = null; draw(); if (W) balance(); }
@@ -196,7 +220,7 @@
     if ($("app")) $("app").onclick = approve;
     if ($("send")) $("send").onclick = send;
     if ($("ok")) $("ok").onchange = (e) => { s.okImpact = e.target.checked; $("send").disabled = !s.okImpact; };
-    $("off").onclick = () => { if (W && W.wc && W.p.disconnect) Promise.resolve(W.p.disconnect()).catch(() => {}); W = null; s.bal = s.gas = null; s.firm = null; n++; draw(); };
+    $("off").onclick = () => { if (W && W.wc && W.p.disconnect) Promise.resolve(W.p.disconnect()).catch(() => {}); W = null; wSet(""); s.bal = s.gas = null; s.firm = null; n++; draw(); };
   }
   function price() {
     clearTimeout(timer); reset();
@@ -279,6 +303,6 @@
   $("attestBox").onchange = () => { $("attestOk").disabled = !$("attestBox").checked; };
   $("attestClose").onclick = () => $("attestDlg").close("");
   $("attestDlg").onclick = (e) => { if (e.target === $("attestDlg")) $("attestDlg").close(""); };
-  draw(); dispatchEvent(new Event("eip6963:requestProvider"));
+  draw(); dispatchEvent(new Event("eip6963:requestProvider")); setTimeout(resume, 60);
   api({ ask: "status" }).then((x) => { st = x; }, () => { st = { state: "off", feeBps: 50 }; }).then(draw);
 })();

@@ -77,7 +77,7 @@ header{display:flex;align-items:center;gap:14px;padding:12px 28px;border-bottom:
 .btn.primary:hover:not(:disabled){filter:brightness(1.06);transform:translateY(-1px)}
 /* Wallet choice (Dec 2026): browser wallet or WalletConnect, shown on computers that have a browser wallet. */
 .cwrap{position:relative;display:inline-block}
-.wmenu[hidden]{display:none}
+.wmenu[hidden],.wmenu button[hidden]{display:none!important}
 .wmenu{position:absolute;right:0;top:calc(100% + 8px);z-index:60;width:300px;background:var(--panel-2);border:1px solid var(--line-2);border-radius:12px;padding:6px;box-shadow:0 18px 40px -12px rgba(0,0,0,.7);display:flex;flex-direction:column;gap:4px}
 .wmenu button{display:block;width:100%;text-align:left;background:transparent;border:1px solid transparent;border-radius:9px;padding:10px 12px;color:inherit;cursor:pointer;font:inherit}
 .wmenu button:hover,.wmenu button:focus-visible{border-color:var(--line-2);background:rgba(255,255,255,.03)}
@@ -546,6 +546,7 @@ html::before{display:none}
     <span class="wmenu" id="walletMenu" role="menu" hidden>
       <button type="button" role="menuitem" id="wmBrowser"><b>Browser wallet</b><small>MetaMask, Rabby and other extensions</small></button>
       <button type="button" role="menuitem" id="wmWC"><b>WalletConnect</b><small>Scan with a phone wallet, or pick from 300+ wallets</small></button>
+      <button type="button" role="menuitem" id="wmOff" hidden><b>Disconnect</b><small>This page forgets your wallet until you connect again</small></button>
     </span></span>
 </header>
 <div class="banner" id="legacyBanner" hidden><strong>Previous contract (v2).</strong> Fill or cancel offers made before the upgrade here. New offers are made on <a href="/desk/">the main desk</a>. Offers from the original escrow are on the <a href="/v1/">v1 page</a>.</div>
@@ -1306,7 +1307,7 @@ document.addEventListener("click", () => { if (unseen) titleCount(0); }, true);
 /* ---------- shareable offer links ---------- */
 let focusId = 0, focusDone = false;
 function readFocus() { focusId = Number((location.hash.match(/offer=(\d+)/) || [])[1] || 0); focusDone = false; }
-const offerLink = id => `${location.origin}${location.pathname}${location.search}#${V21 ? "c=2.1&" : ""}offer=${id}`;
+const offerLink = id => `${location.origin}${location.pathname}${LEGACY_V2 ? "?legacy=v2" : NET === "testnet" ? "?net=testnet" : ""}#${V21 ? "c=2.1&" : ""}offer=${id}`;
 async function copyLink(id, extra = "") {
   const url = offerLink(id);
   try { await navigator.clipboard.writeText(url); toast(`Link to offer #${id} copied${extra}`, "ok"); }
@@ -1718,9 +1719,14 @@ async function ensureChain() {
   }
 }
 const IS_MOBILE = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+// Which kind of wallet was connected last, so moving between Chord's pages doesn't drop it. Only the kind and the wallet's
+// name are kept, in this browser. Coming back asks the wallet what it already shares (eth_accounts), so nothing pops up.
+const WKEY = "chord.wallet";
+const wGet = () => { try { return localStorage.getItem(WKEY) || ""; } catch { return ""; } };
+const wSet = (v) => { try { v ? localStorage.setItem(WKEY, v) : localStorage.removeItem(WKEY); } catch {} };
 function disconnected() {
+  wSet("");
   signer = null; account = null;
-  document.querySelectorAll(".crescent-link").forEach((a) => { a.href = "crescent/"; });
   $("connectBtn").textContent = "Connect wallet";
   renderOffers(); renderMine(); updateSummary();
 }
@@ -1732,13 +1738,13 @@ function watch(p) {
 }
 async function useProvider(p, wc) {
   EP = p; viaWC = wc; watch(p);
+  if (wc) wSet("wc"); else if (!wGet().startsWith("browser")) wSet("browser"); // first, because changing network reloads the page
   await ensureChain();
   const bp = new ethers.BrowserProvider(EP);
   signer = await bp.getSigner();
   account = await signer.getAddress();
   $("connectBtn").textContent = short(account);
   if (await isSanctioned(account)) toast(SANCTION_MSG, "bad");
-  document.querySelectorAll(".crescent-link").forEach((a) => { a.href = "crescent/#activity=" + account; });
   $("createHint").textContent = "";
   renderOffers(); renderMine(); newForMe(); await readForm(); updateSummary();
   if (qWaiting) { qWaiting = false; if (!document.querySelector("dialog[open]")) $("quoteDlg").showModal(); }
@@ -1755,8 +1761,28 @@ async function connectWC() {
     await useProvider(p, true);
   } catch (e) { toast(errMsg(e), "bad"); }
 }
+const onArc = async (p) => { const c = await p.request({ method: "eth_chainId" }); return (typeof c === "number" ? c : parseInt(c, 16)) === CFG.chainId; };
+async function resumeWallet() {
+  const was = wGet(); if (!was || account) return;
+  try {
+    if (was === "wc") {
+      if (!wcMod) wcMod = await import("/vendor/reown/1.8.24/appkit.js");
+      const k = wcMod.init(wcCfg());
+      for (let i = 0; i < 40 && !(k.getIsConnectedState() && k.getWalletProvider()); i++) await new Promise((r) => setTimeout(r, 200));
+      const p = k.getIsConnectedState() && k.getWalletProvider();
+      if (!p) return wSet("");
+      if (!account && await onArc(p)) await useProvider(p, true);
+      return;
+    }
+    for (let i = 0; i < 10 && !window.ethereum; i++) await new Promise((r) => setTimeout(r, 100)); // some wallets arrive a moment late
+    const p = window.ethereum; if (!p) return;
+    const accs = await p.request({ method: "eth_accounts" });
+    if (accs && accs.length && !account && await onArc(p)) await useProvider(p, false);
+  } catch { /* the Connect button still works */ }
+}
 function walletMenu(open) {
   const m = $("walletMenu"); if (!m) return;
+  $("wmBrowser").hidden = $("wmWC").hidden = !!account; $("wmOff").hidden = !account;
   m.hidden = !open; $("connectBtn").setAttribute("aria-expanded", String(open));
 }
 async function connect() {
@@ -1765,11 +1791,12 @@ async function connect() {
   // No browser wallet (a normal phone browser, or a desktop without an extension): straight to WalletConnect.
   if (!window.ethereum) return connectWC();
   // A wallet app's own browser on a phone: use it directly. On a computer, offer both.
-  if (IS_MOBILE || account) return connectBrowser();
+  if (IS_MOBILE && !account) return connectBrowser();
   walletMenu($("walletMenu").hidden);
 }
 $("wmBrowser").onclick = () => { walletMenu(false); connectBrowser(); };
 $("wmWC").onclick = () => { walletMenu(false); connectWC(); };
+$("wmOff").onclick = () => { walletMenu(false); EP = null; viaWC = false; disconnected(); };
 document.addEventListener("click", (e) => { if (!e.target.closest("#connectWrap")) walletMenu(false); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") walletMenu(false); });
 if (window.ethereum) watch(window.ethereum);
@@ -2439,6 +2466,7 @@ if (LEGACY_V2) {
 readFocus(); window.addEventListener("hashchange", () => { readFocus(); renderOffers(); applyFocus(); });
 readForm().then(updateSummary).then(readRq); window.addEventListener("hashchange", readRq);
 loadSnap();
+resumeWallet();
 pollNet(); setInterval(pollNet, 15000);
 loadOffers(); setInterval(loadOffers, 30000);
 if (Object.keys(REFS).length) { loadMarket(); setInterval(loadMarket, 60000); }
