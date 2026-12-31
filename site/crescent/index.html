@@ -482,7 +482,21 @@ const BY_SYM = Object.fromEntries(TOKENS.map(t => [t.sym.toLowerCase(), t]));
 const BY_ADDR = Object.fromEntries(TOKENS.map(t => [t.addr.toLowerCase(), t]));
 const TRANSFER = ethers.id("Transfer(address,address,uint256)");
 const ERC20 = ["function balanceOf(address) view returns (uint256)", "function transfer(address,uint256) returns (bool)"];
-const rp = new ethers.JsonRpcProvider(CFG.rpc, CFG.chainId, { staticNetwork: true });
+// Arc's public connection limits how many reads it answers at once, and refuses the rest of a batch. Ask again for just those,
+// a little later each time, instead of failing or showing an empty page.
+class SteadyProvider extends ethers.JsonRpcProvider {
+  async _send(payload) {
+    const all = Array.isArray(payload) ? payload : [payload], got = new Map(), no = new Map(); let left = all, last = [];
+    for (let i = 0; left.length && i < 7; i++) {
+      if (i) await new Promise((r) => setTimeout(r, 250 * 2 ** (i - 1) + Math.random() * 200));
+      last = await super._send(left.length === 1 ? left[0] : left);
+      for (const r of last) (r && r.error && (r.error.code === -32005 || /rate limit|too many/i.test(r.error.message || "")) ? no : got).set(r && r.id, r);
+      left = left.filter((p) => !got.has(p.id));
+    }
+    return all.map((p) => got.get(p.id) || no.get(p.id) || last[0]);
+  }
+}
+const rp = new SteadyProvider(CFG.rpc, CFG.chainId, { staticNetwork: true });
 const onNet = (t) => (TEST ? String(t).replace(/Arc mainnet/g, "Arc testnet") : t);
 const $ = id => document.getElementById(id);
 const short = a => a.slice(0, 6) + "…" + a.slice(-4);

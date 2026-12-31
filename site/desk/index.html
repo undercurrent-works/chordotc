@@ -921,7 +921,21 @@ const ZERO = "0x0000000000000000000000000000000000000000";
 const { ethers } = window;
 const $ = id => document.getElementById(id);
 
-const readProvider = new ethers.JsonRpcProvider(CFG.rpc, CFG.chainId, { staticNetwork: true });
+// Arc's public connection limits how many reads it answers at once, and refuses the rest of a batch. Ask again for just those,
+// a little later each time, instead of failing or showing an empty page.
+class SteadyProvider extends ethers.JsonRpcProvider {
+  async _send(payload) {
+    const all = Array.isArray(payload) ? payload : [payload], got = new Map(), no = new Map(); let left = all, last = [];
+    for (let i = 0; left.length && i < 7; i++) {
+      if (i) await new Promise((r) => setTimeout(r, 250 * 2 ** (i - 1) + Math.random() * 200));
+      last = await super._send(left.length === 1 ? left[0] : left);
+      for (const r of last) (r && r.error && (r.error.code === -32005 || /rate limit|too many/i.test(r.error.message || "")) ? no : got).set(r && r.id, r);
+      left = left.filter((p) => !got.has(p.id));
+    }
+    return all.map((p) => got.get(p.id) || no.get(p.id) || last[0]);
+  }
+}
+const readProvider = new SteadyProvider(CFG.rpc, CFG.chainId, { staticNetwork: true });
 const otcRead = new ethers.Contract(CFG.otc, OTC_ABI, readProvider);
 
 let signer = null, account = null, mode = "usdc", feeBps = 25n, offers = [];
@@ -1491,6 +1505,7 @@ function renderOffers() {
   $("stOpen").textContent = open.length; $("tabCount").textContent = open.length ? " " + open.length : "";
   if (!open.length) {
     $("offersFilter").hidden = true; $("offersMore").hidden = true; $("offersDead").hidden = true;
+    if (!offersRead) { $("stOpen").textContent = "–"; $("offersBody").innerHTML = `<tr><td colspan="8" class="empty">Reading offers from ${CFG.name}…</td></tr>`; return; } // not read yet isn't the same as none
     $("offersBody").innerHTML = `<tr><td colspan="8" class="empty">${EMPTY_MARK}${LEGACY ? 'No open offers left on this contract. New offers are on the <a href="/desk/">main desk</a>.' : 'No open offers right now. <a href="#create" data-go="create">Create the first one →</a>'}</td></tr>`;
     return;
   }
