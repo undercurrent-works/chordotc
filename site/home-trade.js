@@ -5,7 +5,11 @@
   var box = document.getElementById("deal"); if (!box) return;
   // symbol, picture, Coinbase, Binance, decimals shown, beta limit per offer (read again from the contract), address, decimals
   var TOK = [["EURC", "svg", "EURC-USDC", "EURUSDC", 2, 5000, "0xbef5f6d51cb62b58e6a8f77868681825c6fe21c1", 6], ["XAUm", "webp", "PAXG-USD", "PAXGUSDT", 4, 1, "0x178b01f61cbea1d2a5581fe1621be607835ec349", 18], ["WETH", "webp", "ETH-USD", "ETHUSDC", 4, 0.5, "0x128cc466b61f542da60c70e3aa11c10e19b84edb", 18], ["cirBTC", "webp", "BTC-USD", "BTCUSDC", 6, 0.02, "0x171a4217b86a807a64eb94757db6849fb4bdbaa0", 8]];
-  var CHORD = "0xcDAA3E1A661B59f7eA9d8804c971C12D2A0dE5c4", MAX = 5000;
+  var CHORD = "0xcDAA3E1A661B59f7eA9d8804c971C12D2A0dE5c4", MAX = 5000, RPC = "https://rpc.mainnet.arc.io", NETQ = "";
+  if (/[?&]net=testnet(&|$)/.test(location.search)) { // the same example against the testnet desk: test EURC and cirBTC, the two its faucet gives
+    CHORD = "0xa77752CFCdaA63Fb605E52c790fAaC2Cd4cefa02"; RPC = "https://rpc.testnet.arc.io"; NETQ = "net=testnet&";
+    TOK = [TOK[0], TOK[3]]; TOK[0][6] = "0x89b50855aa3be2f677cd6303cec089b5f319d72a"; TOK[1][6] = "0xf0c4a4ce82a5746abaad9425360ab04fbba432bf";
+  }
   var T = {
     en: { h: "Try it: set your price", give: "You give", get: "You get", flip: "Swap sides", price: "Your price", at: "at the market rate", below: "% below market", above: "% above market", lo: "3% lower", hi: "3% higher",
       s1: "When someone takes it, you pay {u} USDC and get exactly {t} {s}. They get {n} USDC.", s2: "When someone takes it, you give {t} {s} and get {n} USDC.", f0: "No fee on offers made now.", f: "Chord's fee: {f} USDC (0.25%).", go: "Make this offer", note: "Opens the desk with this filled in. You check it and sign there.",
@@ -41,7 +45,7 @@
   function paint() {
     var t = TOK[i], r = rate[t[0]], m = Number(S.value) / 10;
     box.querySelectorAll(".dt button").forEach(function (b, k) { b.setAttribute("aria-pressed", String(k === i)); });
-    var go = $("dG"), off = function (msg) { $("dT").innerHTML = msg; $("dO").textContent = "–"; go.href = "/desk/?token=" + t[0]; go.textContent = L.desk; };
+    var go = $("dG"), off = function (msg) { $("dT").innerHTML = msg; $("dO").textContent = "–"; go.href = "/desk/?" + NETQ + "token=" + t[0]; go.textContent = L.desk; };
     $("dM").textContent = m === 0 ? L.at : n(Math.abs(m), 1) + (m < 0 ? L.below : L.above);
     if (!r) { $("dP").textContent = "–"; return off(r === 0 ? L.fail : L.wait); }
     var p = r * (1 + m / 100), amt = usdc / p, dec = Math.pow(10, t[4]); amt = Math.floor(amt * dec) / dec;
@@ -52,7 +56,7 @@
     var bps = fee === null ? (Date.now() < Date.UTC(2027, 0, 1) ? 0 : 25) : fee, f = Math.round(usdc * bps / 100) / 100;
     $("dO").textContent = n(amt, t[4]);
     $("dT").innerHTML = say(sell ? L.s2 : L.s1, { u: fix(usdc, 2), t: n(amt, t[4]), s: t[0], n: fix(usdc - f, 2) }) + " " + (bps === 0 ? L.f0 : say(L.f, { f: fix(f, 2) }));
-    go.textContent = L.go; go.href = "/desk/?token=" + t[0] + "&give=" + (sell ? "token" : "usdc") + "&usdc=" + (Math.round(usdc * 100) / 100) + "&tokens=" + amt.toFixed(t[4]).replace(/\.?0+$/, "") + "#create";
+    go.textContent = L.go; go.href = "/desk/?" + NETQ + "token=" + t[0] + "&give=" + (sell ? "token" : "usdc") + "&usdc=" + (Math.round(usdc * 100) / 100) + "&tokens=" + amt.toFixed(t[4]).replace(/\.?0+$/, "") + "#create";
   }
   function get(u) { return fetch(u, { signal: AbortSignal.timeout(6000) }).then(function (r) { if (!r.ok) throw 0; return r.json(); }); }
   var mid = function (a, b) { var v = (Number(a) + Number(b)) / 2; if (!(v > 0)) throw 0; return v; };
@@ -64,7 +68,7 @@
   }
   // A token with a small limit starts with an amount that fits at any price on the slider.
   function fit() { var t = TOK[i], r = rate[t[0]], top = t[5] * r * 0.97; if (r && t[5] && usdc > top) { usdc = top >= 100 ? Math.floor(top / 100) * 100 : Math.floor(top); rows(); } }
-  function arc(to, data) { return fetch("https://rpc.mainnet.arc.io", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_call", params: [{ to: to, data: data }, "latest"] }) }).then(function (r) { return r.json(); }).then(function (j) { if (!/^0x[0-9a-f]{64}$/i.test(j.result || "")) throw 0; return j.result; }); }
+  function arc(to, data) { return fetch(RPC, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_call", params: [{ to: to, data: data }, "latest"] }) }).then(function (r) { return r.json(); }).then(function (j) { if (!/^0x[0-9a-f]{64}$/i.test(j.result || "")) throw 0; return j.result; }); }
   function limit(k) { var t = TOK[k]; if (t.live) return; t.live = true; arc(CHORD, "0x8848bfa6" + t[6].slice(2).padStart(64, "0")).then(function (x) { t[5] = Number(BigInt(x)) / Math.pow(10, t[7]); paint(); }).catch(function () { t.live = false; }); }
   box.querySelector(".dt").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; i = Number(b.dataset.k); S.value = 0; typed = false; rows(); fit(); paint(); read(i); limit(i); });
   S.addEventListener("input", paint);
