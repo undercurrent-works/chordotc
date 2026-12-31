@@ -134,6 +134,7 @@ footer{max-width:1320px;margin:0 auto;padding:22px 28px 40px;border-top:1px soli
 body{font-family:Inter,"PingFang SC","PingFang TC","Microsoft YaHei","Noto Sans CJK SC","Noto Sans SC",sans-serif}
 </style>
 <link rel="stylesheet" href="/suite.css?v=20261225a">
+<link rel="stylesheet" href="/home-trade.css?v=1">
 </head>
 <body>
 <header class="suite">
@@ -153,7 +154,7 @@ body{font-family:Inter,"PingFang SC","PingFang TC","Microsoft YaHei","Noto Sans 
 </header>
 
 <main>
-  <div class="top"><section class="hero">
+  <div class="top"><div class="hx"><section class="hero">
     <div class="eyebrow">Arc 上的点对点 OTC</div>
     <h1>以<em>你定的价格</em>成交。<br>钱包对钱包。</h1>
     <div class="settle"><img src="/assets/tokens/USDC.svg" alt="" width="22" height="22">每笔交易均以 USDC 结算</div>
@@ -164,7 +165,8 @@ body{font-family:Inter,"PingFang SC","PingFang TC","Microsoft YaHei","Noto Sans 
     </div>
     <div class="note"><span id="feeNote"><b>手续费 0%</b>，截至 2026 年 12 月 31 日</span></div>
     <p class="cn">Chord 不向中国大陆、美国或英国的用户提供服务。</p>
-  </section></div>
+  </section>
+  <aside class="deal" id="deal" aria-label="交易示例"></aside></div></div>
 
   <section class="blk">
     <h2>一笔交易如何进行</h2>
@@ -262,6 +264,7 @@ if (Date.now() >= Date.UTC(2027, 0, 1)) document.getElementById("feeNote").inner
     }).catch(function () {});
 })();
 </script>
+<script src="/home-trade.js?v=1"></script>
 <script src="/suite.js?v=20261215b" defer></script>
 </body>
 </html>

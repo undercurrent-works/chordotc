@@ -132,6 +132,7 @@ footer{max-width:1320px;margin:0 auto;padding:22px 28px 40px;border-top:1px soli
 </style>
 <link rel="stylesheet" href="/suite.css?v=20261225a">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://chordotc.com/#org","name":"Chord OTC","url":"https://chordotc.com/","logo":"https://chordotc.com/icon-512.png","email":"hello@chordotc.com","sameAs":["https://x.com/chordotc","https://github.com/undercurrent-works/chordotc"],"parentOrganization":{"@type":"Organization","name":"Undercurrent Works"}},{"@type":"WebSite","@id":"https://chordotc.com/#site","url":"https://chordotc.com/","name":"Chord OTC","publisher":{"@id":"https://chordotc.com/#org"}},{"@type":"WebApplication","name":"Chord OTC","url":"https://chordotc.com/","applicationCategory":"FinanceApplication","operatingSystem":"Web","description":"Non-custodial peer-to-peer OTC desk on Circle's Arc: trade USDC, EURC, WETH, cirBTC and other tokens at an exact price, settled wallet to wallet in one transaction.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@id":"https://chordotc.com/#org"}}]}</script>
+<link rel="stylesheet" href="/home-trade.css?v=1">
 </head>
 <body>
 <header class="suite">
@@ -151,7 +152,7 @@ footer{max-width:1320px;margin:0 auto;padding:22px 28px 40px;border-top:1px soli
 </header>
 
 <main>
-  <div class="top"><section class="hero">
+  <div class="top"><div class="hx"><section class="hero">
     <div class="eyebrow">OTC entre pares na Arc</div>
     <h1>Negocie pelo preço <em>que você definir</em>. De carteira para carteira.</h1>
     <div class="settle"><img src="/assets/tokens/USDC.svg" alt="" width="22" height="22">Toda negociação é liquidada em USDC</div>
@@ -161,7 +162,8 @@ footer{max-width:1320px;margin:0 auto;padding:22px 28px 40px;border-top:1px soli
       <a class="b" href="/try/">Pratique grátis</a>
     </div>
     <div class="note"><span id="feeNote"><b>Taxa de 0%</b> até 31 de dezembro de 2026</span></div>
-  </section></div>
+  </section>
+  <aside class="deal" id="deal" aria-label="Negociação de exemplo"></aside></div></div>
 
   <section class="blk">
     <h2>Como funciona uma negociação</h2>
@@ -259,6 +261,7 @@ if (Date.now() >= Date.UTC(2027, 0, 1)) document.getElementById("feeNote").inner
     }).catch(function () {});
 })();
 </script>
+<script src="/home-trade.js?v=1"></script>
 <script src="/suite.js?v=20261215b" defer></script>
 </body>
 </html>

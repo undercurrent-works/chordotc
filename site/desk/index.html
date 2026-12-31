@@ -2411,7 +2411,17 @@ const WANT_TOK = (() => {
   const e = Object.entries(CFG.listed || {}).find(([a, s]) => s.toLowerCase() === t || a === t);
   return e ? { addr: e[0], sym: e[1], done: false } : null;
 })();
-if (WANT_TOK) { $("tokenIn").value = ethers.getAddress(WANT_TOK.addr); $("tokenIn").dispatchEvent(new Event("input")); Promise.resolve().then(readForm).catch(() => {}); }
+if (WANT_TOK) {
+  $("tokenIn").value = ethers.getAddress(WANT_TOK.addr); $("tokenIn").dispatchEvent(new Event("input"));
+  // The example on the home page also sends both amounts (&give=usdc|token&usdc=1000&tokens=0.25). They're typed into the
+  // form and nothing more: the person checks them, and every check the form makes still runs.
+  const q = new URLSearchParams(location.search), num = (k) => (/^\d{1,9}(\.\d{1,18})?$/.test(q.get(k) || "") && Number(q.get(k)) > 0 ? q.get(k) : null), u = num("usdc"), t = num("tokens"), side = q.get("give");
+  if (u && t && (side === "usdc" || side === "token") && !LEGACY_V2) {
+    if (mode !== side) setMode(side);
+    $("giveIn").value = side === "usdc" ? u : t; $("wantIn").value = side === "usdc" ? t : u;
+  }
+  Promise.resolve().then(readForm).then(updateSummary).catch(() => {});
+}
 function arrivedWithToken() {
   if (!WANT_TOK || WANT_TOK.done) return;
   WANT_TOK.done = true;
