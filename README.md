@@ -16,7 +16,8 @@ Derived from Handshake OTCEscrow v3 (BlockDAG chain 1404), adapted for Arc:
 | Arc mainnet (5042), v2.1 (live desk, non-custodial) | `0xcDAA3E1A661B59f7eA9d8804c971C12D2A0dE5c4` | Safe `0xc3FC2A5D1E7e2F5d597bE891e4BC36F117D9d4B6` (2 of 3) |
 | Arc mainnet (5042), v2 (replaced by v2.1) | `0x41a2bb48a9271C7Dc4cf3E36D70F497aBf2878e8` | Safe (as above) |
 | Arc mainnet (5042), v1 escrow (closed to new offers) | `0x112a05D335c36881887568Ce924CcaEB0c52F097` | Safe (as above) |
-| Arc testnet (5042002) | `0x7d56c055D844BBdEaD5BEf5cDf3aD9c796849c2c` | deployer |
+| Arc testnet (5042002), v2.1 (same bytecode as the live desk, [tools/testnet-v21](tools/testnet-v21/)) | `0xa77752CFCdaA63Fb605E52c790fAaC2Cd4cefa02` | deployer |
+| Arc testnet (5042002), v1 escrow (closed to new offers) | `0x7d56c055D844BBdEaD5BEf5cDf3aD9c796849c2c` | deployer |
 
 App: https://chordotc.com (mainnet beta; desk at https://chordotc.com/desk/, testnet at https://chordotc.com/desk/?net=testnet). Launch checklist: [MAINNET.md](MAINNET.md).
 

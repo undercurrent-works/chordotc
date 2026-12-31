@@ -120,3 +120,7 @@ dialog.smail::backdrop{background:rgba(4,6,5,.65);backdrop-filter:blur(2px)}
 
 /* Links inside sentences are underlined, so they don't rely on colour alone (Dec 2026). */
 html main p a:not([class]),html main span a:not([class]),html main small a:not([class]),html main td.empty a{text-decoration:underline;text-underline-offset:2px}
+/* testnet strip (Home and Crescent, ?net=testnet) */
+.tnet{padding:9px 28px;background:#10261f;border-bottom:1px solid rgba(110,200,160,.25);color:#cfe6db;font:400 14px/1.5 Inter,system-ui,sans-serif}.tnet b{color:#fff;font-weight:600}.tnet a{color:#ecd08a}
+@media (max-width:760px){.tnet{padding:9px 16px}}
+@media print{.tnet{color:#000;background:none;border-bottom:2px solid #000}.tnet b{color:#000}.tnet a{display:none}}

@@ -77,6 +77,7 @@ header{display:flex;align-items:center;gap:14px;padding:12px 28px;border-bottom:
 .btn.primary:hover:not(:disabled){filter:brightness(1.06);transform:translateY(-1px)}
 /* Wallet choice (Dec 2026): browser wallet or WalletConnect, shown on computers that have a browser wallet. */
 .cwrap{position:relative;display:inline-block}
+#sumPoolRow[hidden]{display:none!important}
 .wmenu[hidden],.wmenu button[hidden]{display:none!important}
 .wmenu{position:absolute;right:0;top:calc(100% + 8px);z-index:60;width:300px;background:var(--panel-2);border:1px solid var(--line-2);border-radius:12px;padding:6px;box-shadow:0 18px 40px -12px rgba(0,0,0,.7);display:flex;flex-direction:column;gap:4px}
 .wmenu button{display:block;width:100%;text-align:left;background:transparent;border:1px solid transparent;border-radius:9px;padding:10px 12px;color:inherit;cursor:pointer;font:inherit}
@@ -524,7 +525,7 @@ html::before{display:none}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://chordotc.com/#org","name":"Chord OTC","url":"https://chordotc.com/","logo":"https://chordotc.com/icon-512.png","email":"hello@chordotc.com","sameAs":["https://x.com/chordotc","https://github.com/undercurrent-works/chordotc"],"parentOrganization":{"@type":"Organization","name":"Undercurrent Works"}},{"@type":"WebSite","@id":"https://chordotc.com/#site","url":"https://chordotc.com/","name":"Chord OTC","publisher":{"@id":"https://chordotc.com/#org"}},{"@type":"WebApplication","name":"Chord OTC","url":"https://chordotc.com/","applicationCategory":"FinanceApplication","operatingSystem":"Web","description":"Non-custodial peer-to-peer OTC desk on Circle's Arc: trade USDC, EURC, WETH, cirBTC and other tokens at an exact price, settled wallet to wallet in one transaction.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@id":"https://chordotc.com/#org"}}]}</script>
 <style>.faq-q{font:600 15px/1.35 Inter,system-ui,sans-serif;margin:0 0 6px;color:var(--text)}</style>
-<link rel="stylesheet" href="/suite.css?v=20261225a">
+<link rel="stylesheet" href="/suite.css?v=20261231a">
 </head>
 <body>
 <header class="suite">
@@ -783,7 +784,7 @@ html::before{display:none}
 </script>
 <nav class="sbottom" aria-label="Chord apps"><a data-suite="home" href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5"/><path d="M6.5 10v9h11v-9"/></svg><span>Home</span></a><a data-suite="desk" href="/desk/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"/></svg><span>Desk</span></a><a data-suite="crescent" href="/crescent/" class="crescent-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 14.5A8 8 0 1 1 9.5 4.5a6.5 6.5 0 0 0 10 10Z"/></svg><span>Crescent</span></a><a data-suite="cadence" href="/cadence/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M6 19v-6M12 19V6M18 19v-9"/></svg><span>Cadence</span></a><a data-suite="partners" href="/partners/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.6"/><path d="M15.5 14.2c2.4-.4 4.4 1.1 5 4.8"/></svg><span>Partners</span></a></nav>
 <div id="toasts"></div>
-<script src="/suite.js?v=20261215b" defer></script>
+<script src="/suite.js?v=20261231a" defer></script>
 
 <script src="/vendor/ethers/ethers-6.13.4.umd.min.js"></script>
 <script>
@@ -796,12 +797,16 @@ const NETS = {
   testnet: {
     key: "testnet", name: "Arc Testnet", chainId: 5042002, chainHex: "0x4cef52",
     rpc: "https://rpc.testnet.arc.io", explorer: "https://explorer.testnet.arc.io",
-    otc: "0x7d56c055D844BBdEaD5BEf5cDf3aD9c796849c2c", // still v1 on testnet (v2 is mainnet only for now)
+    otc: "0x7d56c055D844BBdEaD5BEf5cDf3aD9c796849c2c", // the original escrow (v1): its last offers are at ?net=testnet&legacy=v1
+    otcV21: "0xa77752CFCdaA63Fb605E52c790fAaC2Cd4cefa02", // ChordOTC v2.1, the same bytecode as mainnet (tools/testnet-v21/)
     usdc: "0x3600000000000000000000000000000000000000",
     testToken: "", // the old CTT test token is retired: Circle's faucet now gives test EURC and cirBTC on Arc
     defaultToken: "0x89B50855Aa3bE2F677cD6303Cec089B5F319D72a",
     listed: { "0x89b50855aa3be2f677cd6303cec089b5f319d72a": "EURC", "0xf0c4a4ce82a5746abaad9425360ab04fbba432bf": "cirBTC" },
-    stables: ["0x89b50855aa3be2f677cd6303cec089b5f319d72a"]
+    stables: ["0x89b50855aa3be2f677cd6303cec089b5f319d72a"],
+    // The same market prices as mainnet. No "rip": the Arc pool prices belong to mainnet's pools.
+    refs: { "0x89b50855aa3be2f677cd6303cec089b5f319d72a": { cb: "EURC-USDC", bn: "EURUSDC" }, "0xf0c4a4ce82a5746abaad9425360ab04fbba432bf": { cb: "BTC-USD", bn: "BTCUSDC" } },
+    names: { "0x89b50855aa3be2f677cd6303cec089b5f319d72a": "Euro Coin (test)", "0xf0c4a4ce82a5746abaad9425360ab04fbba432bf": "Circle Wrapped Bitcoin (test)" }
   },
   mainnet: {
     key: "mainnet", name: "Arc", chainId: 5042, chainHex: "0x13b2",
@@ -880,11 +885,13 @@ const MAINNET_READY = !!NETS.mainnet.otc;
 const wantNet = new URLSearchParams(location.search).get("net");
 const NET = !MAINNET_READY ? "testnet" : (wantNet === "testnet" ? "testnet" : "mainnet");
 const CFG = { ...NETS[NET], maxScan: 300 };
-const LEGACY_V2 = NET === "mainnet" && !!NETS.mainnet.otcV21 && new URLSearchParams(location.search).get("legacy") === "v2";
-const V21 = NET === "mainnet" && !!NETS.mainnet.otcV21 && !LEGACY_V2;
-if (V21) CFG.otc = NETS.mainnet.otcV21;
+// The contract before v2.1: v2 on mainnet, the original escrow (v1) on testnet. Only to fill or cancel what's left there.
+const OLD = NET === "testnet" ? "v1" : "v2", OLD_Q = NET === "testnet" ? "?net=testnet&legacy=v1" : "?legacy=v2";
+const LEGACY = !!CFG.otcV21 && new URLSearchParams(location.search).get("legacy") === OLD;
+const V21 = !!CFG.otcV21 && !LEGACY;
+if (V21) CFG.otc = CFG.otcV21;
 // v2.1 share links carry c=2.1. A link without it was made for v2, whose offer ids overlap, so send it to /v2/.
-if (V21 && /offer=\d+/.test(location.hash) && !/c=2\.1/.test(location.hash)) location.replace("?legacy=v2" + location.hash);
+if (V21 && /offer=\d+/.test(location.hash) && !/c=2\.1/.test(location.hash)) location.replace(OLD_Q + location.hash);
 const PROMO_END = "31 Dec 2026";
 const OTC_ABI = [
   "function nextOfferId() view returns (uint256)",
@@ -1307,7 +1314,7 @@ document.addEventListener("click", () => { if (unseen) titleCount(0); }, true);
 /* ---------- shareable offer links ---------- */
 let focusId = 0, focusDone = false;
 function readFocus() { focusId = Number((location.hash.match(/offer=(\d+)/) || [])[1] || 0); focusDone = false; }
-const offerLink = id => `${location.origin}${location.pathname}${LEGACY_V2 ? "?legacy=v2" : NET === "testnet" ? "?net=testnet" : ""}#${V21 ? "c=2.1&" : ""}offer=${id}`;
+const offerLink = id => `${location.origin}${location.pathname}${LEGACY ? OLD_Q : NET === "testnet" ? "?net=testnet" : ""}#${V21 ? "c=2.1&" : ""}offer=${id}`;
 async function copyLink(id, extra = "") {
   const url = offerLink(id);
   try { await navigator.clipboard.writeText(url); toast(`Link to offer #${id} copied${extra}`, "ok"); }
@@ -1484,7 +1491,7 @@ function renderOffers() {
   $("stOpen").textContent = open.length; $("tabCount").textContent = open.length ? " " + open.length : "";
   if (!open.length) {
     $("offersFilter").hidden = true; $("offersMore").hidden = true; $("offersDead").hidden = true;
-    $("offersBody").innerHTML = `<tr><td colspan="8" class="empty">${EMPTY_MARK}${LEGACY_V2 ? 'No open offers left on this contract. New offers are on the <a href="/desk/">main desk</a>.' : 'No open offers right now. <a href="#create" data-go="create">Create the first one →</a>'}</td></tr>`;
+    $("offersBody").innerHTML = `<tr><td colspan="8" class="empty">${EMPTY_MARK}${LEGACY ? 'No open offers left on this contract. New offers are on the <a href="/desk/">main desk</a>.' : 'No open offers right now. <a href="#create" data-go="create">Create the first one →</a>'}</td></tr>`;
     return;
   }
   renderOfferFilter(open);
@@ -2080,7 +2087,7 @@ async function rqAmount(text, unit, addr, tok) {
 }
 async function readRq() {
   const my = ++rqRun;
-  if (!/(^#|&)rq=/.test(location.hash) || LEGACY_V2) { if (RQ) clearRq(); return; }
+  if (!/(^#|&)rq=/.test(location.hash) || LEGACY) { if (RQ) clearRq(); return; }
   const h = new URLSearchParams(location.hash.slice(1)), t = h.get("t") || "", w = h.get("w") || "", s = h.get("s"), u = h.get("u"), x = h.get("x") || "";
   const stop = (bad) => { if (my === rqRun) { RQ = { bad }; lockRq(false); updateSummary(); } };
   if (h.get("rq") !== "1" || !ethers.isAddress(t) || !ethers.isAddress(w) || sameAddr(w, ZERO) || sameAddr(w, CFG.otc) || !["buy", "sell"].includes(s) || !["t", "u"].includes(u) || !/^\d{10}$/.test(x)) return stop("This quote request isn't complete. Ask for the link again.");
@@ -2146,7 +2153,7 @@ async function makeQuote() {
   } finally { $("qMake").disabled = false; }
 }
 const qCopy = async (text, what) => { try { await navigator.clipboard.writeText(text); toast(what + " copied", "ok"); $("quoteDlg").close(); } catch { toast("Couldn't copy. Press and hold the text to copy it.", "bad"); } };
-$("quoteBtn").onclick = openQuote; $("quoteBtn").hidden = LEGACY_V2;
+$("quoteBtn").onclick = openQuote; $("quoteBtn").hidden = LEGACY;
 $("qBuy").onclick = () => qSide(true); $("qSell").onclick = () => qSide(false);
 $("qAmt").addEventListener("input", () => { $("qErr").textContent = ""; }); $("qTok").onchange = qUnits; $("qMake").onclick = makeQuote;
 $("qAmt").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); makeQuote(); } });
@@ -2411,11 +2418,11 @@ $("tokenIn").value = CFG.testToken || CFG.defaultToken || "";
 $("netName").textContent = CFG.name;
 if (MAINNET_READY) {
   const other = NET === "mainnet" ? "testnet" : "mainnet";
-  $("netName").href = other === "testnet" ? "?net=testnet" : location.pathname;
+  $("netName").href = other === "testnet" ? "?net=testnet" : location.pathname; $("netName").dataset.keep = "1"; // suite.js leaves this one alone
   $("netName").title = "Switch to " + NETS[other].name;
 } else { $("netName").removeAttribute("href"); }
 updateFaucet();
-if (NET === "testnet") { $("banner").innerHTML = "<strong>Testnet demo.</strong> Contracts are unaudited and use test tokens with no value. Not for persons in the US, the UK or mainland China. Get test USDC from <a href=\"https://faucet.circle.com\" target=\"_blank\" rel=\"noopener\">Circle's faucet</a>."; }
+if (NET === "testnet") { $("banner").innerHTML = "<strong>Testnet.</strong> The same contract as the live desk, with test tokens that have no value. Get test USDC, EURC and cirBTC from <a href=\"https://faucet.circle.com\" target=\"_blank\" rel=\"noopener\">Circle's faucet</a>. <a href=\"/desk/\" data-keep=\"1\">Open the live desk</a>"; }
 const openFold = () => { const h = location.hash; if (h === "#partners") { location.replace("/partners/"); return; } if (h === "#how" || h === "#faq" || h === "#tested") location.replace("/how-it-works/" + (h === "#how" ? "" : h)); };
 openFold(); window.addEventListener("hashchange", openFold);
 setTimeout(() => { for (const id of ["stOpen", "stTotal", "stFee"]) if (!$(id).textContent) $(id).textContent = "–"; }, 20000);
@@ -2443,7 +2450,7 @@ if (WANT_TOK) {
   // The example on the home page also sends both amounts (&give=usdc|token&usdc=1000&tokens=0.25). They're typed into the
   // form and nothing more: the person checks them, and every check the form makes still runs.
   const q = new URLSearchParams(location.search), num = (k) => (/^\d{1,9}(\.\d{1,18})?$/.test(q.get(k) || "") && Number(q.get(k)) > 0 ? q.get(k) : null), u = num("usdc"), t = num("tokens"), side = q.get("give");
-  if (u && t && (side === "usdc" || side === "token") && !LEGACY_V2) {
+  if (u && t && (side === "usdc" || side === "token") && !LEGACY) {
     if (mode !== side) setMode(side);
     $("giveIn").value = side === "usdc" ? u : t; $("wantIn").value = side === "usdc" ? t : u;
   }
@@ -2457,8 +2464,9 @@ function arrivedWithToken() {
   else if (!location.hash) setTab("create");
 }
 
-if (LEGACY_V2) {
+if (LEGACY) {
   $("legacyBanner").hidden = false;
+  if (NET === "testnet") $("legacyBanner").innerHTML = '<strong>Older testnet contract (v1).</strong> Fill or cancel the offers left on it here. New ones are on the <a href="/desk/">testnet desk</a>.';
   document.querySelector('.dtabs [data-go="create"]').remove();
   document.querySelector(".panel.create").style.display = "none";
   document.querySelector(".grid").style.gridTemplateColumns = "minmax(0,1fr)"; // no form here, so the offers take the full width

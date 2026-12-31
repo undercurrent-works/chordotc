@@ -16,6 +16,28 @@
   });
 })();
 
+// Testnet mode (?net=testnet): Home, the desk and Crescent all have one. Links between them keep it, so a whole demo stays on
+// testnet, and Home and Crescent get a strip that says so (the desk has its own).
+(function () {
+  if (!/[?&]net=testnet(&|$)/.test(location.search)) return;
+  var KEEP = /^\/((es|pt|zh-hans|zh-hant|desk|crescent|cadence|partners)\/)?$/;
+  function fix(a) {
+    var h = a && a.getAttribute("href"), u; if (!h || a.dataset.keep) return;
+    try { u = new URL(h, location.href); } catch (e) { return; }
+    if (u.origin !== location.origin) return;
+    if (u.pathname === "/v1/" || u.pathname === "/v2/") { a.setAttribute("href", "/desk/?net=testnet&legacy=v1"); return; }
+    if (KEEP.test(u.pathname) && !u.searchParams.has("net")) { u.searchParams.set("net", "testnet"); a.setAttribute("href", u.pathname + u.search + u.hash); }
+  }
+  document.querySelectorAll("a[href]").forEach(fix);
+  ["pointerdown", "focusin"].forEach(function (ev) { document.addEventListener(ev, function (e) { fix(e.target.closest && e.target.closest("a[href]")); }, true); }); // links added later
+  var head = document.querySelector("header.suite"), p = location.pathname;
+  if (!head || !(/\/crescent\/$/.test(p) || /^\/((es|pt|zh-hans|zh-hant)\/)?$/.test(p))) return;
+  var d = document.createElement("div"); d.className = "tnet";
+  // Leaving from a payment request goes to a blank page: a test request must never turn into a real one.
+  d.innerHTML = "<b>Testnet.</b> Free test tokens, no real money. <a data-keep=\"1\" href=\"" + (p === "/crescent/" ? "/crescent/" : p) + "\">Leave testnet</a>";
+  head.insertAdjacentElement("afterend", d);
+})();
+
 // Email icon: a computer with no mail app set up does nothing on a mailto link, so open a small chooser instead.
 (function () {
   var ADDR = "hello@chordotc.com", dlg = null;
