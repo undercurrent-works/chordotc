@@ -39,6 +39,9 @@ header.suite a.scta:hover{filter:brightness(1.06)}
   .smgrp.lang-pick{grid-column:1/-1;grid-row:1;border-bottom:1px solid rgba(217,180,90,.1)}.smgrp.g-desk{grid-row:2}.smgrp.g-old{grid-row:3}
   .smsoc{grid-row:4;border-top:1px solid rgba(217,180,90,.1)}
 }
+.smgrp a.mi{display:grid;grid-template-columns:18px minmax(0,1fr);column-gap:10px;align-items:start}.mi svg{width:18px;height:18px;margin-top:1px;fill:none;stroke:var(--gold,#d9b45a);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.mi small{display:none}
+@media (max-width:760px){.smgrp a.mi{grid-template-columns:15px minmax(0,1fr);column-gap:7px;padding:5px 4px 5px 8px;font-size:13.5px}.smgrp .mi svg{width:15px;height:15px}}
+@media (min-width:960px){.smgrp a.mi{padding-top:6px;padding-bottom:6px;min-height:0}.mi small{display:block;grid-column:2;font-size:12.5px;line-height:1.35;color:var(--muted,#b9b3a4)}}
 .sbottom{display:none}
 /* Payers opening a Crescent link only see the payment, not the suite tabs. */
 body:has(#payView:not([hidden])) .stabs,body:has(#payView:not([hidden])) .sbottom{display:none!important}
