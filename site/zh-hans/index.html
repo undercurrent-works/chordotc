@@ -8,6 +8,7 @@
 <meta name="description" content="在 Circle 的 Arc 网络上，以你设定的价格，点对点用 USDC 交易 EURC、黄金（XAUm）、cirBTC 和 Arc 代币。任何钱包都能用，无需注册，零滑点；在双方于同一笔交易中完成结算之前，你的资产一直留在你的钱包里。">
 <meta name="theme-color" content="#0a2a20">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="Chord"><script src="/install.js?v=1" defer></script>
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta property="og:title" content="Chord OTC · Arc 上的点对点 OTC">
 <meta property="og:site_name" content="Chord OTC">
@@ -133,7 +134,7 @@ footer{max-width:1320px;margin:0 auto;padding:22px 28px 40px;border-top:1px soli
 .cn{margin:10px 0 0;font-size:13px;color:var(--faint)}
 body{font-family:Inter,"PingFang SC","PingFang TC","Microsoft YaHei","Noto Sans CJK SC","Noto Sans SC",sans-serif}
 </style>
-<link rel="stylesheet" href="/suite.css?v=20261231a">
+<link rel="stylesheet" href="/suite.css?v=20270101a">
 <link rel="stylesheet" href="/home-trade.css?v=2">
 </head>
 <body>
@@ -141,10 +142,10 @@ body{font-family:Inter,"PingFang SC","PingFang TC","Microsoft YaHei","Noto Sans 
   <div class="sbrand">
     <button type="button" class="sbrandbtn" id="suiteBtn" aria-expanded="false" aria-haspopup="menu" aria-controls="suiteMenu" aria-label="Chord OTC 菜单"><img src="/logo.svg" alt=""><span>Chord <b>OTC</b></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="mopen" d="M4 7h16M4 12h16M4 17h16"/><path class="mshut" d="M6 6l12 12M18 6 6 18"/></svg></button>
     <div class="smenu" id="suiteMenu" role="menu" hidden>
-      <div class="smgrp"><b>OTC 交易台</b><a href="/zh-hans/">Chord OTC 是什么？</a><a href="/desk/#offers">当前报价</a><a href="/desk/#create">创建报价</a><a href="/try/">在测试网免费试用</a><a href="/guides/otc-on-arc/">如何在 Arc 上做 OTC 交易（英文）</a></div>
-      <div class="smgrp"><b>信任</b><a href="/how-it-works/">运作方式（英文）</a><a href="/how-it-works/#tested">测试方式（英文）</a><a href="https://github.com/undercurrent-works/chordotc/blob/main/SECURITY_REVIEW.md" target="_blank" rel="noopener">安全审查（英文）</a><a href="/how-it-works/#faq">常见问题（英文）</a><a href="/partners/">合作伙伴</a><a href="/roadmap/">路线图</a></div>
-      <div class="smgrp"><b>旧版报价</b><a href="/v2/">v2 报价（v2.1 升级之前）</a><a href="/v1/">v1 报价（最初的托管合约）</a></div>
-      <div class="smgrp"><b>应用</b><a href="/crescent/">Crescent：收款链接和发票</a><a href="/crescent/swap/">在 Arc 上兑换代币（英文）</a><a href="/cadence/">Cadence：给 AI 助手的 Arc 数据</a><a href="/riptide/" target="_blank" rel="noopener">Riptide：Arc 市场监控</a></div>
+      <div class="smgrp g-desk"><b>OTC 交易台</b><a href="/zh-hans/">Chord OTC 是什么？</a><a href="/desk/#offers">当前报价</a><a href="/desk/#create">创建报价</a><a href="/try/">在测试网免费试用</a><a href="/guides/otc-on-arc/">如何在 Arc 上做 OTC 交易（英文）</a></div>
+      <div class="smgrp g-trust"><b>信任</b><a href="/how-it-works/">运作方式（英文）</a><a href="/how-it-works/#tested">测试方式（英文）</a><a href="https://github.com/undercurrent-works/chordotc/blob/main/SECURITY_REVIEW.md" target="_blank" rel="noopener">安全审查（英文）</a><a href="/how-it-works/#faq">常见问题（英文）</a><a href="/partners/">合作伙伴</a><a href="/roadmap/">路线图</a></div>
+      <div class="smgrp g-old"><b>旧版报价</b><a href="/v2/">v2 报价（v2.1 升级之前）</a><a href="/v1/">v1 报价（最初的托管合约）</a></div>
+      <div class="smgrp g-apps"><b>应用</b><a href="/crescent/">Crescent：收款链接和发票</a><a href="/crescent/swap/">在 Arc 上兑换代币（英文）</a><a href="/cadence/">Cadence：给 AI 助手的 Arc 数据</a><a href="/riptide/" target="_blank" rel="noopener">Riptide：Arc 市场监控</a></div>
       <div class="smsoc"><a href="https://x.com/chordotc" target="_blank" rel="noopener" aria-label="Chord OTC on X"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a><a href="https://github.com/undercurrent-works/chordotc" target="_blank" rel="noopener" aria-label="Source on GitHub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4 1.5-4-2-6-2.5m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg></a><a href="mailto:hello@chordotc.com" aria-label="Email hello@chordotc.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg></a></div>
     </div>
   </div>
@@ -265,6 +266,6 @@ if (Date.now() >= Date.UTC(2027, 0, 1)) document.getElementById("feeNote").inner
 })();
 </script>
 <script src="/home-trade.js?v=2"></script>
-<script src="/suite.js?v=20261231a" defer></script>
+<script src="/suite.js?v=20270101a" defer></script>
 </body>
 </html>
