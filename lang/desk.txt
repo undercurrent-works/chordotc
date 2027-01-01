@@ -1,0 +1,510 @@
+# The desk in Spanish, Portuguese and Chinese. English | Spanish | Portuguese | Chinese. Then run: node lang/build.mjs
+# {n} {m} {k}: a number. {s}: a token symbol. {i}: offer numbers such as #3, #7. {w}: a short wallet address. {a} {b}: anything within a sentence. {A} {B} {E}: a phrase that is translated too. "Open@stat": the word Open in the figures at the top.
+# Traditional Chinese is made from the last column.
+
+## Header and menu
+OTC desk | Mesa OTC | Mesa OTC | OTC 交易台
+What is Chord OTC? | ¿Qué es Chord OTC? | O que é a Chord OTC? | Chord OTC 是什么？
+Open offers | Ofertas abiertas | Ofertas abertas | 当前报价
+Create an offer | Crear una oferta | Criar uma oferta | 创建报价
+Try it free on testnet | Pruébalo gratis en testnet | Teste grátis na testnet | 在测试网免费试用
+How to trade OTC on Arc | Cómo operar OTC en Arc | Como negociar OTC na Arc | 如何在 Arc 上做 OTC 交易（英文）
+Trust | Confianza | Confiança | 信任
+How it works | Cómo funciona (en inglés) | Como funciona (em inglês) | 运作方式（英文）
+How it's tested | Cómo se prueba (en inglés) | Como é testado (em inglês) | 测试方式（英文）
+Security review | Revisión de seguridad (en inglés) | Revisão de segurança (em inglês) | 安全审查（英文）
+Questions | Preguntas (en inglés) | Perguntas (em inglês) | 常见问题（英文）
+What shipped, with proof | Lo que ya está hecho (en inglés) | O que já foi entregue (em inglês) | 已完成的工作（英文）
+Partners | Socios | Parceiros | 合作伙伴
+Roadmap | Hoja de ruta | Roadmap | 路线图
+Older offers | Ofertas anteriores | Ofertas antigas | 旧版报价
+v2 offers (before the v2.1 upgrade) | Ofertas v2 (antes de la v2.1) | Ofertas v2 (antes da v2.1) | v2 报价（v2.1 升级之前）
+v1 offers (the original escrow) | Ofertas v1 (el escrow original) | Ofertas v1 (o escrow original) | v1 报价（最初的托管合约）
+Apps | Apps | Apps | 应用
+Crescent: payment links and invoices | Crescent: enlaces de pago y facturas | Crescent: links de pagamento e faturas | Crescent：收款链接和发票
+Swap tokens on Arc | Cambiar tokens en Arc (en inglés) | Trocar tokens na Arc (em inglês) | 在 Arc 上兑换代币（英文）
+Cadence: Arc data for AI agents | Cadence: datos de Arc para agentes de IA | Cadence: dados da Arc para agentes de IA | Cadence：给 AI 助手的 Arc 数据
+Riptide: Arc market monitor | Riptide: monitor del mercado de Arc | Riptide: monitor do mercado da Arc | Riptide：Arc 市场监控
+Home | Inicio | Início | 首页
+Desk | Mesa | Mesa | 交易台
+Chord OTC menu | Menú de Chord OTC | Menu da Chord OTC | Chord OTC 菜单
+Connecting… | Conectando… | Conectando… | 正在连接…
+Block {n} | Bloque {n} | Bloco {n} | 区块 {n}
+RPC unreachable | Sin conexión con Arc | Sem conexão com a Arc | 无法连接 Arc
+Switch to {a} | Cambiar a {a} | Mudar para {a} | 切换到 {a}
+Connect wallet@small | Conectar | Conectar | 连接钱包
+Connect wallet | Conectar billetera | Conectar carteira | 连接钱包
+Browser wallet | Billetera del navegador | Carteira do navegador | 浏览器钱包
+MetaMask, Rabby and other extensions | MetaMask, Rabby y otras extensiones | MetaMask, Rabby e outras extensões | MetaMask、Rabby 等扩展程序
+Scan with a phone wallet, or pick from 300+ wallets | Escanea con una billetera del teléfono o elige entre más de 300 | Escaneie com uma carteira do celular ou escolha entre mais de 300 | 用手机钱包扫码，或从 300 多个钱包中选择
+Disconnect | Desconectar | Desconectar | 断开连接
+This page forgets your wallet until you connect again | Esta página olvida tu billetera hasta que vuelvas a conectarla | Esta página esquece sua carteira até você conectar de novo | 在你重新连接之前，本页不再记住你的钱包
+Close | Cerrar | Fechar | 关闭
+
+## Banners
+Previous contract (v2). | Contrato anterior (v2). | Contrato anterior (v2). | 旧合约（v2）。
+Fill or cancel offers made before the upgrade here. New offers are made on | Aquí puedes tomar o cancelar las ofertas creadas antes de la actualización. Las nuevas se crean en | Aqui você pode aceitar ou cancelar ofertas criadas antes da atualização. As novas são criadas | 在这里可以成交或取消升级前创建的报价。新报价请在
+the main desk | la mesa principal | na mesa principal | 主交易台
+main desk | la mesa principal | na mesa principal | 主交易台
+. Offers from the original escrow are on the | . Las ofertas del escrow original están en la | . As ofertas do escrow original estão na | 创建。最初托管合约的报价在
+v1 page | página v1 | página v1 | v1 页面
+Older testnet contract (v1). | Contrato anterior de testnet (v1). | Contrato antigo da testnet (v1). | 旧的测试网合约（v1）。
+Fill or cancel the offers left on it here. New ones are on the | Aquí puedes tomar o cancelar las ofertas que quedan en él. Las nuevas están en la | Aqui você pode aceitar ou cancelar as ofertas que restam nele. As novas estão na | 在这里可以成交或取消其中剩下的报价。新报价在
+testnet desk | mesa de testnet | mesa da testnet | 测试网交易台
+Not available in your region. | No disponible en tu región. | Não disponível na sua região. | 你所在的地区不可用。
+Chord OTC isn't offered in the US, the UK, mainland China, Cuba, Iran, North Korea or Syria, so creating and filling offers is switched off. You can still browse, and cancel any offers of your own. | Chord OTC no se ofrece en EE. UU., el Reino Unido, China continental, Cuba, Irán, Corea del Norte ni Siria, así que no se pueden crear ni tomar ofertas. Puedes seguir mirando y cancelar tus propias ofertas. | A Chord OTC não é oferecida nos EUA, no Reino Unido, na China continental, em Cuba, no Irã, na Coreia do Norte nem na Síria, por isso não é possível criar nem aceitar ofertas. Você ainda pode navegar e cancelar as suas próprias ofertas. | Chord OTC 不向美国、英国、中国大陆、古巴、伊朗、朝鲜和叙利亚提供服务，因此无法创建或成交报价。你仍可浏览，并取消自己的报价。
+Why | Por qué (en inglés) | Por quê (em inglês) | 原因（英文）
+Beta | Beta | Beta | 测试版
+· unaudited · not for the US, UK or mainland China · | · sin auditar · no disponible en EE. UU., Reino Unido ni China continental · | · sem auditoria · não disponível nos EUA, Reino Unido nem China continental · | · 未经审计 · 不向美国、英国和中国大陆提供服务 ·
+More | Más | Mais | 更多
+Less | Menos | Menos | 收起
+Beta. | Beta. | Beta. | 测试版。
+January: the first 5 trades of 1,000 USDC or more get their fee back. | Enero: las primeras 5 operaciones de 1,000 USDC o más recuperan la comisión. | Janeiro: as primeiras 5 negociações de 1,000 USDC ou mais recebem a taxa de volta. | 一月：前 5 笔 1,000 USDC 或以上的交易将退还手续费。
+Rules | Reglas (en inglés) | Regras (em inglês) | 规则（英文）
+Unaudited contracts, per-offer limits. Trade only what you can afford to lose. Not for persons in the US, the UK or mainland China (create and fill are switched off there). | Contratos sin auditar, con límites por oferta. Opera solo con lo que puedas permitirte perder. No disponible para personas de EE. UU., el Reino Unido ni China continental (allí no se pueden crear ni tomar ofertas). | Contratos sem auditoria, com limites por oferta. Negocie apenas o que você pode perder. Não disponível para pessoas dos EUA, do Reino Unido nem da China continental (lá não é possível criar nem aceitar ofertas). | 合约尚未经过审计，每个报价有金额上限。只用你能承受损失的资金交易。不向美国、英国或中国大陆的用户提供服务（在这些地区无法创建或成交报价）。
+Practise on testnet | Practica en testnet | Pratique na testnet | 在测试网练习
+Guide | Guía | Guia | 指南（英文）
+Testnet. | Testnet. | Testnet. | 测试网。
+The same contract as the live desk, with test tokens that have no value. Get test USDC, EURC and cirBTC from | El mismo contrato que la mesa real, con tokens de prueba sin valor. Consigue USDC, EURC y cirBTC de prueba en el | O mesmo contrato da mesa real, com tokens de teste sem valor. Pegue USDC, EURC e cirBTC de teste no | 与正式交易台使用相同的合约，但测试代币没有价值。测试用的 USDC、EURC 和 cirBTC 可以从这里领取：
+Circle's faucet | faucet de Circle | faucet da Circle | Circle 水龙头
+Open the live desk | Abrir la mesa real | Abrir a mesa real | 打开正式交易台
+
+## Top of the desk
+Fixed price, wallet to wallet, settles in USDC on Arc | Precio fijo, de billetera a billetera, se liquida en USDC en Arc | Preço fixo, de carteira para carteira, liquidado em USDC na Arc | 固定价格，钱包对钱包，在 Arc 上以 USDC 结算
+Contract ↗ | Contrato ↗ | Contrato ↗ | 合约 ↗
+Open@stat | Abiertas | Abertas | 当前
+Total@stat | Total | Total | 总数
+Fee@stat | Comisión | Taxa | 手续费
+Market rates | Precios de mercado | Preços de mercado | 市场价
+USD, mid price | USD, precio medio | USD, preço médio | 美元，中间价
+Hide ▴ | Ocultar ▴ | Ocultar ▴ | 收起 ▴
+Show ▾ | Mostrar ▾ | Mostrar ▾ | 展开 ▾
+{a}: mid price from {A}, in USD. | {a}: precio medio en USD (fuente: {A}). | {a}: preço médio em USD (fonte: {A}). | {a}：来自 {A} 的中间价，以美元计。
+Tap to make an offer. | Toca para crear una oferta. | Toque para criar uma oferta. | 点按即可创建报价。
+ECB daily rate | tipo diario del BCE | taxa diária do BCE | 欧洲央行每日汇率
+Desk sections | Secciones de la mesa | Seções da mesa | 交易台分区
+Offers | Ofertas | Ofertas | 报价
+Create | Crear | Criar | 创建
+My offers | Mis ofertas | Minhas ofertas | 我的报价
+
+## The list of offers
+Request a quote | Pedir un precio | Pedir uma cotação | 询价
+Refresh | Actualizar | Atualizar | 刷新
+Side | Lado | Lado | 方向
+Amount | Cantidad | Quantidade | 数量
+For | Por | Por | 换取
+Price | Precio | Preço | 价格
+in USDC | en USDC | em USDC | 以 USDC 计
+Maker | Creador | Criador | 报价方
+Expires | Caduca | Expira | 有效期
+expired | caducada | expirada | 已过期
+{n}m | {n} min | {n} min | {n} 分钟
+{n}h | {n} h | {n} h | {n} 小时
+{n}d | {n} d | {n} d | {n} 天
+Reading offers from {a}… | Leyendo ofertas de {a}… | Lendo ofertas da {a}… | 正在从 {a} 读取报价…
+Couldn't read offers from {a} ({b}). | No se pudieron leer las ofertas de {a} ({b}). | Não foi possível ler as ofertas da {a} ({b}). | 无法从 {a} 读取报价（{b}）。
+No open offers left on this contract. New offers are on the | No quedan ofertas abiertas en este contrato. Las nuevas están en | Não há mais ofertas abertas neste contrato. As novas estão | 这个合约上没有剩余的报价。新报价在
+No open offers right now. | Ahora no hay ofertas abiertas. | Não há ofertas abertas agora. | 目前没有报价。
+Create the first one → | Crea la primera → | Crie a primeira → | 创建第一个 →
+Hide the ones you can't fill | Ocultar las que no puedes tomar | Ocultar as que você não pode aceitar | 隐藏无法成交的报价
+Show {n} you can't fill right now | Mostrar {n} que no puedes tomar ahora | Mostrar {n} que você não pode aceitar agora | 显示 {n} 个目前无法成交的报价
+Show {n} more ({m} left) | Mostrar {n} más (quedan {m}) | Mostrar mais {n} (restam {m}) | 再显示 {n} 个（还剩 {m} 个）
+Nothing you can fill matches this. | Ninguna oferta que puedas tomar coincide. | Nenhuma oferta que você possa aceitar corresponde. | 没有符合条件且可成交的报价。
+No open offers match this. | Ninguna oferta abierta coincide. | Nenhuma oferta aberta corresponde. | 没有符合条件的报价。
+Show all tokens | Mostrar todos los tokens | Mostrar todos os tokens | 显示所有代币
+Show buy and sell | Mostrar compra y venta | Mostrar compra e venda | 显示买入和卖出
+Offer in a token the desk can't read or doesn't support ( | Oferta con un token que la mesa no puede leer o no admite ( | Oferta com um token que a mesa não consegue ler ou não aceita ( | 该报价的代币无法读取或不受支持（
+). It can't be filled here. | ). No se puede tomar aquí. | ). Não pode ser aceita aqui. | ），无法在这里成交。
+This offer couldn't be shown. | No se pudo mostrar esta oferta. | Não foi possível mostrar esta oferta. | 无法显示此报价。
+Copy link | Copiar enlace | Copiar link | 复制链接
+Copy a link to this offer | Copiar un enlace a esta oferta | Copiar um link para esta oferta | 复制此报价的链接
+Not in your region | No en tu región | Não na sua região | 你所在地区不可用
+Chord OTC isn't available in your region. | Chord OTC no está disponible en tu región. | A Chord OTC não está disponível na sua região. | Chord OTC 在你所在的地区不可用。
+Blocked | Bloqueada | Bloqueada | 已屏蔽
+The maker's wallet is on a sanctions list. | La billetera del creador está en una lista de sanciones. | A carteira do criador está em uma lista de sanções. | 报价方的钱包在制裁名单上。
+Not fillable | No disponible | Indisponível | 无法成交
+The maker no longer has the funds or approval for this offer, so a fill would fail. | El creador ya no tiene los fondos o la aprobación para esta oferta, así que la operación fallaría. | O criador não tem mais os fundos ou a aprovação para esta oferta, então a operação falharia. | 报价方已没有足够的资金或授权，因此成交会失败。
+It comes back if they top up. | Vuelve si repone los fondos. | Ela volta se ele repuser os fundos. | 补足后会恢复。
+Private | Privada | Privada | 私密
+private | privada | privada | 私密
+Accept | Aceptar | Aceitar | 接受
+Counter | Contraoferta | Contraproposta | 还价
+Propose your own price to this maker | Propón tu propio precio a este creador | Proponha o seu próprio preço a este criador | 向该报价方提出你的价格
+Fill | Tomar | Aceitar | 成交
+Cancel | Cancelar | Cancelar | 取消
+Buying | Comprando | Comprando | 正在买入
+Selling | Vendiendo | Vendendo | 正在卖出
+You sell | Vendes | Você vende | 你卖出
+You buy | Compras | Você compra | 你买入
+You give {s} and get USDC | Das {s} y recibes USDC | Você dá {s} e recebe USDC | 你付出 {s}，得到 USDC
+You pay USDC and get {s} | Pagas USDC y recibes {s} | Você paga USDC e recebe {s} | 你支付 USDC，得到 {s}
+{n} USDC per {s} | {n} USDC por {s} | {n} USDC por {s} | 每 {s} {n} USDC
+Market {n} USD ({A}) | Mercado {n} USD ({A}) | Mercado {n} USD ({A}) | 市场价 {n} 美元（{A}）
+at market | a precio de mercado | a preço de mercado | 等于市场价
+{n}% vs market | {n}% vs. mercado | {n}% vs. mercado | 较市场价 {n}%
+See {a} on the explorer | Ver {a} en el explorador | Ver {a} no explorador | 在浏览器中查看 {a}
+Filter by token | Filtrar por token | Filtrar por token | 按代币筛选
+Search tokens | Buscar tokens | Buscar tokens | 搜索代币
+Buy or sell | Comprar o vender | Comprar ou vender | 买入或卖出
+All | Todas | Todas | 全部
+Buy | Comprar | Comprar | 买入
+Sell | Vender | Vender | 卖出
+Sort by | Ordenar por | Ordenar por | 排序
+Sort offers | Ordenar ofertas | Ordenar ofertas | 排序报价
+Best price | Mejor precio | Melhor preço | 最优价格
+Newest | Más recientes | Mais recentes | 最新
+Largest | Mayores | Maiores | 金额最大
+Ending soon | Terminan pronto | Terminam em breve | 即将到期
+All tokens | Todos los tokens | Todos os tokens | 所有代币
+unlisted | sin listar | não listado | 未收录
+No open offers for "{a}". | No hay ofertas abiertas para «{a}». | Não há ofertas abertas para “{a}”. | 没有“{a}”的报价。
+
+## Token warnings
+no admin code | sin código de admin | sem código de admin | 无管理员代码
+imitation? | ¿imitación? | imitação? | 仿冒？
+⚠ {n} risk | ⚠ {n} riesgo | ⚠ {n} risco | ⚠ {n} 项风险
+⚠ {n} risks | ⚠ {n} riesgos | ⚠ {n} riscos | ⚠ {n} 项风险
+Code check only: not upgradeable, no mint, pause, block or tax functions found. | Solo revisión del código: no es actualizable y no tiene funciones para emitir, pausar, bloquear ni cobrar impuestos. | Apenas verificação do código: não é atualizável e não tem funções para emitir, pausar, bloquear nem cobrar taxas. | 仅检查代码：不可升级，未发现增发、暂停、封锁或收税功能。
+This says nothing about whether the token is real or worth anything. | Esto no dice si el token es real ni si vale algo. | Isso não diz se o token é verdadeiro nem se vale alguma coisa. | 这不代表代币是真的，也不代表它有价值。
+Not confirmed as Variational's VAR. | No está confirmado como el VAR de Variational. | Não confirmado como o VAR da Variational. | 未确认是 Variational 的 VAR。
+Any contract can use any name: get the official address from Variational's own docs. | Cualquier contrato puede usar cualquier nombre: consulta la dirección oficial en la documentación de Variational. | Qualquer contrato pode usar qualquer nome: veja o endereço oficial na documentação da Variational. | 任何合约都可以用任何名称：请从 Variational 官方文档获取正式地址。
+Not a listed token, but its name looks like one (or uses unusual characters). | No es un token listado, pero su nombre se parece a uno (o usa caracteres raros). | Não é um token listado, mas o nome parece com o de um (ou usa caracteres incomuns). | 不是已收录的代币，但名称很像（或使用了不常见的字符）。
+Any contract can use any name. | Cualquier contrato puede usar cualquier nombre. | Qualquer contrato pode usar qualquer nome. | 任何合约都可以用任何名称。
+Check the address. | Comprueba la dirección. | Confira o endereço. | 请核对地址。
+Not on the desk's token list. | No está en la lista de tokens de la mesa. | Não está na lista de tokens da mesa. | 不在交易台的代币列表中。
+Check the contract address before trading. | Comprueba la dirección del contrato antes de operar. | Confira o endereço do contrato antes de negociar. | 交易前请核对合约地址。
+Checking this token's code… | Revisando el código de este token… | Verificando o código deste token… | 正在检查此代币的代码…
+Couldn't check this token's code just now. | No se pudo revisar el código de este token ahora. | Não foi possível verificar o código deste token agora. | 暂时无法检查此代币的代码。
+Unlisted token. | Token sin listar. | Token não listado. | 未收录的代币。
+Its code isn't upgradeable and has no mint, pause, block or tax functions, but that says nothing about whether it's real or worth anything. | Su código no es actualizable y no tiene funciones para emitir, pausar, bloquear ni cobrar impuestos, pero eso no dice si es real ni si vale algo. | O código não é atualizável e não tem funções para emitir, pausar, bloquear nem cobrar taxas, mas isso não diz se ele é verdadeiro nem se vale alguma coisa. | 它的代码不可升级，也没有增发、暂停、封锁或收税功能，但这不代表它是真的或有价值。
+Check the contract address. | Comprueba la dirección del contrato. | Confira o endereço do contrato. | 请核对合约地址。
+Before you trade this token: | Antes de operar con este token: | Antes de negociar este token: | 交易此代币之前：
+no contract at this address | no hay ningún contrato en esta dirección | não há contrato neste endereço | 此地址没有合约
+upgradeable: its code can be replaced | actualizable: su código se puede reemplazar | atualizável: o código pode ser substituído | 可升级：其代码可以被替换
+a proxy whose real code couldn't be read, so nobody can say what it does | un proxy cuyo código real no se pudo leer, así que nadie puede decir qué hace | um proxy cujo código real não pôde ser lido, então ninguém pode dizer o que ele faz | 代理合约，无法读取其真实代码，因此没人能说清它的作用
+the owner can mint new tokens | el dueño puede emitir tokens nuevos | o dono pode emitir novos tokens | 所有者可以增发代币
+the owner can block wallets | el dueño puede bloquear billeteras | o dono pode bloquear carteiras | 所有者可以封锁钱包
+the owner can pause transfers | el dueño puede pausar las transferencias | o dono pode pausar as transferências | 所有者可以暂停转账
+the owner can change a transfer tax | el dueño puede cambiar un impuesto de transferencia | o dono pode mudar uma taxa de transferência | 所有者可以更改转账税
+the owner can cap wallet sizes | el dueño puede limitar cuánto tiene cada billetera | o dono pode limitar quanto cada carteira tem | 所有者可以限制钱包持有量
+the owner can switch trading off | el dueño puede desactivar las operaciones | o dono pode desligar as negociações | 所有者可以关闭交易
+charges a transfer tax, so a Chord trade with it will fail | cobra un impuesto por transferencia, así que una operación en Chord con él fallará | cobra uma taxa por transferência, então uma negociação na Chord com ele vai falhar | 收取转账税，因此用它在 Chord 交易会失败
+
+## My offers
+Connect a wallet to see your offers. | Conecta una billetera para ver tus ofertas. | Conecte uma carteira para ver suas ofertas. | 连接钱包以查看你的报价。
+You have no offers yet. | Aún no tienes ofertas. | Você ainda não tem ofertas. | 你还没有报价。
+Offers for you ({n}) | Ofertas para ti ({n}) | Ofertas para você ({n}) | 给你的报价（{n}）
+Quotes, counter-offers and private offers only you can accept. They expire on their own if you don't. | Precios, contraofertas y ofertas privadas que solo tú puedes aceptar. Si no lo haces, caducan solas. | Cotações, contrapropostas e ofertas privadas que só você pode aceitar. Se não aceitar, elas expiram sozinhas. | 只有你可以接受的报价、还价和私密报价。如果不接受，它们会自动过期。
+Couldn't read this offer's token just now | No se pudo leer el token de esta oferta ahora | Não foi possível ler o token desta oferta agora | 暂时无法读取此报价的代币
+Offer in an unsupported token | Oferta con un token no admitido | Oferta com um token não aceito | 该报价的代币不受支持
+Private for {a}, expires in {E}. | Privada para {a}, caduca en {E}. | Privada para {a}, expira em {E}. | 仅限 {a}，{E}后过期。
+Private for {a}. | Privada para {a}. | Privada para {a}. | 仅限 {a}。
+Open | Abierta | Aberta | 有效
+Expired | Caducada | Expirada | 已过期
+Expired. | Caducada. | Expirada. | 已过期。
+Cancel it to free the balance it still counts | Cancélala para liberar el saldo que aún tiene contado | Cancele para liberar o saldo que ela ainda conta | 取消它以释放仍被计入的余额
+Open, but not fillable right now. | Abierta, pero ahora no se puede tomar. | Aberta, mas não pode ser aceita agora. | 有效，但目前无法成交。
+Cancel it if you no longer want it: it becomes fillable again at this price if your balance and approval come back, including if someone else sends you the difference | Cancélala si ya no la quieres: volverá a poder tomarse a este precio si recuperas el saldo y la aprobación, incluso si otra persona te envía la diferencia | Cancele se não a quiser mais: ela volta a poder ser aceita por este preço se o saldo e a aprovação voltarem, mesmo que outra pessoa envie a diferença para você | 如果不再需要，请取消它：一旦你的余额和授权恢复（包括别人把差额转给你），它就能再次以此价格成交
+None | Ninguno | Nenhum | 无
+Filled | Completada | Concluída | 已成交
+Cancelled | Cancelada | Cancelada | 已取消
+for | por | por | 换
+Link | Enlace | Link | 链接
+{w} gives {b} | {w} da {b} | {w} dá {b} | {w} 付出 {b}
+same price as your {i} | mismo precio que tu {i} | mesmo preço que a sua {i} | 与你的 {i} 价格相同
+{n}% above your {i} | {n}% por encima de tu {i} | {n}% acima da sua {i} | 比你的 {i} 高 {n}%
+{n}% below your {i} | {n}% por debajo de tu {i} | {n}% abaixo da sua {i} | 比你的 {i} 低 {n}%
+expires in {E} | caduca en {E} | expira em {E} | {E}后过期
+{n} new offers for you. | {n} ofertas nuevas para ti. | {n} novas ofertas para você. | 有 {n} 个给你的新报价。
+Tap to see them. | Toca para verlas. | Toque para ver. | 点按查看。
+New offer for you, {i}: {a} for {b}. | Oferta nueva para ti, {i}: {a} por {b}. | Nova oferta para você, {i}: {a} por {b}. | 给你的新报价 {i}：{a} 换 {b}。
+Tap to see it. | Toca para verla. | Toque para ver. | 点按查看。
+
+## Create an offer
+Create offer | Crear oferta | Criar oferta | 创建报价
+What you give | Lo que das | O que você dá | 你付出什么
+I give USDC | Doy USDC | Dou USDC | 我付出 USDC
+I give token | Doy un token | Dou um token | 我付出代币
+Token | Token | Token | 代币
+Choose a token | Elige un token | Escolha um token | 选择代币
+Other token (address below) | Otro token (dirección abajo) | Outro token (endereço abaixo) | 其他代币（地址见下）
+Or any token by address | O cualquier token por su dirección | Ou qualquer token pelo endereço | 或按地址填写任何代币
+Stablecoins | Stablecoins | Stablecoins | 稳定币
+Commodities | Materias primas | Commodities | 大宗商品
+Tokens | Tokens | Tokens | 代币
+You give | Das | Você dá | 你付出
+You want | Quieres | Você quer | 你想要
+Fill at market | Usar precio de mercado | Usar preço de mercado | 按市场价填写
+Price −1% | Precio −1% | Preço −1% | 价格 −1%
+Price +1% | Precio +1% | Preço +1% | 价格 +1%
+Lower the price of the token by 1% | Bajar el precio del token un 1% | Baixar o preço do token em 1% | 将代币价格降低 1%
+Raise the price of the token by 1% | Subir el precio del token un 1% | Subir o preço do token em 1% | 将代币价格提高 1%
+Type one amount first. | Escribe primero una cantidad. | Digite primeiro um valor. | 请先输入一个数量。
+Market rate: 1 {s} = | Precio de mercado: 1 {s} = | Preço de mercado: 1 {s} = | 市场价：1 {s} =
++1% = you ask for less {s} (fills faster) | +1% = pides menos {s} (se toma antes) | +1% = você pede menos {s} (aceitam mais rápido) | +1% = 你要的 {s} 更少（更快成交）
+−1% = you ask for more {s} | −1% = pides más {s} | −1% = você pede mais {s} | −1% = 你要的 {s} 更多
++1% = you ask for more USDC | +1% = pides más USDC | +1% = você pede mais USDC | +1% = 你要的 USDC 更多
+−1% = you ask for less USDC (fills faster) | −1% = pides menos USDC (se toma antes) | −1% = você pede menos USDC (aceitam mais rápido) | −1% = 你要的 USDC 更少（更快成交）
+Options | Opciones | Opções | 选项
+Private taker (optional) | Contraparte privada (opcional) | Contraparte privada (opcional) | 指定成交方（可选）
+0x… (blank = anyone) | 0x… (vacío = cualquiera) | 0x… (vazio = qualquer um) | 0x…（留空 = 任何人）
+In 1 hour | En 1 hora | Em 1 hora | 1 小时后
+In 24 hours | En 24 horas | Em 24 horas | 24 小时后
+In 7 days | En 7 días | Em 7 dias | 7 天后
+In 30 days | En 30 días | Em 30 dias | 30 天后
+Never (cancel it yourself) | Nunca (la cancelas tú) | Nunca (você cancela) | 永不（由你取消）
+Market | Mercado | Mercado | 市场价
+Arc pools | Pools de Arc | Pools da Arc | Arc 流动性池
+What $1,000 of this token costs or fetches on Arc's Uniswap pools right now, from Riptide | Lo que cuestan o dan ahora $1,000 de este token en los pools de Uniswap en Arc, según Riptide | Quanto custam ou rendem agora $1,000 deste token nos pools da Uniswap na Arc, segundo o Riptide | 目前在 Arc 的 Uniswap 池中买入或卖出价值 $1,000 的此代币的价格，数据来自 Riptide
+Fee (USDC leg) | Comisión (lado USDC) | Taxa (lado USDC) | 手续费（USDC 一侧）
+You receive | Recibes | Você recebe | 你收到
+You receive (after fee) | Recibes (tras la comisión) | Você recebe (após a taxa) | 你收到（扣除手续费后）
+Approve | Aprobar | Aprovar | 授权
+Connect wallet to create an offer | Conecta tu billetera para crear una oferta | Conecte a carteira para criar uma oferta | 连接钱包以创建报价
+{n} USDC / {s} | {n} USDC / {s} | {n} USDC / {s} | {n} USDC / {s}
+Mid price from {A}, in USD | Precio medio en USD (fuente: {A}) | Preço médio em USD (fonte: {A}) | 来自 {A} 的中间价，以美元计
+Your price is {n}% above the market price. | Tu precio está un {n}% por encima del mercado. | Seu preço está {n}% acima do mercado. | 你的价格比市场价高 {n}%。
+Your price is {n}% below the market price. | Tu precio está un {n}% por debajo del mercado. | Seu preço está {n}% abaixo do mercado. | 你的价格比市场价低 {n}%。
+Check the amounts before posting. | Comprueba las cantidades antes de publicar. | Confira os valores antes de publicar. | 发布前请核对数量。
+you beat them | los superas | você ganha deles | 你的价格更好
+they pay more | pagan más | eles pagam mais | 池子出价更高
+they're cheaper | son más baratos | eles são mais baratos | 池子更便宜
+On Arc's Uniswap pools, $1,000 of {s} buys at {n} and sells at {m} USDC (Riptide, updated every 5 minutes) | En los pools de Uniswap en Arc, $1,000 de {s} se compran a {n} y se venden a {m} USDC (Riptide, cada 5 minutos) | Nos pools da Uniswap na Arc, $1,000 de {s} são comprados a {n} e vendidos a {m} USDC (Riptide, a cada 5 minutos) | 在 Arc 的 Uniswap 池中，价值 $1,000 的 {s} 买入价 {n}、卖出价 {m} USDC（Riptide，每 5 分钟更新）
+Get test {s} (Circle faucet) ↗ | Conseguir {s} de prueba (faucet de Circle) ↗ | Pegar {s} de teste (faucet da Circle) ↗ | 领取测试 {s}（Circle 水龙头）↗
+Mint 100 test CTT to my wallet | Emitir 100 CTT de prueba a mi billetera | Emitir 100 CTT de teste para a minha carteira | 铸造 100 个测试 CTT 到我的钱包
+Not a valid address. | La dirección no es válida. | O endereço não é válido. | 地址无效。
+Pick the non-USDC token. | Elige el token que no es USDC. | Escolha o token que não é USDC. | 请选择 USDC 以外的代币。
+Couldn't read this token on {a}. | No se pudo leer este token en {a}. | Não foi possível ler este token na {a}. | 无法在 {a} 上读取此代币。
+This token reports {n} decimals, which the desk doesn't support. | Este token declara {n} decimales, y la mesa no lo admite. | Este token informa {n} casas decimais, o que a mesa não aceita. | 此代币有 {n} 位小数，交易台不支持。
+{n} decimals | {n} decimales | {n} casas decimais | {n} 位小数
+balance {n} | saldo {n} | saldo {n} | 余额 {n}
+unlisted token | token sin listar | token não listado | 未收录的代币
+warning: unlisted token with a name like a listed token | atención: token sin listar con un nombre parecido al de uno listado | atenção: token não listado com nome parecido com o de um listado | 注意：未收录的代币，名称与已收录代币相似
+Private taker is not a valid address. | La contraparte privada no es una dirección válida. | A contraparte privada não é um endereço válido. | 指定成交方的地址无效。
+The private taker can't be you. | La contraparte privada no puedes ser tú. | A contraparte privada não pode ser você. | 指定成交方不能是你自己。
+Check the amounts (too many decimals?). | Revisa las cantidades (¿demasiados decimales?). | Confira os valores (casas decimais demais?). | 请检查数量（小数位太多？）。
+You need {a} for this offer; you hold {n}. | Necesitas {a} para esta oferta; tienes {n}. | Você precisa de {a} para esta oferta; você tem {n}. | 此报价需要 {a}；你持有 {n}。
+You need {a} for this offer plus your {n} open one; you hold {m}. | Necesitas {a} para esta oferta más {n} ya abierta; tienes {m}. | Você precisa de {a} para esta oferta mais {n} já aberta; você tem {m}. | 此报价加上你已有的 {n} 个报价共需要 {a}；你持有 {m}。
+You need {a} for this offer plus your {n} open ones; you hold {m}. | Necesitas {a} para esta oferta más {n} ya abiertas; tienes {m}. | Você precisa de {a} para esta oferta mais {n} já abertas; você tem {m}. | 此报价加上你已有的 {n} 个报价共需要 {a}；你持有 {m}。
+Get more from the test faucet, or lower the amount. | Consigue más en el faucet de prueba o baja la cantidad. | Pegue mais no faucet de teste ou diminua o valor. | 从测试水龙头领取更多，或减少数量。
+Lower the amount, or top up. | Baja la cantidad o añade fondos. | Diminua o valor ou adicione fundos. | 请减少数量或补充资金。
+Approval in place. | Aprobación lista. | Aprovação feita. | 授权已完成。
+Now create the offer. | Ahora crea la oferta. | Agora crie a oferta. | 现在可以创建报价。
+Keep a little USDC spare | Guarda un poco de USDC | Guarde um pouco de USDC | 留一点 USDC 备用
+After this offer only {n} USDC of your balance is left free. | Después de esta oferta solo te quedan libres {n} USDC. | Depois desta oferta, só {n} USDC do seu saldo ficam livres. | 创建此报价后，你只剩 {n} USDC 可用。
+On Arc, gas is paid in USDC from the same balance, so your next transaction would leave this offer short and not fillable. | En Arc el gas se paga en USDC del mismo saldo, así que tu próxima transacción dejaría esta oferta sin fondos suficientes y no se podría tomar. | Na Arc, o gas é pago em USDC do mesmo saldo, então a sua próxima transação deixaria esta oferta sem fundos suficientes e ela não poderia ser aceita. | 在 Arc 上，gas 用同一余额中的 USDC 支付，因此你的下一笔交易会让此报价资金不足而无法成交。
+If that happens, anyone can make it fillable again at your price by sending you the difference. | Si eso pasa, cualquiera puede hacer que vuelva a poder tomarse a tu precio enviándote la diferencia. | Se isso acontecer, qualquer pessoa pode fazer com que ela volte a poder ser aceita pelo seu preço enviando a diferença para você. | 如果发生这种情况，任何人只要把差额转给你，就能让它再次以你的价格成交。
+Keep at least 0.10 USDC spare (lower the amount a little), and cancel offers you no longer want rather than moving the funds. | Guarda al menos 0.10 USDC (baja un poco la cantidad) y cancela las ofertas que ya no quieras en lugar de mover los fondos. | Guarde pelo menos 0.10 USDC (diminua um pouco o valor) e cancele as ofertas que não quiser mais em vez de mover os fundos. | 请至少留出 0.10 USDC（稍微减少数量）。不再需要的报价请取消，而不是把资金转走。
+Create it anyway | Crearla de todos modos | Criar mesmo assim | 仍然创建
+Go back and lower the amount | Volver y bajar la cantidad | Voltar e diminuir o valor | 返回并减少数量
+That taker wallet is on a sanctions list, so an offer can't be made for it. | Esa billetera está en una lista de sanciones, así que no se puede crear una oferta para ella. | Essa carteira está em uma lista de sanções, então não é possível criar uma oferta para ela. | 该成交方钱包在制裁名单上，因此无法为其创建报价。
+This wallet is on a sanctions list, so it can't use Chord OTC. | Esta billetera está en una lista de sanciones, así que no puede usar Chord OTC. | Esta carteira está em uma lista de sanções, então não pode usar a Chord OTC. | 此钱包在制裁名单上，因此无法使用 Chord OTC。
+Chord OTC isn't available in your region, so creating and filling offers is switched off. | Chord OTC no está disponible en tu región, así que no se pueden crear ni tomar ofertas. | A Chord OTC não está disponível na sua região, então não é possível criar nem aceitar ofertas. | Chord OTC 在你所在的地区不可用，因此无法创建或成交报价。
+
+## Wallet steps
+{A}: confirm in your wallet… | {A}: confirma en tu billetera… | {A}: confirme na sua carteira… | {A}：请在钱包中确认…
+{A}: waiting for {a}… | {A}: esperando {a}… | {A}: aguardando {a}… | {A}：正在等待 {a}…
+{A}: confirmed ✓ | {A}: confirmado ✓ | {A}: confirmado ✓ | {A}：已确认 ✓
+{A} failed: {B} | {A}: falló. {B} | {A}: falhou. {B} | {A}失败：{B}
+user rejected action | Lo rechazaste en la billetera. | Você recusou na carteira. | 你在钱包中拒绝了。
+User rejected the request. | Lo rechazaste en la billetera. | Você recusou na carteira. | 你在钱包中拒绝了。
+Approve {a} | Aprobar {a} | Aprovar {a} | 授权 {a}
+Approve {s} (this offer + {n} open) | Aprobar {s} (esta oferta + {n} abiertas) | Aprovar {s} (esta oferta + {n} abertas) | 授权 {s}（此报价 + 已有 {n} 个）
+Approve {s} (this counter + {n} open) | Aprobar {s} (esta contraoferta + {n} abiertas) | Aprovar {s} (esta contraproposta + {n} abertas) | 授权 {s}（此还价 + 已有 {n} 个）
+Approve {s} (this fill + {n} of your open offers) | Aprobar {s} (esta operación + {n} de tus ofertas abiertas) | Aprovar {s} (esta operação + {n} das suas ofertas abertas) | 授权 {s}（本次成交 + 你的 {n} 个报价）
+Fill {i} | Tomar {i} | Aceitar {i} | 成交 {i}
+Cancel {i} | Cancelar {i} | Cancelar {i} | 取消 {i}
+Counter-offer | Contraoferta | Contraproposta | 还价
+Mint test CTT | Emitir CTT de prueba | Emitir CTT de teste | 铸造测试 CTT
+Loading WalletConnect… | Cargando WalletConnect… | Carregando WalletConnect… | 正在加载 WalletConnect…
+Link to offer {i} copied | Enlace a la oferta {i} copiado | Link da oferta {i} copiado | 已复制报价 {i} 的链接
+Link to offer {i} copied. | Enlace a la oferta {i} copiado. | Link da oferta {i} copiado. | 已复制报价 {i} 的链接。
+Link to offer {i} copied (send it to your counterparty) | Enlace a la oferta {i} copiado (envíaselo a tu contraparte) | Link da oferta {i} copiado (envie para a sua contraparte) | 已复制报价 {i} 的链接（请发给对方）
+Link to offer {i} copied (private: send it to {a}) | Enlace a la oferta {i} copiado (privada: envíaselo a {a}) | Link da oferta {i} copiado (privada: envie para {a}) | 已复制报价 {i} 的链接（私密：请发给 {a}）
+Link to offer {i} copied (counter-offer: send it to {a}; it shows under their "My offers") | Enlace a la oferta {i} copiado (contraoferta: envíaselo a {a}; le aparece en «Mis ofertas») | Link da oferta {i} copiado (contraproposta: envie para {a}; aparece em “Minhas ofertas” dele) | 已复制报价 {i} 的链接（还价：请发给 {a}；会显示在对方的“我的报价”中）
+Your price is sent: it shows under "Offers for you" when {a} opens the desk. | Tu precio está enviado: aparece en «Ofertas para ti» cuando {a} abre la mesa. | Seu preço foi enviado: aparece em “Ofertas para você” quando {a} abrir a mesa. | 你的价格已发出：{a} 打开交易台时，会显示在“给你的报价”中。
+Send them the link so they know | Envíale el enlace para que lo sepa | Envie o link para que ele saiba | 请把链接发给对方，让对方知道
+Link to offer {i}: {a} | Enlace a la oferta {i}: {a} | Link da oferta {i}: {a} | 报价 {i} 的链接：{a}
+Offer {i} has already been filled. | La oferta {i} ya se completó. | A oferta {i} já foi concluída. | 报价 {i} 已经成交。
+Offer {i} was cancelled by the maker. | El creador canceló la oferta {i}. | O criador cancelou a oferta {i}. | 报价 {i} 已被报价方取消。
+Offer {i} has expired. | La oferta {i} ha caducado. | A oferta {i} expirou. | 报价 {i} 已过期。
+Offer {i} wasn't found on {a}. | No se encontró la oferta {i} en {a}. | A oferta {i} não foi encontrada na {a}. | 在 {a} 上未找到报价 {i}。
+Please check | Por favor, comprueba | Por favor, confira | 请核对
+OK | Aceptar | OK | 好
+Cancel {i} first. | Cancela primero {i}. | Cancele {i} primeiro. | 请先取消 {i}。
+They aren't backed right now, and approving {a} again would make them fillable at the old price. | Ahora no tienen respaldo, y aprobar {a} de nuevo haría que pudieran tomarse al precio antiguo. | Elas estão sem fundos agora, e aprovar {a} de novo faria com que pudessem ser aceitas pelo preço antigo. | 它们目前没有资金支持，再次授权 {a} 会让它们能以旧价格成交。
+It isn't backed right now, and approving {a} again would make it fillable at the old price. | Ahora no tiene respaldo, y aprobar {a} de nuevo haría que pudiera tomarse al precio antiguo. | Ela está sem fundos agora, e aprovar {a} de novo faria com que pudesse ser aceita pelo preço antigo. | 它目前没有资金支持，再次授权 {a} 会让它能以旧价格成交。
+See "My offers". | Mira «Mis ofertas». | Veja “Minhas ofertas”. | 请查看“我的报价”。
+Your offers {i} have expired. | Tus ofertas {i} han caducado. | Suas ofertas {i} expiraram. | 你的报价 {i} 已过期。
+Your offer {i} has expired. | Tu oferta {i} ha caducado. | Sua oferta {i} expirou. | 你的报价 {i} 已过期。
+Nobody can fill them, but the contract keeps {a} of your balance counted for them until you cancel. | Nadie puede tomarlas, pero el contrato sigue contando {a} de tu saldo para ellas hasta que las canceles. | Ninguém pode aceitá-las, mas o contrato continua contando {a} do seu saldo para elas até você cancelar. | 没有人能成交它们，但在你取消之前，合约仍会为它们计入你余额中的 {a}。
+Nobody can fill it, but the contract keeps {a} of your balance counted for it until you cancel. | Nadie puede tomarla, pero el contrato sigue contando {a} de tu saldo para ella hasta que la canceles. | Ninguém pode aceitá-la, mas o contrato continua contando {a} do seu saldo para ela até você cancelar. | 没有人能成交它，但在你取消之前，合约仍会为它计入你余额中的 {a}。
+Cancel them to use that {a} now. | Cancélalas para usar ese {a} ahora. | Cancele-as para usar esse {a} agora. | 取消它们，即可使用这部分 {a}。
+Cancel it to use that {a} now. | Cancélala para usar ese {a} ahora. | Cancele-a para usar esse {a} agora. | 取消它，即可使用这部分 {a}。
+Cancel expired offers first | Cancela primero las ofertas caducadas | Cancele primeiro as ofertas expiradas | 请先取消过期的报价
+Cancel an expired offer first | Cancela primero una oferta caducada | Cancele primeiro uma oferta expirada | 请先取消过期的报价
+Cancel {i}, then go on | Cancelar {i} y seguir | Cancelar {i} e continuar | 取消 {i}，然后继续
+Not now | Ahora no | Agora não | 暂不
+
+## Counter-offers
+Counter-offer to {i} | Contraoferta a {i} | Contraproposta para {i} | 对 {i} 还价
+{w} offers | {w} ofrece | {w} oferece | {w} 提供
+({n} USDC per {s}). | ({n} USDC por {s}). | ({n} USDC por {s}). | （每 {s} {n} USDC）。
+Change the amounts to your price. | Cambia las cantidades a tu precio. | Mude os valores para o seu preço. | 请把数量改成你的价格。
+Valid for | Válida durante | Válida por | 有效时间
+15 minutes | 15 minutos | 15 minutos | 15 分钟
+30 minutes | 30 minutos | 30 minutos | 30 分钟
+1 hour | 1 hora | 1 hora | 1 小时
+24 hours | 24 horas | 24 horas | 24 小时
+Send counter-offer | Enviar contraoferta | Enviar contraproposta | 发出还价
+Only this maker can accept it. Like any offer, it's backed by your own wallet, so you need to hold what you give. If it isn't accepted in time, it simply expires. Send the maker the link you get afterwards. | Solo este creador puede aceptarla. Como cualquier oferta, la respalda tu propia billetera, así que debes tener lo que das. Si no se acepta a tiempo, simplemente caduca. Envíale al creador el enlace que recibes después. | Só este criador pode aceitá-la. Como qualquer oferta, ela é garantida pela sua própria carteira, então você precisa ter o que dá. Se não for aceita a tempo, ela simplesmente expira. Envie ao criador o link que você recebe depois. | 只有该报价方可以接受。和其他报价一样，它由你自己的钱包支持，因此你需要持有要付出的资产。如果未按时接受，它会自动过期。之后请把得到的链接发给报价方。
+Enter both amounts. | Escribe las dos cantidades. | Digite os dois valores. | 请输入两个数量。
+Your price: {n} USDC per {s} (the same as theirs) | Tu precio: {n} USDC por {s} (igual que el suyo) | Seu preço: {n} USDC por {s} (igual ao dele) | 你的价格：每 {s} {n} USDC（与对方相同）
+Your price: {n} USDC per {s} ({m}% vs theirs) | Tu precio: {n} USDC por {s} ({m}% frente al suyo) | Seu preço: {n} USDC por {s} ({m}% em relação ao dele) | 你的价格：每 {s} {n} USDC（较对方 {m}%）
+That's your own offer. | Esa oferta es tuya. | Essa oferta é sua. | 这是你自己的报价。
+This maker's wallet is on a sanctions list, so a counter-offer can't be made for it. | La billetera de este creador está en una lista de sanciones, así que no se le puede hacer una contraoferta. | A carteira deste criador está em uma lista de sanções, então não é possível fazer uma contraproposta. | 该报价方的钱包在制裁名单上，因此无法还价。
+Your open offer {i} uses the same funds as this one. | Tu oferta abierta {i} usa los mismos fondos que esta. | Sua oferta aberta {i} usa os mesmos fundos que esta. | 你的报价 {i} 与此报价使用相同的资金。
+Your open offers {i} use the same funds as this one. | Tus ofertas abiertas {i} usan los mismos fondos que esta. | Suas ofertas abertas {i} usam os mesmos fundos que esta. | 你的报价 {i} 与此报价使用相同的资金。
+Cancel it first, then send the new price. | Cancélala primero y luego envía el precio nuevo. | Cancele-a primeiro e depois envie o novo preço. | 请先取消它，再发出新价格。
+Cancel them first, then send the new price. | Cancélalas primero y luego envía el precio nuevo. | Cancele-as primeiro e depois envie o novo preço. | 请先取消它们，再发出新价格。
+Or keep it open too; you'll need enough to back both. | O mantenla abierta también; necesitarás fondos para las dos. | Ou mantenha-a aberta também; você precisará de fundos para as duas. | 或者也保留它；你需要足够的资金支持两者。
+Or keep them open too; you'll need enough to back both. | O mantenlas abiertas también; necesitarás fondos para todas. | Ou mantenha-as abertas também; você precisará de fundos para todas. | 或者也保留它们；你需要足够的资金支持全部。
+Replace your last price? | ¿Reemplazar tu último precio? | Substituir o seu último preço? | 替换你上次的价格？
+Cancel {i}, then send | Cancelar {i} y enviar | Cancelar {i} e enviar | 取消 {i}，然后发出
+Keep both | Mantener ambas | Manter as duas | 都保留
+Counter-offer: checking your balance and open offers… | Contraoferta: revisando tu saldo y tus ofertas abiertas… | Contraproposta: verificando seu saldo e suas ofertas abertas… | 还价：正在检查你的余额和报价…
+A counter-offer is backed by your wallet like any offer. | Una contraoferta la respalda tu billetera, como cualquier oferta. | Uma contraproposta é garantida pela sua carteira, como qualquer oferta. | 还价和其他报价一样，由你的钱包支持。
+You need {a}; you hold {n}. | Necesitas {a}; tienes {n}. | Você precisa de {a}; você tem {n}. | 你需要 {a}；你持有 {n}。
+You need {a} (this plus your {n} open offer on it); you hold {m}. | Necesitas {a} (esta más {n} oferta tuya abierta con ese token); tienes {m}. | Você precisa de {a} (esta mais {n} oferta sua aberta com esse token); você tem {m}. | 你需要 {a}（此还价加上你的 {n} 个报价）；你持有 {m}。
+You need {a} (this plus your {n} open offers on it); you hold {m}. | Necesitas {a} (esta más {n} ofertas tuyas abiertas con ese token); tienes {m}. | Você precisa de {a} (esta mais {n} ofertas suas abertas com esse token); você tem {m}. | 你需要 {a}（此还价加上你的 {n} 个报价）；你持有 {m}。
+You also have an open offer of your own the same way round: {i}. | También tienes una oferta abierta propia en el mismo sentido: {i}. | Você também tem uma oferta aberta sua no mesmo sentido: {i}. | 你自己也有一个同方向的报价：{i}。
+You also have open offers of your own the same way round: {i}. | También tienes ofertas abiertas propias en el mismo sentido: {i}. | Você também tem ofertas abertas suas no mesmo sentido: {i}. | 你自己也有同方向的报价：{i}。
+It uses the same balance. | Usa el mismo saldo. | Ela usa o mesmo saldo. | 它使用相同的余额。
+They use the same balance. | Usan el mismo saldo. | Elas usam o mesmo saldo. | 它们使用相同的余额。
+If this trade replaces it, cancel it first ({n} transactions). | Si esta operación la reemplaza, cancélala primero ({n} transacciones). | Se esta negociação a substitui, cancele-a primeiro ({n} transações). | 如果这笔交易取代了它，请先取消它（{n} 笔交易）。
+If this trade replaces them, cancel them first ({n} transactions). | Si esta operación las reemplaza, cancélalas primero ({n} transacciones). | Se esta negociação as substitui, cancele-as primeiro ({n} transações). | 如果这笔交易取代了它们，请先取消它们（{n} 笔交易）。
+Or accept only and keep it open; you'll need enough for both. | O solo acepta y mantenla abierta; necesitarás fondos para las dos. | Ou apenas aceite e mantenha-a aberta; você precisará de fundos para as duas. | 或者只接受并保留它；你需要足够的资金支持两者。
+Or accept only and keep them open; you'll need enough for both. | O solo acepta y mantenlas abiertas; necesitarás fondos para todas. | Ou apenas aceite e mantenha-as abertas; você precisará de fundos para todas. | 或者只接受并保留它们；你需要足够的资金支持全部。
+Accept this offer? | ¿Aceptar esta oferta? | Aceitar esta oferta? | 接受此报价？
+Cancel {i}, then accept | Cancelar {i} y aceptar | Cancelar {i} e aceitar | 取消 {i}，然后接受
+Accept only | Solo aceptar | Apenas aceitar | 仅接受
+
+## Filling an offer
+You pay: {a} | Pagas: {a} | Você paga: {a} | 你支付：{a}
+You get: {a} | Recibes: {a} | Você recebe: {a} | 你得到：{a}
+You get: {a} (after the {n} USDC fee) | Recibes: {a} (tras la comisión de {n} USDC) | Você recebe: {a} (após a taxa de {n} USDC) | 你得到：{a}（已扣除 {n} USDC 手续费）
+Price: {n} USDC per {s}. | Precio: {n} USDC por {s}. | Preço: {n} USDC por {s}. | 价格：每 {s} {n} USDC。
+No market price to compare with. | No hay precio de mercado para comparar. | Não há preço de mercado para comparar. | 没有可比较的市场价。
+That's the market price. | Es el precio de mercado. | É o preço de mercado. | 这就是市场价。
+That's {n}% better for you than the market price. | Para ti es un {n}% mejor que el precio de mercado. | Para você, é {n}% melhor que o preço de mercado. | 对你来说，比市场价好 {n}%。
+That's {n}% worse for you than the market price. | Para ti es un {n}% peor que el precio de mercado. | Para você, é {n}% pior que o preço de mercado. | 对你来说，比市场价差 {n}%。
+Check it's what you want. | Comprueba que es lo que quieres. | Confira se é o que você quer. | 请确认这是你想要的。
+It settles in one transaction and can't be undone. | Se liquida en una sola transacción y no se puede deshacer. | É liquidado em uma única transação e não pode ser desfeito. | 在一笔交易中完成结算，无法撤销。
+Sell {s}: offer {i} | Vender {s}: oferta {i} | Vender {s}: oferta {i} | 卖出 {s}：报价 {i}
+Buy {s}: offer {i} | Comprar {s}: oferta {i} | Comprar {s}: oferta {i} | 买入 {s}：报价 {i}
+Sell {s} | Vender {s} | Vender {s} | 卖出 {s}
+Buy {s} | Comprar {s} | Comprar {s} | 买入 {s}
+Go back | Volver | Voltar | 返回
+This offer's maker is on a sanctions list, so it can't be filled through Chord. | El creador de esta oferta está en una lista de sanciones, así que no se puede tomar en Chord. | O criador desta oferta está em uma lista de sanções, então ela não pode ser aceita na Chord. | 此报价的报价方在制裁名单上，因此无法通过 Chord 成交。
+Its name "{a}" looks like a listed token (or uses unusual characters). | Su nombre «{a}» se parece al de un token listado (o usa caracteres raros). | O nome “{a}” parece com o de um token listado (ou usa caracteres incomuns). | 它的名称“{a}”很像已收录的代币（或使用了不常见的字符）。
+It is probably NOT the real one. | Probablemente NO es el verdadero. | Provavelmente NÃO é o verdadeiro. | 它很可能不是真的。
+Its code shows: | Su código muestra: | O código mostra: | 它的代码显示：
+Its code couldn't be checked just now. | No se pudo revisar su código ahora. | Não foi possível verificar o código agora. | 暂时无法检查它的代码。
+Anyone can create a token with any name. | Cualquiera puede crear un token con cualquier nombre. | Qualquer pessoa pode criar um token com qualquer nome. | 任何人都可以用任何名称创建代币。
+Only fill if you know this exact contract. | Tómala solo si conoces exactamente este contrato. | Só aceite se você conhece exatamente este contrato. | 只有在你确实了解这个合约时才成交。
+Token contract: {a} | Contrato del token: {a} | Contrato do token: {a} | 代币合约：{a}
+{a} is not a listed token | {a} no es un token listado | {a} não é um token listado | {a} 不是已收录的代币
+Fill anyway | Tomar de todos modos | Aceitar mesmo assim | 仍然成交
+Don't fill | No tomar | Não aceitar | 不成交
+You need {a} to fill this; you hold {n}. | Necesitas {a} para tomarla; tienes {n}. | Você precisa de {a} para aceitar; você tem {n}. | 成交需要 {a}；你持有 {n}。
+You need {a} for this fill plus your own {n} open offer on it. | Necesitas {a} para esta operación más {n} oferta tuya abierta con ese token. | Você precisa de {a} para esta operação mais {n} oferta sua aberta com esse token. | 本次成交加上你自己的 {n} 个报价共需要 {a}。
+You need {a} for this fill plus your own {n} open offers on it. | Necesitas {a} para esta operación más {n} ofertas tuyas abiertas con ese token. | Você precisa de {a} para esta operação mais {n} ofertas suas abertas com esse token. | 本次成交加上你自己的 {n} 个报价共需要 {a}。
+Top up, or cancel it in "My offers" first. | Añade fondos o cancélala primero en «Mis ofertas». | Adicione fundos ou cancele-a primeiro em “Minhas ofertas”. | 请补充资金，或先在“我的报价”中取消它。
+Top up, or cancel them in "My offers" first. | Añade fondos o cancélalas primero en «Mis ofertas». | Adicione fundos ou cancele-as primeiro em “Minhas ofertas”. | 请补充资金，或先在“我的报价”中取消它们。
+After this fill you won't hold enough {a} to back your own {n} open offer on it. | Después de esta operación no tendrás suficiente {a} para respaldar {n} oferta tuya abierta. | Depois desta operação, você não terá {a} suficiente para garantir {n} oferta sua aberta. | 成交后，你的 {a} 将不足以支持你自己的 {n} 个报价。
+After this fill you won't hold enough {a} to back your own {n} open offers on it. | Después de esta operación no tendrás suficiente {a} para respaldar {n} ofertas tuyas abiertas. | Depois desta operação, você não terá {a} suficiente para garantir {n} ofertas suas abertas. | 成交后，你的 {a} 将不足以支持你自己的 {n} 个报价。
+It will stop being fillable until you top up, and topping up later would make it fillable again at the old price. | No se podrá tomar hasta que añadas fondos, y si los añades después volverá a poder tomarse al precio antiguo. | Ela não poderá ser aceita até você adicionar fundos, e se adicionar depois ela volta a poder ser aceita pelo preço antigo. | 在你补充资金之前它将无法成交；之后补充资金会让它再次以旧价格成交。
+They will stop being fillable until you top up, and topping up later would make them fillable again at the old price. | No se podrán tomar hasta que añadas fondos, y si los añades después volverán a poder tomarse al precio antiguo. | Elas não poderão ser aceitas até você adicionar fundos, e se adicionar depois elas voltam a poder ser aceitas pelo preço antigo. | 在你补充资金之前它们将无法成交；之后补充资金会让它们再次以旧价格成交。
+You can cancel your offers in "My offers". | Puedes cancelar tus ofertas en «Mis ofertas». | Você pode cancelar suas ofertas em “Minhas ofertas”. | 你可以在“我的报价”中取消报价。
+Your own offers would be short | Tus propias ofertas se quedarían sin fondos | Suas próprias ofertas ficariam sem fundos | 你自己的报价会资金不足
+Not enough USDC | No tienes suficiente USDC | USDC insuficiente | USDC 不足
+This fill needs {n} USDC. | Esta operación necesita {n} USDC. | Esta operação precisa de {n} USDC. | 本次成交需要 {n} USDC。
+You hold {n}, so you're {m} USDC short. | Tienes {n}, así que te faltan {m} USDC. | Você tem {n}, então faltam {m} USDC. | 你持有 {n}，还差 {m} USDC。
+Get USDC on Peach ↗ | Conseguir USDC en Peach ↗ | Conseguir USDC na Peach ↗ | 在 Peach 上获取 USDC ↗
+Swap {n} EURC on Peach ↗ | Cambiar {n} EURC en Peach ↗ | Trocar {n} EURC na Peach ↗ | 在 Peach 上兑换 {n} EURC ↗
+Swapping about {n} EURC on Peach gets about {m} USDC (at least {k}). | Cambiar unos {n} EURC en Peach da unos {m} USDC (al menos {k}). | Trocar cerca de {n} EURC na Peach dá cerca de {m} USDC (no mínimo {k}). | 在 Peach 上兑换约 {n} EURC 可得约 {m} USDC（至少 {k}）。
+Estimate only: Peach shows the live quote before you confirm. | Es solo una estimación: Peach muestra el precio real antes de que confirmes. | É só uma estimativa: a Peach mostra a cotação real antes de você confirmar. | 仅为估算：确认前 Peach 会显示实时报价。
+All your {n} EURC would get about {m} USDC on Peach (at least {k}), not quite enough on its own. | Todos tus {n} EURC darían unos {m} USDC en Peach (al menos {k}), que por sí solos no bastan. | Todos os seus {n} EURC dariam cerca de {m} USDC na Peach (no mínimo {k}), o que não basta sozinho. | 你全部的 {n} EURC 在 Peach 上约可换 {m} USDC（至少 {k}），仍然不够。
+Estimate only. | Es solo una estimación. | É só uma estimativa. | 仅为估算。
+Swap another token for USDC on Peach, then come back and press Fill again. Keep a little extra: gas on Arc is paid in USDC. Peach is an independent Arc swap aggregator; Chord doesn't route or touch the swap. | Cambia otro token por USDC en Peach, vuelve y pulsa Tomar otra vez. Guarda un poco de más: el gas en Arc se paga en USDC. Peach es un agregador de intercambios independiente en Arc; Chord no dirige ni toca el intercambio. | Troque outro token por USDC na Peach, volte e clique em Aceitar de novo. Guarde um pouco a mais: o gas na Arc é pago em USDC. A Peach é um agregador de trocas independente na Arc; a Chord não encaminha nem toca na troca. | 先在 Peach 上把其他代币换成 USDC，再回来重新点击“成交”。请多留一点：Arc 上的 gas 用 USDC 支付。Peach 是独立的 Arc 兑换聚合器；Chord 不参与也不经手该兑换。
+
+## Request a quote
+Say what you want to trade and send the link to someone who can give you a price. | Di qué quieres operar y envía el enlace a alguien que pueda darte un precio. | Diga o que você quer negociar e envie o link para alguém que possa dar um preço. | 说明你想交易什么，然后把链接发给能给你报价的人。
+What you want to do | Qué quieres hacer | O que você quer fazer | 你想做什么
+I want to buy | Quiero comprar | Quero comprar | 我想买入
+I want to sell | Quiero vender | Quero vender | 我想卖出
+How much | Cuánto | Quanto | 数量
+Amount in | Cantidad en | Valor em | 数量单位
+The request ends | La solicitud termina | O pedido termina | 询价截止
+Make the link | Crear el enlace | Criar o link | 生成链接
+Free, and no transaction. Only your wallet can accept the prices you get, and you don't have to accept any. The link contains your wallet address. | Gratis y sin transacción. Solo tu billetera puede aceptar los precios que recibas, y no tienes que aceptar ninguno. El enlace contiene la dirección de tu billetera. | Grátis e sem transação. Só a sua carteira pode aceitar os preços que você receber, e você não precisa aceitar nenhum. O link contém o endereço da sua carteira. | 免费，且无需发送交易。只有你的钱包可以接受收到的价格，你也可以都不接受。链接中包含你的钱包地址。
+Send this to one person or to several. Prices show under "Offers for you" in My offers, with this wallet connected. | Envíalo a una o a varias personas. Los precios aparecen en «Ofertas para ti», dentro de Mis ofertas, con esta billetera conectada. | Envie para uma ou várias pessoas. Os preços aparecem em “Ofertas para você”, em Minhas ofertas, com esta carteira conectada. | 可以发给一个人或多个人。连接此钱包后，价格会显示在“我的报价”里的“给你的报价”中。
+Copy the message | Copiar el mensaje | Copiar a mensagem | 复制消息
+Copy only the link | Copiar solo el enlace | Copiar só o link | 仅复制链接
+Share… | Compartir… | Compartilhar… | 分享…
+Change something | Cambiar algo | Mudar algo | 修改
+Message copied | Mensaje copiado | Mensagem copiada | 消息已复制
+Link copied | Enlace copiado | Link copiado | 链接已复制
+Couldn't copy. | No se pudo copiar. | Não foi possível copiar. | 无法复制。
+Press and hold the text to copy it. | Mantén pulsado el texto para copiarlo. | Toque e segure o texto para copiar. | 请长按文字进行复制。
+Enter an amount, like 1000. | Escribe una cantidad, como 1000. | Digite um valor, como 1000. | 请输入数量，例如 1000。
+Enter an amount above zero. | Escribe una cantidad mayor que cero. | Digite um valor maior que zero. | 请输入大于零的数量。
+{s} uses at most {n} decimals. | {s} usa como máximo {n} decimales. | {s} usa no máximo {n} casas decimais. | {s} 最多 {n} 位小数。
+The limit is {a} per offer during the beta. | El límite es de {a} por oferta durante la beta. | O limite é de {a} por oferta durante a beta. | 测试期间每个报价上限为 {a}。
+This quote request isn't complete. | Esta solicitud de precio está incompleta. | Este pedido de cotação está incompleto. | 此询价不完整。
+Ask for the link again. | Pide el enlace otra vez. | Peça o link de novo. | 请重新索取链接。
+This quote request is for a token that {a} on Chord doesn't list, so it can't be used. | Esta solicitud es de un token que Chord no tiene listado en {a}, así que no se puede usar. | Este pedido é de um token que a Chord não lista na {a}, então não pode ser usado. | 此询价的代币未在 Chord 的 {a} 上收录，因此无法使用。
+This quote request ended on {a}. | Esta solicitud de precio terminó el {a}. | Este pedido de cotação terminou em {a}. | 此询价已于 {a} 截止。
+Ask for a new link. | Pide un enlace nuevo. | Peça um novo link. | 请索取新链接。
+The wallet that asks is on a sanctions list, so an offer can't be made for it. | La billetera que pregunta está en una lista de sanciones, así que no se le puede hacer una oferta. | A carteira que pede está em uma lista de sanções, então não é possível fazer uma oferta. | 询价的钱包在制裁名单上，因此无法为其创建报价。
+Couldn't read this token on {a} just now. | No se pudo leer este token en {a} ahora. | Não foi possível ler este token na {a} agora. | 暂时无法在 {a} 上读取此代币。
+Couldn't read {s} on {a} just now. | No se pudo leer {s} en {a} ahora. | Não foi possível ler {s} na {a} agora. | 暂时无法在 {a} 上读取 {s}。
+Reload the page to try again. | Recarga la página para intentarlo de nuevo. | Recarregue a página para tentar de novo. | 请刷新页面重试。
+Try again. | Inténtalo de nuevo. | Tente de novo. | 请重试。
+This token isn't supported. | Este token no está admitido. | Este token não é aceito. | 不支持此代币。
+Clear the request | Quitar la solicitud | Limpar o pedido | 清除询价
+This is your own request | Esta es tu propia solicitud | Este é o seu próprio pedido | 这是你自己的询价
+to buy {n} {s}. | para comprar {n} {s}. | para comprar {n} {s}. | ：买入 {n} {s}。
+to sell {n} {s}. | para vender {n} {s}. | para vender {n} {s}. | ：卖出 {n} {s}。
+to buy {s} with {n} USDC. | para comprar {s} con {n} USDC. | para comprar {s} com {n} USDC. | ：用 {n} USDC 买入 {s}。
+to sell {s} for {n} USDC. | para vender {s} por {n} USDC. | para vender {s} por {n} USDC. | ：卖出 {s}，换取 {n} USDC。
+Send the link to someone else: they type a price, and it shows under "Offers for you". | Envía el enlace a otra persona: escribe un precio y te aparece en «Ofertas para ti». | Envie o link para outra pessoa: ela digita um preço e ele aparece em “Ofertas para você”. | 把链接发给别人：对方填写价格后，会显示在“给你的报价”中。
+wants to buy {n} {s}. | quiere comprar {n} {s}. | quer comprar {n} {s}. | 想买入 {n} {s}。
+wants to sell {n} {s}. | quiere vender {n} {s}. | quer vender {n} {s}. | 想卖出 {n} {s}。
+wants to buy {s} with {n} USDC. | quiere comprar {s} con {n} USDC. | quer comprar {s} com {n} USDC. | 想用 {n} USDC 买入 {s}。
+wants to sell {s} for {n} USDC. | quiere vender {s} por {n} USDC. | quer vender {s} por {n} USDC. | 想卖出 {s}，换取 {n} USDC。
+Type how much {s} you want below, then create the offer. | Escribe abajo cuánto {s} quieres y crea la oferta. | Digite abaixo quanto {s} você quer e crie a oferta. | 请在下面填写你想要多少 {s}，然后创建报价。
+Type how much {s} you give below, then create the offer. | Escribe abajo cuánto {s} das y crea la oferta. | Digite abaixo quanto {s} você dá e crie a oferta. | 请在下面填写你付出多少 {s}，然后创建报价。
+Only that wallet can accept it. | Solo esa billetera puede aceptarla. | Só essa carteira pode aceitá-la. | 只有该钱包可以接受。
+It's a request, not a commitment: they can still say no. Your price stays open for 1 hour unless you change that under Options. | Es una solicitud, no un compromiso: pueden decir que no. Tu precio queda abierto 1 hora, salvo que lo cambies en Opciones. | É um pedido, não um compromisso: ainda podem dizer não. O seu preço fica aberto por 1 hora, a menos que você mude isso em Opções. | 这只是询价，并非承诺：对方仍可拒绝。你的价格有效 1 小时，除非你在“选项”中更改。
+
+## Before you trade, contact, footer
+Before you trade | Antes de operar | Antes de negociar | 交易之前
+Asked once for each wallet. | Se pregunta una vez por billetera. | Perguntamos uma vez por carteira. | 每个钱包只询问一次。
+I'm 18 or older, I'm not a US or UK person, I'm not in or ordinarily resident in the US, the UK, mainland China, Cuba, Iran, North Korea or Syria, and I'm not using Chord OTC from any of them. | Tengo 18 años o más, no soy una persona de EE. UU. ni del Reino Unido, no estoy ni resido habitualmente en EE. UU., el Reino Unido, China continental, Cuba, Irán, Corea del Norte ni Siria, y no uso Chord OTC desde ninguno de esos lugares. | Tenho 18 anos ou mais, não sou uma pessoa dos EUA nem do Reino Unido, não estou nem resido habitualmente nos EUA, no Reino Unido, na China continental, em Cuba, no Irã, na Coreia do Norte ou na Síria, e não uso a Chord OTC a partir de nenhum desses lugares. | 我已年满 18 岁；我不是美国人士或英国人士；我目前不在、也不常住于美国、英国、中国大陆、古巴、伊朗、朝鲜或叙利亚；并且我没有从上述任何地区使用 Chord OTC。
+Confirm and continue | Confirmar y continuar | Confirmar e continuar | 确认并继续
+Chord OTC isn't offered in those places. Using a VPN to get around this breaks the | Chord OTC no se ofrece en esos lugares. Usar una VPN para evitarlo incumple los | A Chord OTC não é oferecida nesses lugares. Usar uma VPN para contornar isso viola os | Chord OTC 不在这些地区提供服务。使用 VPN 绕过限制违反
+terms of use | términos de uso (en inglés) | termos de uso (em inglês) | 使用条款（英文）
+Get in touch | Contacto | Contato | 联系我们
+Subject: | Asunto: | Assunto: | 主题：
+Copy | Copiar | Copiar | 复制
+Copied | Copiado | Copiado | 已复制
+Selected | Seleccionado | Selecionado | 已选中
+Write in Gmail | Escribir en Gmail | Escrever no Gmail | 用 Gmail 写信
+Use my email app | Usar mi aplicación de correo | Usar meu aplicativo de e-mail | 使用我的邮件应用
+Message on Telegram | Escribir por Telegram | Escrever pelo Telegram | 在 Telegram 上联系
+Based in Thailand (UTC+7). | Estamos en Tailandia (UTC+7). | Estamos na Tailândia (UTC+7). | 我们在泰国（UTC+7）。
+Terms | Términos | Termos | 条款
+Privacy | Privacidad | Privacidade | 隐私
+18+ only | Solo mayores de 18 | Só para maiores de 18 anos | 仅限 18 岁及以上
+Built on Arc™. Chord OTC is independent and not made or endorsed by Circle. Arc is a trademark of Circle Internet Group, Inc. and/or its affiliates. | Construido sobre Arc™. Chord OTC es independiente y no está hecho ni respaldado por Circle. Arc es una marca de Circle Internet Group, Inc. y/o sus afiliadas. | Construído na Arc™. A Chord OTC é independente e não é feita nem endossada pela Circle. Arc é uma marca da Circle Internet Group, Inc. e/ou de suas afiliadas. | 基于 Arc™ 构建。Chord OTC 是独立项目，并非由 Circle 开发或背书。Arc 是 Circle Internet Group, Inc. 和/或其关联公司的商标。

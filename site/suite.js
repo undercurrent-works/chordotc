@@ -17,6 +17,10 @@
       var a = document.createElement("a"), c = l.getAttribute("hreflang"); a.href = new URL(l.href).pathname; a.lang = c; a.hreflang = c; a.textContent = NAMES[c] || c;
       if (c === mine) a.setAttribute("aria-current", "true"); row.appendChild(a);
     });
+    // The desk opens in the language of the page someone came from, or the one they picked (/desk/lang.js).
+    var keep = function (c) { try { localStorage.setItem("chord.lang", c.toLowerCase()); localStorage.setItem("chord.lang.hello", "done"); } catch (e) {} };
+    if (mine !== "en") keep(mine);
+    document.addEventListener("click", function (e) { var a = e.target.closest && e.target.closest("a[hreflang]"); if (a) keep(a.getAttribute("hreflang")); });
     menu.insertBefore(g, menu.firstChild);
   }
   var p = location.pathname, here = /^\/((es|pt|zh-hans|zh-hant)\/)?(index\.html)?$/.test(p) ? "home" : /\/crescent\//.test(p) ? "crescent" : /\/cadence\//.test(p) ? "cadence" : /\/partners\//.test(p) ? "partners" : /\/(how-it-works|roadmap|guia|privacy)\//.test(p) ? "" : "desk";
