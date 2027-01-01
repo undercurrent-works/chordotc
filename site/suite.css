@@ -28,6 +28,17 @@ header.suite a.scta:hover{filter:brightness(1.06)}
 .stabs a{padding:7px 14px;border-radius:8px;font-size:13.5px;font-weight:500;color:var(--muted,#a29d90);text-decoration:none!important;white-space:nowrap}
 .stabs a:hover{color:var(--text,#ece7da)}
 .stabs a.on{color:var(--gold-ink,#1b1406);background:var(--metal,linear-gradient(135deg,#f3dc9a,#d9b45a 38%,#b48a35 62%,#e6c97d))}
+/* The whole menu at once (1 Jan 2027): three columns on a computer; on a phone two, with the apps underneath. */
+.smgrp.lang-pick{grid-column:1/-1}.smgrp.lang-pick>div{display:flex;flex-wrap:wrap;gap:6px;padding:2px 10px 4px}
+.smgrp.lang-pick a{width:auto;min-height:34px;display:inline-flex;align-items:center;padding:5px 12px;border:1px solid rgba(217,180,90,.22);border-radius:99px;font-size:13.5px}.smgrp.lang-pick a[aria-current]{border-color:var(--gold,#d9b45a);color:var(--gold-2,#ecd08a)}
+.smsoc{grid-column:1/-1}
+@media (min-width:761px){
+  .smenu:not([hidden]){display:grid;grid-template-columns:repeat(3,auto);grid-template-rows:auto auto 1fr auto;gap:0 14px;width:max-content;max-width:calc(100vw - 56px);padding:10px 14px}
+  .smgrp{border-bottom:0;grid-column:1}.smgrp a{white-space:nowrap}
+  .smgrp.g-trust{grid-column:2;grid-row:2/span 2}.smgrp.g-apps{grid-column:3;grid-row:2/span 2}
+  .smgrp.lang-pick{grid-column:1/-1;grid-row:1;border-bottom:1px solid rgba(217,180,90,.1)}.smgrp.g-desk{grid-row:2}.smgrp.g-old{grid-row:3}
+  .smsoc{grid-row:4;border-top:1px solid rgba(217,180,90,.1)}
+}
 .sbottom{display:none}
 /* Payers opening a Crescent link only see the payment, not the suite tabs. */
 body:has(#payView:not([hidden])) .stabs,body:has(#payView:not([hidden])) .sbottom{display:none!important}
@@ -37,6 +48,11 @@ body:has(#payView:not([hidden])) .stabs,body:has(#payView:not([hidden])) .sbotto
   .sbrandbtn span{font-size:21px}
   .stabs,header.suite .hide-sm{display:none!important}
   .smenu{position:fixed;top:60px;left:12px;right:12px;width:auto;max-height:calc(100vh - 60px - 84px - env(safe-area-inset-bottom,0px));max-height:calc(100dvh - 60px - 84px - env(safe-area-inset-bottom,0px));overscroll-behavior:contain}
+  .smenu:not([hidden]){display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto minmax(max-content,1fr) auto auto;gap:0 6px}
+  .smgrp{border-bottom:0}.smgrp b{padding:9px 8px 5px}.smgrp a{font-size:14px;line-height:1.25;padding:6px 8px;min-height:0}.smgrp.lang-pick b{display:none}.smgrp.lang-pick>div{padding:6px 4px 8px;gap:4px}.smgrp.lang-pick a{padding:5px;font-size:12px;min-height:32px;white-space:nowrap}
+  .smgrp.g-trust{grid-column:2;grid-row:2/span 2}.smgrp.g-desk{grid-column:1;grid-row:2}.smgrp.g-old{grid-column:1;grid-row:3}
+  .smgrp.g-apps{grid-column:1/-1;grid-row:4;display:grid;grid-template-columns:1fr 1fr;gap:0 6px;border-top:1px solid rgba(217,180,90,.1)}.smgrp.g-apps b{grid-column:1/-1}
+  .smgrp.lang-pick{grid-row:1;border-bottom:1px solid rgba(217,180,90,.1)}.smsoc{grid-row:5;border-top:1px solid rgba(217,180,90,.1);padding:8px 8px 3px}
   .sbottom{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(11,12,12,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid rgba(217,180,90,.16);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
   .sbottom a{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0;font-size:11.5px;font-weight:500;letter-spacing:.02em;color:var(--faint,#8d887c);text-decoration:none!important}
   .sbottom a svg{width:21px;height:21px}

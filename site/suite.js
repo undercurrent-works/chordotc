@@ -8,6 +8,17 @@
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !menu.hidden) { set(false); btn.focus(); } });
     menu.addEventListener("click", function (e) { if (e.target.closest("a")) set(false); });
   }
+  // The pages that exist in five languages get a language row on top of the menu (1 Jan 2027).
+  var alts = document.querySelectorAll('link[rel="alternate"][hreflang]:not([hreflang="x-default"])');
+  if (menu && alts.length) {
+    var NAMES = { en: "English", es: "Español", pt: "Português", "zh-Hans": "简体中文", "zh-Hant": "繁體中文" }, mine = document.documentElement.lang.replace(/^pt-.*/, "pt");
+    var g = document.createElement("div"), row = document.createElement("div"), h = document.createElement("b"); g.className = "smgrp lang-pick"; h.textContent = { es: "Idioma", pt: "Idioma", "zh-Hans": "语言", "zh-Hant": "語言" }[mine] || "Language"; g.append(h, row);
+    alts.forEach(function (l) {
+      var a = document.createElement("a"), c = l.getAttribute("hreflang"); a.href = new URL(l.href).pathname; a.lang = c; a.hreflang = c; a.textContent = NAMES[c] || c;
+      if (c === mine) a.setAttribute("aria-current", "true"); row.appendChild(a);
+    });
+    menu.insertBefore(g, menu.firstChild);
+  }
   var p = location.pathname, here = /^\/((es|pt|zh-hans|zh-hant)\/)?(index\.html)?$/.test(p) ? "home" : /\/crescent\//.test(p) ? "crescent" : /\/cadence\//.test(p) ? "cadence" : /\/partners\//.test(p) ? "partners" : /\/(how-it-works|roadmap|guia|privacy)\//.test(p) ? "" : "desk";
   document.querySelectorAll("[data-suite]").forEach(function (a) {
     var on = a.getAttribute("data-suite") === here;

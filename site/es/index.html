@@ -8,6 +8,7 @@
 <meta name="description" content="Opera EURC, oro (XAUm), cirBTC y tokens de Arc por USDC en la red Arc de Circle, entre pares y al precio que tú fijes. Abierto a cualquier billetera, sin registro y sin deslizamiento: tu parte se queda en tu billetera hasta que ambas partes se liquidan en una sola transacción.">
 <meta name="theme-color" content="#0a2a20">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="Chord"><script src="/install.js?v=1" defer></script>
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta property="og:title" content="Chord OTC · OTC entre pares en Arc">
 <meta property="og:site_name" content="Chord OTC">
@@ -130,7 +131,7 @@ footer{max-width:1320px;margin:0 auto;padding:22px 28px 40px;border-top:1px soli
 @media (max-width:1100px){.glance{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:620px){.glance,.glance.trades{grid-template-columns:repeat(2,minmax(0,1fr))}.glance b{font-size:28px}.glance > div:last-child:nth-child(odd){grid-column:1 / -1}}
 </style>
-<link rel="stylesheet" href="/suite.css?v=20261231a">
+<link rel="stylesheet" href="/suite.css?v=20270101a">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://chordotc.com/#org","name":"Chord OTC","url":"https://chordotc.com/","logo":"https://chordotc.com/icon-512.png","email":"hello@chordotc.com","sameAs":["https://x.com/chordotc","https://github.com/undercurrent-works/chordotc"],"parentOrganization":{"@type":"Organization","name":"Undercurrent Works"}},{"@type":"WebSite","@id":"https://chordotc.com/#site","url":"https://chordotc.com/","name":"Chord OTC","publisher":{"@id":"https://chordotc.com/#org"}},{"@type":"WebApplication","name":"Chord OTC","url":"https://chordotc.com/","applicationCategory":"FinanceApplication","operatingSystem":"Web","description":"Non-custodial peer-to-peer OTC desk on Circle's Arc: trade USDC, EURC, WETH, cirBTC and other tokens at an exact price, settled wallet to wallet in one transaction.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@id":"https://chordotc.com/#org"}}]}</script>
 <link rel="stylesheet" href="/home-trade.css?v=2">
 </head>
@@ -139,10 +140,10 @@ footer{max-width:1320px;margin:0 auto;padding:22px 28px 40px;border-top:1px soli
   <div class="sbrand">
     <button type="button" class="sbrandbtn" id="suiteBtn" aria-expanded="false" aria-haspopup="menu" aria-controls="suiteMenu" aria-label="Chord OTC menu"><img src="/logo.svg" alt=""><span>Chord <b>OTC</b></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="mopen" d="M4 7h16M4 12h16M4 17h16"/><path class="mshut" d="M6 6l12 12M18 6 6 18"/></svg></button>
     <div class="smenu" id="suiteMenu" role="menu" hidden>
-      <div class="smgrp"><b>Mesa OTC</b><a href="/es/">¿Qué es Chord OTC?</a><a href="/desk/#offers">Ofertas abiertas</a><a href="/desk/#create">Crear una oferta</a><a href="/try/">Pruébalo gratis en testnet</a><a href="/es/guia/">Cómo operar OTC en Arc</a></div>
-      <div class="smgrp"><b>Confianza</b><a href="/how-it-works/">Cómo funciona</a><a href="/how-it-works/#tested">Cómo se prueba</a><a href="https://github.com/undercurrent-works/chordotc/blob/main/SECURITY_REVIEW.md" target="_blank" rel="noopener">Revisión de seguridad</a><a href="/how-it-works/#faq">Preguntas</a><a href="/partners/">Socios</a><a href="/roadmap/">Hoja de ruta</a></div>
-      <div class="smgrp"><b>Ofertas anteriores</b><a href="/v2/">Ofertas v2 (antes de la v2.1)</a><a href="/v1/">Ofertas v1 (el escrow original)</a></div>
-      <div class="smgrp"><b>Apps</b><a href="/crescent/">Crescent: enlaces de pago y facturas</a><a href="/crescent/swap/">Cambiar tokens en Arc (en inglés)</a><a href="/cadence/">Cadence: datos de Arc para agentes de IA</a><a href="/riptide/" target="_blank" rel="noopener">Riptide: monitor del mercado de Arc</a></div>
+      <div class="smgrp g-desk"><b>Mesa OTC</b><a href="/es/">¿Qué es Chord OTC?</a><a href="/desk/#offers">Ofertas abiertas</a><a href="/desk/#create">Crear una oferta</a><a href="/try/">Pruébalo gratis en testnet</a><a href="/es/guia/">Cómo operar OTC en Arc</a></div>
+      <div class="smgrp g-trust"><b>Confianza</b><a href="/how-it-works/">Cómo funciona</a><a href="/how-it-works/#tested">Cómo se prueba</a><a href="https://github.com/undercurrent-works/chordotc/blob/main/SECURITY_REVIEW.md" target="_blank" rel="noopener">Revisión de seguridad</a><a href="/how-it-works/#faq">Preguntas</a><a href="/partners/">Socios</a><a href="/roadmap/">Hoja de ruta</a></div>
+      <div class="smgrp g-old"><b>Ofertas anteriores</b><a href="/v2/">Ofertas v2 (antes de la v2.1)</a><a href="/v1/">Ofertas v1 (el escrow original)</a></div>
+      <div class="smgrp g-apps"><b>Apps</b><a href="/crescent/">Crescent: enlaces de pago y facturas</a><a href="/crescent/swap/">Cambiar tokens en Arc (en inglés)</a><a href="/cadence/">Cadence: datos de Arc para agentes de IA</a><a href="/riptide/" target="_blank" rel="noopener">Riptide: monitor del mercado de Arc</a></div>
       <div class="smsoc"><a href="https://x.com/chordotc" target="_blank" rel="noopener" aria-label="Chord OTC on X"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a><a href="https://github.com/undercurrent-works/chordotc" target="_blank" rel="noopener" aria-label="Source on GitHub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4 1.5-4-2-6-2.5m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg></a><a href="mailto:hello@chordotc.com" aria-label="Email hello@chordotc.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg></a></div>
     </div>
   </div>
@@ -262,6 +263,6 @@ if (Date.now() >= Date.UTC(2027, 0, 1)) document.getElementById("feeNote").inner
 })();
 </script>
 <script src="/home-trade.js?v=2"></script>
-<script src="/suite.js?v=20261231a" defer></script>
+<script src="/suite.js?v=20270101a" defer></script>
 </body>
 </html>
