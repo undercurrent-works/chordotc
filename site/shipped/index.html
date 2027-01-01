@@ -224,8 +224,9 @@ html::before{opacity:.3}
   </section>
 
   <section class="panel">
-    <div class="panel-h"><h2>Shipped</h2><span class="sub">2026, newest first</span></div>
+    <div class="panel-h"><h2>Shipped</h2><span class="sub">Newest first</span></div>
     <ol class="rm sh">
+      <li><span class="when">1 Jan 2027</span><div><b>Flat 0.25% fee</b><p>The 0% beta period is over. New offers pay 0.25% on the USDC side, shown before you sign. Offers made before the change stay at 0%.</p></div><a class="proof" href="https://explorer.arc.io/tx/0xd19abfa3ae1fbcc8b02241798bdd2b0fa08282b15aff4b6693cad97fe29d47d3" target="_blank" rel="noopener">See it on Arc ↗</a></li>
       <li><span class="when">30 Dec</span><div><b>Crescent Swap</b><p>Swap USDC or EURC for WETH, cirBTC, gold (XAUm) and other Arc tokens, and back, from your own wallet. It runs through 0x. Our fee is 0.5%, 0x adds 0.15%, and you see both before you sign.</p></div><a class="proof" href="https://github.com/undercurrent-works/chordotc/pull/188" target="_blank" rel="noopener">See the code ↗</a></li>
       <li><span class="when">30 Dec</span><div><b>Better prices in Cadence and Riptide</b><p>Prices now come from the best route across Arc's exchanges. Before, some came from a single Uniswap pool that most of the money had left.</p></div><a class="proof" href="https://github.com/undercurrent-works/benjiprojects1404-services/pull/128" target="_blank" rel="noopener">See the code ↗</a></li>
       <li><span class="when">30 Dec</span><div><b>Warnings for copied token names</b><p>Anyone can give a token any name. Cadence now says when a token copies the name of one on our list. The desk and Cadence also warn about tokens called VAR, because Variational's real one isn't out yet.</p></div><a class="proof" href="https://github.com/undercurrent-works/chordotc/pull/188" target="_blank" rel="noopener">See the code ↗</a></li>
@@ -256,8 +257,9 @@ html::before{opacity:.3}
   </section>
 
   <details class="panel fold" id="safe">
-    <summary class="panel-h"><h2>Every change the Safe has made</h2><span class="spacer"></span><span class="sub">17 so far</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+    <summary class="panel-h"><h2>Every change the Safe has made</h2><span class="spacer"></span><span class="sub">18 so far</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
     <ol class="rm sh">
+      <li><span class="when">1 Jan 2027</span><div>Set the fee to 0.25%</div><a class="proof" href="https://explorer.arc.io/tx/0xd19abfa3ae1fbcc8b02241798bdd2b0fa08282b15aff4b6693cad97fe29d47d3" target="_blank" rel="noopener">See it on Arc ↗</a></li>
       <li><span class="when">22 Dec</span><div>Set size limits for AUDF and BRLA</div><a class="proof" href="https://explorer.arc.io/tx/0x5cddfe2f071e6702c1db8ed4341b3f0b67b878216bd95688af00537df452ae7b" target="_blank" rel="noopener">See it on Arc ↗</a></li>
       <li><span class="when">22 Dec</span><div>Added a third hardware wallet to the Safe</div><a class="proof" href="https://explorer.arc.io/tx/0x89ed98038f905e69f835ba054897c6ffe13d030a2ed412cc1ec725f18c2e29fa" target="_blank" rel="noopener">See it on Arc ↗</a></li>
       <li><span class="when">17 Dec</span><div>Raised USDC and EURC limits to 5,000, set gold to 1 ounce</div><a class="proof" href="https://explorer.arc.io/tx/0xd3556f1eaa4f4f7c52949c07ed876c30f562e3d24010ecea4334c6c319b6ccd2" target="_blank" rel="noopener">See it on Arc ↗</a></li>
@@ -276,7 +278,7 @@ html::before{opacity:.3}
       <li><span class="when">21 Oct</span><div>Set size limits for LINK, VIRTUAL, ARGUS and ARCUS</div><a class="proof" href="https://explorer.arc.io/tx/0x5f2768333ff9e81cd3f065142447ff224692356ca05197addadd94097c52d1f0" target="_blank" rel="noopener">See it on Arc ↗</a></li>
       <li><span class="when">14 Oct</span><div>Took ownership of v1</div><a class="proof" href="https://explorer.arc.io/tx/0x781303de3ebcc36ab3db9a6bda047ce68bad42d30f076bb9535cb2dd5925daac" target="_blank" rel="noopener">See it on Arc ↗</a></li>
     </ol>
-    <p class="rm-note">All 17 transactions since the Safe was made on 14 Oct 2026, including the ones that changed nothing. Each version's first settings were made by the wallet that deployed it, just before it handed control to the Safe.</p>
+    <p class="rm-note">All 18 transactions since the Safe was made on 14 Oct 2026, including the ones that changed nothing. Each version's first settings were made by the wallet that deployed it, just before it handed control to the Safe.</p>
   </details>
 </main>
 
@@ -288,7 +290,7 @@ html::before{opacity:.3}
 <script>
 /* Who controls what, read live from Arc. One request with ten small reads; if Arc doesn't answer, the page says so. */
 (function () {
-  var C = "0xcDAA3E1A661B59f7eA9d8804c971C12D2A0dE5c4", SAFE = "0xc3FC2A5D1E7e2F5d597bE891e4BC36F117D9d4B6", USDC = "0x3600000000000000000000000000000000000000", LISTED = 17;
+  var C = "0xcDAA3E1A661B59f7eA9d8804c971C12D2A0dE5c4", SAFE = "0xc3FC2A5D1E7e2F5d597bE891e4BC36F117D9d4B6", USDC = "0x3600000000000000000000000000000000000000", LISTED = 18;
   var $ = function (id) { return document.getElementById(id); }, pad = function (a) { return a.slice(2).toLowerCase().padStart(64, "0"); };
   var ask = [[C, "0x8da5cb5b"], [C, "0x24a9d853"], [C, "0x5c975abb"], [C, "0x8848bfa6" + pad(USDC)], [USDC, "0x70a08231" + pad(C)], [SAFE, "0xe75235b8"], [SAFE, "0xa0e67e2b"], [SAFE, "0xaffed0e0"]];
   function read(left) {
