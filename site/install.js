@@ -23,15 +23,15 @@
       pc: "No celular, abra <b>chordotc.com</b> e escolha <b>Chord no seu celular</b> no menu. No computador, o Chrome e o Edge podem mostrar um botão de instalar na barra de endereço.",
       wallet: "<b>Sua carteira continua no aplicativo dela.</b> Ao conectar, escolha WalletConnect e aprove lá.", store: "<b>Não estamos na App Store nem no Google Play.</b> Se você vir um aplicativo da Chord lá, não é nosso: não use." },
     "zh-Hans": { link: "在手机上使用 Chord", home: "将 Chord 添加到主屏幕", like: "像应用一样打开", how: "如何添加", add: "添加", install: "安装", close: "关闭", never: "不再显示",
-      small: "以独立窗口打开，有自己的图标，几乎不占空间。", inside: "您正在钱包自带的浏览器中，无法添加应用。请在 {b} 中打开 <b>chordotc.com</b>，然后再次选择此项。",
-      ios: ["在 <b>Safari</b> 中，点按<b>分享</b>按钮（带向上箭头的方框）。", "选择<b>添加到主屏幕</b>。您可能需要向下滚动。", "点按<b>添加</b>。"], android: ["打开浏览器菜单（三个点或三条线）。", "选择<b>安装应用</b>或<b>添加到主屏幕</b>。"],
+      small: "以独立窗口打开，有自己的图标，几乎不占空间。", inside: "你正在钱包自带的浏览器中，无法添加应用。请在 {b} 中打开 <b>chordotc.com</b>，然后再次选择此项。",
+      ios: ["在 <b>Safari</b> 中，点按<b>分享</b>按钮（带向上箭头的方框）。", "选择<b>添加到主屏幕</b>。你可能需要向下滚动。", "点按<b>添加</b>。"], android: ["打开浏览器菜单（三个点或三条线）。", "选择<b>安装应用</b>或<b>添加到主屏幕</b>。"],
       pc: "在手机上打开 <b>chordotc.com</b>，然后在菜单中选择<b>在手机上使用 Chord</b>。在电脑上，Chrome 和 Edge 的地址栏可能会显示安装按钮。",
-      wallet: "<b>您的钱包仍在它自己的应用中。</b>连接时，请选择 WalletConnect 并在钱包中批准。", store: "<b>我们不在 App Store 或 Google Play 上架。</b>如果您在那里看到 Chord 应用，那不是我们的，请勿使用。" },
+      wallet: "<b>你的钱包仍在它自己的应用中。</b>连接时，请选择 WalletConnect 并在钱包中批准。", store: "<b>我们不在 App Store 或 Google Play 上架。</b>如果你在那里看到 Chord 应用，那不是我们的，请勿使用。" },
     "zh-Hant": { link: "在手機上使用 Chord", home: "將 Chord 加入主畫面", like: "像應用程式一樣開啟", how: "如何加入", add: "加入", install: "安裝", close: "關閉", never: "不再顯示",
-      small: "以獨立視窗開啟，有自己的圖示，幾乎不佔空間。", inside: "您正在錢包內建的瀏覽器中，無法加入應用程式。請在 {b} 中開啟 <b>chordotc.com</b>，然後再次選擇此項。",
-      ios: ["在 <b>Safari</b> 中，點按<b>分享</b>按鈕（帶向上箭頭的方框）。", "選擇<b>加入主畫面</b>。您可能需要向下捲動。", "點按<b>加入</b>。"], android: ["開啟瀏覽器選單（三個點或三條線）。", "選擇<b>安裝應用程式</b>或<b>加入主畫面</b>。"],
+      small: "以獨立視窗開啟，有自己的圖示，幾乎不佔空間。", inside: "你正在錢包內建的瀏覽器中，無法加入應用程式。請在 {b} 中開啟 <b>chordotc.com</b>，然後再次選擇此項。",
+      ios: ["在 <b>Safari</b> 中，點按<b>分享</b>按鈕（帶向上箭頭的方框）。", "選擇<b>加入主畫面</b>。你可能需要向下捲動。", "點按<b>加入</b>。"], android: ["開啟瀏覽器選單（三個點或三條線）。", "選擇<b>安裝應用程式</b>或<b>加入主畫面</b>。"],
       pc: "在手機上開啟 <b>chordotc.com</b>，然後在選單中選擇<b>在手機上使用 Chord</b>。在電腦上，Chrome 和 Edge 的網址列可能會顯示安裝按鈕。",
-      wallet: "<b>您的錢包仍在它自己的應用程式中。</b>連接時，請選擇 WalletConnect 並在錢包中核准。", store: "<b>我們不在 App Store 或 Google Play 上架。</b>如果您在那裡看到 Chord 應用程式，那不是我們的，請勿使用。" }
+      wallet: "<b>你的錢包仍在它自己的應用程式中。</b>連接時，請選擇 WalletConnect 並在錢包中核准。", store: "<b>我們不在 App Store 或 Google Play 上架。</b>如果你在那裡看到 Chord 應用程式，那不是我們的，請勿使用。" }
   };
   var S = T[document.documentElement.lang.replace(/^pt-.*/, "pt")] || T.en; C.link = S.link;
   var ua = navigator.userAgent, IOS = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), PHONE = IOS || /Android/i.test(ua);
