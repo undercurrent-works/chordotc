@@ -346,6 +346,32 @@ Cancel an expired offer first | Cancela primero una oferta caducada | Cancele pr
 Cancel {i}, then go on | Cancelar {i} y seguir | Cancelar {i} e continuar | 取消 {i}，然后继续
 Not now | Ahora no | Agora não | 暂不
 
+## Change price
+Change price | Cambiar precio | Mudar preço | 修改价格
+Change the price | Cambiar el precio | Mudar o preço | 修改价格
+Change the price of {i} | Cambiar el precio de {i} | Mudar o preço de {i} | 修改 {i} 的价格
+and now ask for | y ahora pides | e agora pede | ，目前要价
+Market price | Precio de mercado | Preço de mercado | 市场价
+1% less | 1% menos | 1% menos | 减少 1%
+1% more | 1% más | 1% mais | 增加 1%
+Keep the same end | Mantener el mismo vencimiento | Manter o mesmo vencimento | 保持原到期时间
+New price: {n} USDC per {s} | Precio nuevo: {n} USDC por {s} | Novo preço: {n} USDC por {s} | 新价格：每 {s} {n} USDC
+Enter an amount. | Escribe una cantidad. | Digite um valor. | 请输入数量。
+The fee changes too: {n}% on the old offer, {m}% on the new one. | La comisión también cambia: {n}% en la oferta anterior, {m}% en la nueva. | A taxa também muda: {n}% na oferta antiga, {m}% na nova. | 手续费也会变化：旧报价 {n}%，新报价 {m}%。
+Your wallet asks twice: first to cancel the old offer, then to post the new one. Until the new one is posted, nobody can accept either. It gets a new number, so send the new link. | Tu billetera te pide confirmar dos veces: primero para cancelar la oferta anterior y luego para publicar la nueva. Hasta que se publique la nueva, nadie puede tomar ninguna de las dos. Recibe un número nuevo, así que envía el enlace nuevo. | Sua carteira pede confirmação duas vezes: primeiro para cancelar a oferta antiga e depois para publicar a nova. Até a nova ser publicada, ninguém pode aceitar nenhuma das duas. Ela recebe um número novo, então envie o link novo. | 钱包会请你确认两次：先取消旧报价，再发布新报价。在新报价发布之前，任何人都不能接受这两个报价。新报价会有新的编号，所以请发送新的链接。
+{n}% worse for you than the market price | {n}% peor para ti que el precio de mercado | {n}% pior para você que o preço de mercado | 对你而言比市场价差 {n}%
+Offer {i} is cancelled, but the new one isn't posted yet. | La oferta {i} está cancelada, pero la nueva aún no se ha publicado. | A oferta {i} foi cancelada, mas a nova ainda não foi publicada. | 报价 {i} 已取消，但新报价尚未发布。
+Post the new offer | Publicar la oferta nueva | Publicar a nova oferta | 发布新报价
+New price | Precio nuevo | Novo preço | 新价格
+Change price: checking your balance and open offers… | Cambiar precio: revisando tu saldo y tus ofertas abiertas… | Mudar preço: verificando seu saldo e suas ofertas abertas… | 修改价格：正在检查你的余额和报价…
+Link to offer {i} copied (new price: it replaces {a}, so send this link) | Enlace a la oferta {i} copiado (precio nuevo: reemplaza a {a}, así que envía este enlace) | Link da oferta {i} copiado (novo preço: substitui {a}, então envie este link) | 已复制报价 {i} 的链接（新价格：它取代 {a}，请发送此链接）
+This offer was made with another wallet. | Esta oferta se creó con otra billetera. | Esta oferta foi criada com outra carteira. | 此报价由另一个钱包创建。
+Offer {i} is already cancelled. | La oferta {i} ya está cancelada. | A oferta {i} já está cancelada. | 报价 {i} 已经取消。
+New offers are paused right now, so your offer stays as it is. | Las ofertas nuevas están en pausa, así que tu oferta queda como está. | Novas ofertas estão pausadas agora, então a sua oferta fica como está. | 新报价目前已暂停，你的报价保持不变。
+You need {a} for this and your other open offers; you hold {n}. | Necesitas {a} para esta y tus otras ofertas abiertas; tienes {n}. | Você precisa de {a} para esta e suas outras ofertas abertas; você tem {n}. | 此报价和你的其他报价共需要 {a}；你持有 {n}。
+Keep at least 0.05 USDC spare for the network fee. Your offer stays as it is. | Guarda al menos 0.05 USDC para la comisión de red. Tu oferta queda como está. | Guarde pelo menos 0.05 USDC para a taxa de rede. A sua oferta fica como está. | 请至少留出 0.05 USDC 支付网络费。你的报价保持不变。
+Couldn't check this offer on Arc just now. Nothing was changed. | No se pudo revisar esta oferta en Arc ahora. No se cambió nada. | Não foi possível verificar esta oferta na Arc agora. Nada foi alterado. | 暂时无法在 Arc 上检查此报价。没有任何更改。
+
 ## Counter-offers
 Counter-offer to {i} | Contraoferta a {i} | Contraproposta para {i} | 对 {i} 还价
 {w} offers | {w} ofrece | {w} oferece | {w} 提供
