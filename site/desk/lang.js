@@ -5,7 +5,7 @@
    that goes to a wallet or the contract. Numbers keep the English style (1,234.56), the same as in wallets, so an amount
    can't be read two ways. */
 (function () {
-  var NAMES = { en: "English", es: "Español", pt: "Português", "zh-hans": "简体中文", "zh-hant": "繁體中文" }, HTML = { es: "es", pt: "pt-BR", "zh-hans": "zh-Hans", "zh-hant": "zh-Hant" }, KEY = "chord.lang", V = "1";
+  var NAMES = { en: "English", es: "Español", pt: "Português", "zh-hans": "简体中文", "zh-hant": "繁體中文" }, HTML = { es: "es", pt: "pt-BR", "zh-hans": "zh-Hans", "zh-hant": "zh-Hant" }, KEY = "chord.lang", V = "2";
   var get = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set = function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} };
   var norm = function (x) { x = String(x || "").toLowerCase(); return /^zh/.test(x) ? (/hant|tw|hk|mo/.test(x) ? "zh-hant" : "zh-hans") : x.slice(0, 2); };
   var asked = norm(new URLSearchParams(location.search).get("lang")), saved = get(KEY), base = norm(navigator.language);
